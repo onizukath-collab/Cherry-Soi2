@@ -4159,7 +4159,47 @@ function readCurrentPDG83Summary() {
       return origAddEventListener.call(this, type, listener, options);
     };
   }
+// เสียงทักทายตอนเปิดแอป (พูดทันทีที่เปิดได้ หรือพูดทันทีที่แตะหน้าจอครั้งแรก)
+  (function initCherryWelcomeGreeting() {
+    let hasGreeted = false;
+    const greetingText = 'สวัสดีค่ะ เชอรรี่ยินดีรับใช้ค่ะ';
 
+    function playWelcomeGreeting() {
+      if (hasGreeted) return;
+      if (typeof window.speakThaiReply !== 'function') return;
+      hasGreeted = true;
+      window.speakThaiReply(greetingText, true);
+      window.removeEventListener('pointerdown', playWelcomeGreeting, true);
+      window.removeEventListener('touchstart', playWelcomeGreeting, true);
+      window.removeEventListener('click', playWelcomeGreeting, true);
+    }
+
+    // ลองพูดตอนโหลดหน้าเสร็จ (กรณีเบราว์เซอร์อนุญาต)
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!hasGreeted && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.resume();
+            const testUtter = new SpeechSynthesisUtterance(greetingText);
+            testUtter.lang = 'th-TH';
+            testUtter.rate = 0.96;
+            testUtter.onstart = function () {
+              hasGreeted = true;
+              window.removeEventListener('pointerdown', playWelcomeGreeting, true);
+              window.removeEventListener('touchstart', playWelcomeGreeting, true);
+              window.removeEventListener('click', playWelcomeGreeting, true);
+            };
+            window.speechSynthesis.speak(testUtter);
+          } catch (e) {}
+        }
+      }, 600);
+    });
+
+    // หากเบราว์เซอร์บล็อกเสียงอัตโนมัติ ให้พูดทันทีที่แตะหน้าจอครั้งแรก
+    window.addEventListener('pointerdown', playWelcomeGreeting, true);
+    window.addEventListener('touchstart', playWelcomeGreeting, true);
+    window.addEventListener('click', playWelcomeGreeting, true);
+  })();
   window.updateVoiceReplyButtonUI = function () {
     const btn = document.getElementById('toggleVoiceReplyBtn');
     if (btn) {
