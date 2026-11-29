@@ -3757,8 +3757,19 @@ function readCurrentPDG83Summary() {
   if (window.__pdg83VoiceInteractiveInstalled) return;
   window.__pdg83VoiceInteractiveInstalled = true;
 
-  let isVoiceReplyEnabled = true;
+  // ใช้ window.isVoiceReplyEnabled เป็นตัวหลักให้ทุกบล็อกเห็นตรงกัน
+  if (typeof window.isVoiceReplyEnabled === 'undefined') {
+    window.isVoiceReplyEnabled = true;
+  }
+
   let cachedThaiVoice = null;
+  let savedReplyBeforeMic = null;
+  let micMuteTimer = null;
+
+  const THAI_DIGITS = {
+    '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
+    '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
+  };
 
   function loadThaiVoice() {
     if (!('speechSynthesis' in window)) return null;
@@ -3775,12 +3786,29 @@ function readCurrentPDG83Summary() {
     window.speechSynthesis.onvoiceschanged = loadThaiVoice;
   }
 
-  function updateVoiceReplyButtonUI() {
+  function toPerDigitSpeech(input) {
+    const clean = String(input || '')
+      .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
+      .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
+      .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
+      .replace(/เก้า/g, '9')
+      .replace(/[^0-9]/g, '');
+    if (!clean) return '';
+    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
+  }
+
+  function forcePerDigitInText(text) {
+    return String(text || '').replace(/[0-9]+/g, m => toPerDigitSpeech(m));
+  }
+
+  window.formatThaiNumberSpeech = toPerDigitSpeech;
+
+  window.updateVoiceReplyButtonUI = function () {
     const btn = document.getElementById('toggleVoiceReplyBtn');
     const icon = document.getElementById('voiceReplyIcon');
     const label = document.getElementById('voiceReplyLabel');
     if (!btn || !icon || !label) return;
-    if (isVoiceReplyEnabled) {
+    if (window.isVoiceReplyEnabled) {
       btn.className = 'fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition';
       icon.className = 'fa-solid fa-volume-high';
       label.textContent = 'พูดกลับ: เปิด';
@@ -3789,16 +3817,17 @@ function readCurrentPDG83Summary() {
       icon.className = 'fa-solid fa-volume-xmark';
       label.textContent = 'พูดกลับ: ปิด';
     }
-  }
+  };
 
   window.speakThaiReply = function (text, force = false) {
-    if (!text) return;
-    if (!force && !isVoiceReplyEnabled) return;
+    const cleanText = forcePerDigitInText(text);
+    if (!cleanText) return;
+    if (!force && !window.isVoiceReplyEnabled) return;
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.resume();
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(String(text));
+      const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
       utter.rate = 0.96;
       const voice = cachedThaiVoice || loadThaiVoice();
@@ -3810,9 +3839,9 @@ function readCurrentPDG83Summary() {
   };
 
   window.toggleVoiceReply = function () {
-    isVoiceReplyEnabled = !isVoiceReplyEnabled;
-    updateVoiceReplyButtonUI();
-    if (isVoiceReplyEnabled) {
+    window.isVoiceReplyEnabled = !window.isVoiceReplyEnabled;
+    window.updateVoiceReplyButtonUI();
+    if (window.isVoiceReplyEnabled) {
       window.speakThaiReply('เปิดเสียงพูดตอบโต้แล้วครับ', true);
     } else if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
@@ -3828,40 +3857,15 @@ function readCurrentPDG83Summary() {
     window.speakThaiReply(msg, true);
   };
 
-  window.formatThaiNumberSpeech = function (digitsStr) {
-    const thaiDigits = {
-      '0': 'ศูนย์',
-      '1': 'หนึ่ง',
-      '2': 'สอง',
-      '3': 'สาม',
-      '4': 'สี่',
-      '5': 'ห้า',
-      '6': 'หก',
-      '7': 'เจ็ด',
-      '8': 'แปด',
-      '9': 'เก้า'
-    };
-    const clean = String(digitsStr || '')
-      .replace(/ศูนย์/g, '0')
-      .replace(/หนึ่ง/g, '1')
-      .replace(/สอง/g, '2')
-      .replace(/สาม/g, '3')
-      .replace(/สี่/g, '4')
-      .replace(/ห้า/g, '5')
-      .replace(/หก/g, '6')
-      .replace(/เจ็ด/g, '7')
-      .replace(/แปด/g, '8')
-      .replace(/เก้า/g, '9')
-      .replace(/[^0-9]/g, '');
-
-    if (!clean) return '';
-    return clean.split('').map(ch => thaiDigits[ch] || ch).join(' , ');
-  };
-
   window.handleVoiceCommandText = function (rawTranscript) {
     const text = String(rawTranscript || '').trim();
     if (!text) return false;
     const compact = text.replace(/\s+/g, '');
+
+    if (/สร้างแฟ้ม/.test(compact) && !/สร้างแฟ้มใหม่/.test(compact)) {
+      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มครับ', true);
+      return true;
+    }
 
     if (/ลบแต้ม|ล้างแต้ม|เอาแต้มออก/.test(compact)) {
       const sumInput = document.getElementById('sumPointsInput');
@@ -3934,17 +3938,66 @@ function readCurrentPDG83Summary() {
       return true;
     }
 
-    // ถ้าพูดเฉพาะตัวเลขล้วนๆ (เช่น 1234 หรือ หนึ่งสองสามสี่) ให้อ่านทีละหลัก
     const onlyNumberOrThaiDigit = compact.replace(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g, '');
     if (onlyNumberOrThaiDigit.length === 0 && compact.length > 0) {
-      window.speakThaiReply(window.formatThaiNumberSpeech(compact), true);
+      window.speakThaiReply(toPerDigitSpeech(compact), true);
       return true;
     }
 
     return false;
   };
 
-  // ดักคำสั่งก่อน parseAndApplyMainTargetVoice เดิมทำงาน
+  function muteWhileListening() {
+    if (savedReplyBeforeMic === null) {
+      savedReplyBeforeMic = Boolean(window.isVoiceReplyEnabled);
+    }
+    window.isVoiceReplyEnabled = false;
+    window.updateVoiceReplyButtonUI();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    clearTimeout(micMuteTimer);
+    micMuteTimer = setTimeout(unmuteAfterListening, 6000);
+  }
+
+  function unmuteAfterListening() {
+    clearTimeout(micMuteTimer);
+    if (savedReplyBeforeMic !== null) {
+      window.isVoiceReplyEnabled = savedReplyBeforeMic;
+      savedReplyBeforeMic = null;
+      window.updateVoiceReplyButtonUI();
+    }
+  }
+
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest('button');
+    if (!btn) return;
+    const id = String(btn.id || '');
+    if (id === 'mainVoiceCommandBtn' || /Voice/i.test(id)) {
+      muteWhileListening();
+    }
+  }, true);
+
+  const OrigRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof OrigRec === 'function' && !OrigRec.__pdg83Wrapped) {
+    const WrappedRec = function () {
+      const rec = new OrigRec();
+      const s = rec.start.bind(rec);
+      const t = rec.stop.bind(rec);
+      const a = rec.abort.bind(rec);
+      rec.start = function () { muteWhileListening(); return s.apply(this, arguments); };
+      rec.stop = function () { setTimeout(unmuteAfterListening, 300); return t.apply(this, arguments); };
+      rec.abort = function () { unmuteAfterListening(); return a.apply(this, arguments); };
+      rec.addEventListener('end', function () { setTimeout(unmuteAfterListening, 300); });
+      rec.addEventListener('error', unmuteAfterListening);
+      return rec;
+    };
+    WrappedRec.prototype = OrigRec.prototype;
+    WrappedRec.__pdg83Wrapped = true;
+    window.SpeechRecognition = WrappedRec;
+    window.webkitSpeechRecognition = WrappedRec;
+  }
+
   const origParseMain = window.parseAndApplyMainTargetVoice;
   if (typeof origParseMain === 'function') {
     window.parseAndApplyMainTargetVoice = function (text) {
@@ -3953,7 +4006,6 @@ function readCurrentPDG83Summary() {
     };
   }
 
-  // อ่านข้อความแจ้งเตือนจาก showToast
   const origToast = window.showToast;
   if (typeof origToast === 'function') {
     window.showToast = function (msg) {
@@ -3962,197 +4014,14 @@ function readCurrentPDG83Summary() {
     };
   }
 
-  updateVoiceReplyButtonUI();
-})();
-
-(function () {
-  const THAI_DIGITS = {
-    '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
-    '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
-  };
-
-  function toPerDigitSpeech(input) {
-    const normalized = String(input || '')
-      .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
-      .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
-      .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
-      .replace(/เก้า/g, '9')
-      .replace(/[^0-9]/g, '');
-    if (!normalized) return '';
-    return normalized.split('').map(d => THAI_DIGITS[d]).join(' , ');
-  }
-
-  function forcePerDigitInText(text) {
-    return String(text || '').replace(/[0-9]+/g, m => toPerDigitSpeech(m));
-  }
-
-  window.formatThaiNumberSpeech = toPerDigitSpeech;
-
-  const prevSpeak = window.speakThaiReply;
-  window.speakThaiReply = function (text, force = false) {
-    const cleanText = forcePerDigitInText(text);
-    if (!cleanText) return;
-    if (typeof prevSpeak === 'function') {
-      return prevSpeak(cleanText, force);
-    }
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.resume();
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(cleanText);
-    u.lang = 'th-TH';
-    u.rate = 0.95;
-    window.speechSynthesis.speak(u);
-  };
-
-  window.handleVoiceCommandText = function (raw) {
-    const txt = String(raw || '').trim();
-    if (!txt) return false;
-    const compact = txt.replace(/\s+/g, '');
-
-    // กันเสียงรบกวนหรือคำพ้องเสียงไม่ให้ไปสร้างแฟ้มเอง เว้นแต่พูดคำว่า "สร้างแฟ้มใหม่" ชัดเจน
-    if (/สร้างแฟ้ม/.test(compact) && !/สร้างแฟ้มใหม่/.test(compact)) {
-      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มครับ', true);
-      return true;
-    }
-
-    if (/ลบแต้ม|ล้างแต้ม/.test(compact)) {
-      const el = document.getElementById('sumPointsInput');
-      if (el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบแต้มเรียบร้อยครับ', true);
-      return true;
-    }
-
-    if (/ลบเลขดับ|ล้างเลขดับ/.test(compact)) {
-      const el = document.getElementById('excludeInput');
-      if (el) { el.value = ''; el.dispatchEvent(new Event('input', { bubbles: true })); }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบเลขดับเรียบร้อยครับ', true);
-      return true;
-    }
-
-    if (/ล้างทั้งหมด|ลบทุกอย่าง/.test(compact)) {
-      ['tens', 'units', 'stairInput', 'excludeInput', 'sumPointsInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ล้างทั้งหมดเรียบร้อยครับ', true);
-      return true;
-    }
-
-    const onlyDigits = compact.replace(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g, '');
-    if (onlyDigits.length === 0 && compact.length > 0) {
-      window.speakThaiReply(toPerDigitSpeech(compact), true);
-      return true;
-    }
-
-    return false;
-  };
-
-  const prevParseMain = window.parseAndApplyMainTargetVoice;
-  if (typeof prevParseMain === 'function') {
-    window.parseAndApplyMainTargetVoice = function (text) {
-      if (window.handleVoiceCommandText(text)) return;
-      return prevParseMain.apply(this, arguments);
-    };
-  }
+  window.updateVoiceReplyButtonUI();
 })();
 </script>
-<script>
-(function () {
-  if (window.__pdg83AutoMuteWhileListening) return;
-  window.__pdg83AutoMuteWhileListening = true;
 
-  let savedReplyStateBeforeMic = null;
-  let isMicCurrentlyListening = false;
-
-  function pauseVoiceForMic() {
-    if (isMicCurrentlyListening) return;
-    isMicCurrentlyListening = true;
-
-    if (typeof window.isVoiceReplyEnabled !== 'undefined') {
-      savedReplyStateBeforeMic = Boolean(window.isVoiceReplyEnabled);
-      window.isVoiceReplyEnabled = false;
-      if (typeof updateVoiceReplyButtonUI === 'function') {
-        updateVoiceReplyButtonUI();
-      }
-    }
-
-    if ('speechSynthesis' in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch (e) {}
-    }
-  }
-
-  function restoreVoiceAfterMic() {
-    if (!isMicCurrentlyListening) return;
-    isMicCurrentlyListening = false;
-
-    if (savedReplyStateBeforeMic !== null && typeof window.isVoiceReplyEnabled !== 'undefined') {
-      window.isVoiceReplyEnabled = savedReplyStateBeforeMic;
-      savedReplyStateBeforeMic = null;
-      if (typeof updateVoiceReplyButtonUI === 'function') {
-        updateVoiceReplyButtonUI();
-      }
-    }
-  }
-
-  // ดักปุ่มไมค์หลัก (#mainVoiceCommandBtn) และปุ่มไมค์อื่นที่มีคำว่า Voice ใน id
-  document.addEventListener('click', function (ev) {
-    const btn = ev.target && ev.target.closest('button');
-    if (!btn) return;
-    const id = String(btn.id || '');
-    if (id === 'mainVoiceCommandBtn' || /Voice/i.test(id)) {
-      pauseVoiceForMic();
-      setTimeout(restoreVoiceAfterMic, 6000);
-    }
-  }, true);
-
-  // ผูกกับ SpeechRecognition instance เมื่อเริ่มและจบการฟัง
-  const OrigSpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (typeof OrigSpeechRec === 'function' && !OrigSpeechRec.__pdg83Wrapped) {
-    const WrappedSpeechRec = function () {
-      const rec = new OrigSpeechRec();
-      const origStart = rec.start.bind(rec);
-      const origStop = rec.stop.bind(rec);
-      const origAbort = rec.abort.bind(rec);
-
-      rec.start = function () {
-        pauseVoiceForMic();
-        return origStart.apply(this, arguments);
-      };
-      rec.stop = function () {
-        setTimeout(restoreVoiceAfterMic, 250);
-        return origStop.apply(this, arguments);
-      };
-      rec.abort = function () {
-        restoreVoiceAfterMic();
-        return origAbort.apply(this, arguments);
-      };
-
-      rec.addEventListener('end', function () {
-        setTimeout(restoreVoiceAfterMic, 250);
-      });
-      rec.addEventListener('error', function () {
-        restoreVoiceAfterMic();
-      });
-
-      return rec;
-    };
-    WrappedSpeechRec.prototype = OrigSpeechRec.prototype;
-    WrappedSpeechRec.__pdg83Wrapped = true;
-    window.SpeechRecognition = WrappedSpeechRec;
-    window.webkitSpeechRecognition = WrappedSpeechRec;
-  }
-})();
-</script>
-	<!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
-<button id="mainVoiceCommandBtn" type="button" onclick="toggleMainTargetVoiceRecognition()" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
+<!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
+<button id="mainVoiceCommandBtn" type="button" onclick="if (typeof toggleMainTargetVoiceRecognition === 'function') toggleMainTargetVoiceRecognition();" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
     <i class="fa-solid fa-microphone text-base"></i>
 </button>
-
 
 </body>
 </html>
