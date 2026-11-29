@@ -4007,11 +4007,22 @@ function readCurrentPDG83Summary() {
   }
 
   const origToast = window.showToast;
-  if (typeof origToast === 'function') {
+  if (typeof origToast === 'function' && !origToast.__pdg83SilentListeningToast) {
     window.showToast = function (msg) {
       origToast.apply(this, arguments);
-      if (msg) window.speakThaiReply(String(msg).replace(/^[✅❌🎙️✨]\s*/u, ''), false);
+      const plain = String(msg || '').replace(/^[✅❌🎙️✨]\s*/u, '').trim();
+      if (!plain) return;
+
+      // ข้ามไม่ให้พูดซ้ำตอนขึ้นแจ้งเตือนว่ากำลังฟังคำสั่ง / ตัวอย่างคำสั่ง
+      if (/กำลังฟังคำสั่ง|เช่น\s*สร้างแฟ้ม/i.test(plain)) {
+        return;
+      }
+
+      if (typeof window.speakThaiReply === 'function') {
+        window.speakThaiReply(plain, false);
+      }
     };
+    window.showToast.__pdg83SilentListeningToast = true;
   }
 
   window.updateVoiceReplyButtonUI();
