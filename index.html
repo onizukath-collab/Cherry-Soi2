@@ -3952,48 +3952,66 @@ function readCurrentPDG83Summary() {
       savedReplyBeforeMic = Boolean(window.isVoiceReplyEnabled);
     }
     window.isVoiceReplyEnabled = false;
-    window.updateVoiceReplyButtonUI();
+    if (typeof window.updateVoiceReplyButtonUI === 'function') {
+      window.updateVoiceReplyButtonUI();
+    }
     if ('speechSynthesis' in window) {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
     clearTimeout(micMuteTimer);
-    micMuteTimer = setTimeout(unmuteAfterListening, 6000);
+    // คืนเสียงกลับอัตโนมัติใน 3.5 วินาทีหากเบราว์เซอร์ไม่ส่ง event end มา
+    micMuteTimer = setTimeout(unmuteAfterListening, 3500);
   }
 
   function unmuteAfterListening() {
     clearTimeout(micMuteTimer);
-    if (savedReplyBeforeMic !== null) {
-      window.isVoiceReplyEnabled = savedReplyBeforeMic;
-      savedReplyBeforeMic = null;
+    const shouldEnable = savedReplyBeforeMic !== null ? savedReplyBeforeMic : true;
+    savedReplyBeforeMic = null;
+    window.isVoiceReplyEnabled = shouldEnable;
+    if (typeof window.updateVoiceReplyButtonUI === 'function') {
       window.updateVoiceReplyButtonUI();
     }
   }
 
-  document.addEventListener('click', function (ev) {
-    const btn = ev.target && ev.target.closest('button');
-    if (!btn) return;
-    const id = String(btn.id || '');
-    if (id === 'mainVoiceCommandBtn' || /Voice/i.test(id)) {
-      muteWhileListening();
-    }
-  }, true);
-
   const OrigRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (typeof OrigRec === 'function' && !OrigRec.__pdg83Wrapped) {
+  if (typeof OrigRec === 'function' && !OrigRec.__pdg83WrappedV2) {
     const WrappedRec = function () {
       const rec = new OrigRec();
       const s = rec.start.bind(rec);
       const t = rec.stop.bind(rec);
       const a = rec.abort.bind(rec);
-      rec.start = function () { muteWhileListening(); return s.apply(this, arguments); };
-      rec.stop = function () { setTimeout(unmuteAfterListening, 300); return t.apply(this, arguments); };
-      rec.abort = function () { unmuteAfterListening(); return a.apply(this, arguments); };
-      rec.addEventListener('end', function () { setTimeout(unmuteAfterListening, 300); });
-      rec.addEventListener('error', unmuteAfterListening);
+
+      rec.start = function () {
+        muteWhileListening();
+        return s.apply(this, arguments);
+      };
+      rec.stop = function () {
+        setTimeout(unmuteAfterListening, 150);
+        return t.apply(this, arguments);
+      };
+      rec.abort = function () {
+        unmuteAfterListening();
+        return a.apply(this, arguments);
+      };
+
+      // เมื่อจับคำพูดได้แล้ว ให้คืนเสียงกลับทันทีเพื่อเตรียมพูดตอบกลับ
+      rec.addEventListener('result', function () {
+        setTimeout(unmuteAfterListening, 150);
+      });
+      rec.addEventListener('speechend', function () {
+        setTimeout(unmuteAfterListening, 150);
+      });
+      rec.addEventListener('end', function () {
+        unmuteAfterListening();
+      });
+      rec.addEventListener('error', function () {
+        unmuteAfterListening();
+      });
+
       return rec;
     };
     WrappedRec.prototype = OrigRec.prototype;
-    WrappedRec.__pdg83Wrapped = true;
+    WrappedRec.__pdg83WrappedV2 = true;
     window.SpeechRecognition = WrappedRec;
     window.webkitSpeechRecognition = WrappedRec;
   }
