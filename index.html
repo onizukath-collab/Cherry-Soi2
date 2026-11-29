@@ -4045,12 +4045,12 @@ function readCurrentPDG83Summary() {
 // แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
   function hasCherryKeyword(text) {
     const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
-    return /(เชอรี่|เชอร์รี่|เชอรี|cherry)/.test(clean);
+    return /(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)/.test(clean);
   }
 
   function removeCherryKeyword(text) {
     return String(text || '')
-      .replace(/(เชอรี่|เชอร์รี่|เชอรี|cherry)\s*(ครับ|คะ|ค่ะ)?/gi, ' ')
+      .replace(/(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)\s*(ครับ|คะ|ค่ะ)?/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -4072,32 +4072,92 @@ function readCurrentPDG83Summary() {
     }, 850);
   };
 
-  const prevCmdCherryMode2 = window.handleVoiceCommandText;
-  if (typeof prevCmdCherryMode2 === 'function' && !prevCmdCherryMode2.__pdg83CherryMode2) {
-    window.handleVoiceCommandText = function (rawTranscript) {
-      const raw = String(rawTranscript || '').trim();
-      if (!raw) return false;
+  function processCherryTranscript(rawTranscript) {
+    const raw = String(rawTranscript || '').trim();
+    if (!raw || !hasCherryKeyword(raw)) return { matched: false };
 
-      if (hasCherryKeyword(raw)) {
-        const restCmd = removeCherryKeyword(raw);
+    const restCmd = removeCherryKeyword(raw);
+    if (!restCmd) {
+      window.speakThaiReply('ครับ', true);
+      window.openMainMicByCherry();
+      return { matched: true, handled: true };
+    }
 
-        if (!restCmd) {
-          window.speakThaiReply('ครับ', true);
-          window.openMainMicByCherry();
-          return true;
-        }
+    if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
+      const done = window.__pdg83BaseHandleVoiceCmd(restCmd);
+      if (done) return { matched: true, handled: true };
+    }
+    if (typeof window.__pdg83BaseParseMain === 'function') {
+      window.__pdg83BaseParseMain(restCmd);
+      return { matched: true, handled: true };
+    }
+    return { matched: true, handled: false, restCmd };
+  }
 
-        const handled = prevCmdCherryMode2.call(this, restCmd);
-        if (handled) return true;
-        if (typeof window.parseAndApplyMainTargetVoice === 'function') {
-          window.parseAndApplyMainTargetVoice(restCmd);
-          return true;
-        }
+  if (typeof window.handleVoiceCommandText === 'function' && !window.__pdg83BaseHandleVoiceCmd) {
+    window.__pdg83BaseHandleVoiceCmd = window.handleVoiceCommandText;
+  }
+
+  window.handleVoiceCommandText = function (rawTranscript) {
+    const res = processCherryTranscript(rawTranscript);
+    if (res.matched) {
+      if (res.handled) return true;
+      if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
+        return window.__pdg83BaseHandleVoiceCmd(res.restCmd);
       }
+    }
+    return typeof window.__pdg83BaseHandleVoiceCmd === 'function'
+      ? window.__pdg83BaseHandleVoiceCmd.apply(this, arguments)
+      : false;
+  };
 
-      return prevCmdCherryMode2.apply(this, arguments);
+  if (typeof window.parseAndApplyMainTargetVoice === 'function' && !window.__pdg83BaseParseMain) {
+    window.__pdg83BaseParseMain = window.parseAndApplyMainTargetVoice;
+  }
+
+  if (typeof window.__pdg83BaseParseMain === 'function') {
+    window.parseAndApplyMainTargetVoice = function (text) {
+      const res = processCherryTranscript(text);
+      if (res.matched) {
+        if (res.handled) return;
+        return window.__pdg83BaseParseMain(res.restCmd);
+      }
+      if (window.handleVoiceCommandText(text)) return;
+      return window.__pdg83BaseParseMain.apply(this, arguments);
     };
-    window.handleVoiceCommandText.__pdg83CherryMode2 = true;
+  }
+
+  // เผื่อกรณีตัวรับเสียงหลักรับข้อความผ่าน event 'result' โดยไม่ได้เรียกฟังก์ชันด้านบนตรงๆ
+  const RecForCherry = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof RecForCherry === 'function' && !window.__pdg83CherryResultHooked) {
+    window.__pdg83CherryResultHooked = true;
+    const origAddEventListener = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      if (
+        type === 'result' &&
+        typeof listener === 'function' &&
+        (this instanceof SpeechRecognition || (window.webkitSpeechRecognition && this instanceof window.webkitSpeechRecognition))
+      ) {
+        const wrappedListener = function (ev) {
+          try {
+            const results = ev && ev.results;
+            if (results && results.length > 0) {
+              const lastRes = results[results.length - 1];
+              if (lastRes && lastRes.isFinal) {
+                const spoken = String(lastRes[0].transcript || '').trim();
+                if (hasCherryKeyword(spoken)) {
+                  const res = processCherryTranscript(spoken);
+                  if (res.matched && res.handled) return;
+                }
+              }
+            }
+          } catch (e) {}
+          return listener.apply(this, arguments);
+        };
+        return origAddEventListener.call(this, type, wrappedListener, options);
+      }
+      return origAddEventListener.call(this, type, listener, options);
+    };
   }
 
   window.updateVoiceReplyButtonUI = function () {
