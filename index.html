@@ -2213,7 +2213,7 @@
                 if (remoteBundle && remoteBundle.mainData) {
                     // นำข้อมูลจากไฟล์ JSON บน GitHub มาอัปเดตลงเครื่องอัตโนมัติ
                     applyBackupBundle(remoteBundle);
-                    showToast();
+                    
                 }
             } catch (err) {
                 // กรณีรันแบบเปิดไฟล์ตรงในเครื่อง (file://) หรือออฟไลน์ ให้ข้ามไปใช้งาน LocalStorage ตามปกติ
