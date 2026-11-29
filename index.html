@@ -4048,6 +4048,65 @@ window.updateVoiceReplyButtonUI = function () {
       btn.style.display = 'none';
     }
   };
+// แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
+  function hasCherryKeyword(text) {
+    const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
+    return /(เชอรี่|เชอร์รี่|เชอรี|cherry)/.test(clean);
+  }
+
+  function removeCherryKeyword(text) {
+    return String(text || '')
+      .replace(/(เชอรี่|เชอร์รี่|เชอรี|cherry)\s*(ครับ|คะ|ค่ะ)?/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  window.openMainMicByCherry = function () {
+    setTimeout(function () {
+      try {
+        if (typeof window.toggleMainTargetVoiceRecognition === 'function') {
+          window.toggleMainTargetVoiceRecognition();
+          return;
+        }
+        const micBtn = document.getElementById('mainVoiceCommandBtn');
+        if (micBtn) {
+          micBtn.click();
+        }
+      } catch (err) {
+        console.warn('openMainMicByCherry failed:', err);
+      }
+    }, 850);
+  };
+
+  const prevCmdCherryMode2 = window.handleVoiceCommandText;
+  if (typeof prevCmdCherryMode2 === 'function' && !prevCmdCherryMode2.__pdg83CherryMode2) {
+    window.handleVoiceCommandText = function (rawTranscript) {
+      const raw = String(rawTranscript || '').trim();
+      if (!raw) return false;
+
+      if (hasCherryKeyword(raw)) {
+        const restCmd = removeCherryKeyword(raw);
+
+        // พูดแค่ "เชอรี่" -> ขานรับสั้นๆ แล้วเรียกเปิดไมค์หลัก
+        if (!restCmd) {
+          window.speakThaiReply('ครับ', true);
+          window.openMainMicByCherry();
+          return true;
+        }
+
+        // พูด "เชอรี่ ..." ต่อด้วยคำสั่งหรือตัวเลข -> ส่งต่อให้ทำงานทันที
+        const handled = prevCmdCherryMode2.call(this, restCmd);
+        if (handled) return true;
+        if (typeof window.parseAndApplyMainTargetVoice === 'function') {
+          window.parseAndApplyMainTargetVoice(restCmd);
+          return true;
+        }
+      }
+
+      return prevCmdCherryMode2.apply(this, arguments);
+    };
+    window.handleVoiceCommandText.__pdg83CherryMode2 = true;
+  }
   window.updateVoiceReplyButtonUI();
 })();
 </script>
