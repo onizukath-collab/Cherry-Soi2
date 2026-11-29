@@ -768,7 +768,7 @@
             if (newName === null) return;
             const cleanName = newName.trim();
             if (!cleanName) {
-                alert('กรุณาระบุชื่อสูตรครับ');
+                alert('กรุณาระบุชื่อสูตรค่ะ');
                 return;
             }
             sheet.name = cleanName;
@@ -963,7 +963,7 @@
             const sheet = excelSheetsData[activeSheetId];
             const rawText = sheet ? sheet.history : document.getElementById('customHistoryInput').value.trim();
             const logBox = document.getElementById('aiChatLog2');
-            if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า Excel ก่อนครับ'); return; }
+            if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า Excel ก่อนค่ะ'); return; }
             const lines = rawText.split('\n').filter(l => l.trim().length > 0); if (lines.length === 0) return;
             const lastLine = lines[lines.length - 1].replace(/[^0-9]/g, ''); if (lastLine.length < 8) return;
             const lastDigits = lastLine.split('').map(Number);
@@ -1075,7 +1075,7 @@
             collectAndSaveDOMFormulas();
             const sheet = excelSheetsData[activeSheetId];
             const rawText = sheet ? sheet.history : document.getElementById('customHistoryInput').value.trim();
-            if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า "สถิติ & สูตร Excel" ก่อนครับ'); return; }
+            if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า "สถิติ & สูตร Excel" ก่อนค่ะ'); return; }
             const lines = rawText.split('\n').filter(l => l.trim().length > 0);
             if (lines.length < 5) { alert('ต้องการสถิติย้อนหลังอย่างน้อย 5 งวดขึ้นไป'); return; }
 
@@ -2241,7 +2241,7 @@ let isListening = false;
 function toggleVoiceRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ครับ)');
+        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ค่ะ)');
         return;
     }
 
@@ -2452,7 +2452,7 @@ function parseAndApplyFilterVoice(text) {
     if (!container) return;
 
     // 💡 เปลี่ยนตรงนี้: ไม่ต้องล้างของเก่า (เอา .innerHTML = '' ออก) 
-    // แต่ให้วนลูป addFilterRow ต่อท้ายของเดิมเข้าไปเลยครับ
+    // แต่ให้วนลูป addFilterRow ต่อท้ายของเดิมเข้าไปเลยค่ะ
     validSets.forEach(numSet => {
         addFilterRow(numSet);
     });
@@ -2656,7 +2656,7 @@ function parseAndApplyMainTargetVoice(text) {
             inputEl.dispatchEvent(new Event('change'));
             if (typeof showToast === 'function') showToast(`✅ หลักสิบ: ${digits}`);
         } else {
-            alert(`พูดหลักสิบ [${digits}] แต่หาช่อง ID หลักสิบไม่เจอครับ`);
+            alert(`พูดหลักสิบ [${digits}] แต่หาช่อง ID หลักสิบไม่เจอค่ะ`);
         }
     }
     else if (cleaned.includes('หน่วย')) {
@@ -2667,7 +2667,7 @@ function parseAndApplyMainTargetVoice(text) {
             inputEl.dispatchEvent(new Event('change'));
             if (typeof showToast === 'function') showToast(`✅ หลักหน่วย: ${digits}`);
         } else {
-            alert(`พูดหลักหน่วย [${digits}] แต่หาช่อง ID หลักหน่วยไม่เจอครับ`);
+            alert(`พูดหลักหน่วย [${digits}] แต่หาช่อง ID หลักหน่วยไม่เจอค่ะ`);
         }
     }
     else if (cleaned.includes('วิน') || cleaned.includes('บันได') || cleaned.includes('เบิ้ล')) {
@@ -2682,7 +2682,7 @@ function parseAndApplyMainTargetVoice(text) {
             
             if (typeof showToast === 'function') showToast(`✅ วิน: ${digits}`);
         } else {
-            alert(`หาช่อง id="stairInput" ไม่เจอในหน้าเว็บครับ`);
+            alert(`หาช่อง id="stairInput" ไม่เจอในหน้าเว็บค่ะ`);
         }
     }
     else {
@@ -2716,7 +2716,7 @@ function saveEverythingToJson() {
             document.body.removeChild(downloadAnchor);
             URL.revokeObjectURL(url);
         }, 100);
-        alert("เซฟสำเร็จเรียบร้อย! ไปดูที่โฟลเดอร์ Download ได้เลยครับ");
+        alert("เซฟสำเร็จเรียบร้อย! ไปดูที่โฟลเดอร์ Download ได้เลยค่ะ");
     } catch (err) {
         alert("เกิดข้อผิดพลาด: " + err.message);
         console.error(err);
@@ -2789,7 +2789,7 @@ async function saveDirectToGitHub() {
 // ฟังก์ชันสำหรับลบ Token ออกจากเครื่อง (กรณีอยากเปลี่ยน Token ใหม่)
 function clearGitHubToken() {
     localStorage.removeItem('gh_personal_token');
-    alert("ลบรหัส Token จากเครื่องเรียบร้อยครับ");
+    alert("ลบรหัส Token จากเครื่องเรียบร้อยค่ะ");
 }
 
 // ==========================================
@@ -3091,7 +3091,7 @@ function createPeriodFolder() {
     const name = input.value.trim();
 
     if (!name) {
-        alert('กรุณาพิมพ์ชื่อแฟ้มก่อนครับ');
+        alert('กรุณาพิมพ์ชื่อแฟ้มก่อนค่ะ');
         input.focus();
         return;
     }
@@ -3100,7 +3100,7 @@ function createPeriodFolder() {
     const folders = getStoredFolders();
 
     if (folders[name]) {
-        alert('มีแฟ้มชื่อนี้อยู่แล้วครับ');
+        alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ');
         return;
     }
 
@@ -3150,7 +3150,7 @@ function renameActivePeriodFolder() {
     const name = newName.trim();
 
     if (!name) {
-        alert('กรุณาระบุชื่อแฟ้มใหม่ครับ');
+        alert('กรุณาระบุชื่อแฟ้มใหม่ค่ะ');
         return;
     }
 
@@ -3159,7 +3159,7 @@ function renameActivePeriodFolder() {
     const folders = getStoredFolders();
 
     if (folders[name]) {
-        alert('มีแฟ้มชื่อนี้อยู่แล้วครับ');
+        alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ');
         return;
     }
 
@@ -3236,7 +3236,7 @@ function saveCurrentPreset() {
     const name = selectedName || typedName;
 
     if (!name) {
-        alert('กรุณาเลือกสูตรเดิม หรือพิมพ์ชื่อสูตรใหม่ก่อนบันทึกครับ');
+        alert('กรุณาเลือกสูตรเดิม หรือพิมพ์ชื่อสูตรใหม่ก่อนบันทึกค่ะ');
         input.focus();
         return;
     }
@@ -3450,7 +3450,7 @@ let isBestSumListening = false;
 function toggleBestSumVoiceRecognition() {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ครับ)');
+        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ค่ะ)');
         return;
     }
 
@@ -3629,7 +3629,7 @@ function toggleVoiceReply() {
     } catch (e) {}
     updateVoiceReplyButtonUI();
     if (isVoiceReplyEnabled) {
-        speakThaiReply('เปิดเสียงพูดตอบโต้แล้วครับ', true);
+        speakThaiReply('เปิดเสียงพูดตอบโต้แล้วค่ะ', true);
     } else {
         window.speechSynthesis && window.speechSynthesis.cancel();
         if (typeof showToast === 'function') showToast('ปิดเสียงพูดตอบโต้แล้ว');
@@ -3646,12 +3646,12 @@ function readCurrentPDG83Summary() {
     )];
 
     if (passedBadges.length === 0) {
-        speakThaiReply('ตอนนี้ยังไม่มีเลขที่ผ่านเงื่อนไขครับ');
+        speakThaiReply('ตอนนี้ยังไม่มีเลขที่ผ่านเงื่อนไขค่ะ');
         return;
     }
 
     const spokenPairs = passedBadges.slice(0, 20).map(p => p.split('').join(' ')).join(', ');
-    const extraNote = passedBadges.length > 20 ? ` และอีก ${passedBadges.length - 20} ชุดครับ` : 'ครับ';
+    const extraNote = passedBadges.length > 20 ? ` และอีก ${passedBadges.length - 20} ชุดค่ะ` : 'ค่ะ';
     speakThaiReply(`ชุดประกบผ่าน ${pairCount} ชุด วินผ่าน ${stairCount} ชุด เลขที่ผ่านคือ ${spokenPairs}${extraNote}`);
 }
 
@@ -3666,7 +3666,7 @@ function readCurrentPDG83Summary() {
                 speakThaiReply(cleanMsg.replace(/^✅\s*/, 'บันทึก '));
             } else if (cleanMsg.startsWith('สร้างแฟ้ม "')) {
                 const match = cleanMsg.match(/สร้างแฟ้ม "([^"]+)"/);
-                if (match) speakThaiReply(`สร้างแฟ้ม ${match[1]} แล้วครับ`);
+                if (match) speakThaiReply(`สร้างแฟ้ม ${match[1]} แล้วค่ะ`);
             } else if (cleanMsg.startsWith('❌')) {
                 speakThaiReply(cleanMsg.replace(/^❌\s*/, ''));
             }
@@ -3842,7 +3842,7 @@ function readCurrentPDG83Summary() {
     window.isVoiceReplyEnabled = !window.isVoiceReplyEnabled;
     window.updateVoiceReplyButtonUI();
     if (window.isVoiceReplyEnabled) {
-      window.speakThaiReply('เปิดเสียงพูดตอบโต้แล้วครับ', true);
+      window.speakThaiReply('เปิดเสียงพูดตอบโต้แล้วค่ะ', true);
     } else if ('speechSynthesis' in window) {
       window.speechSynthesis.cancel();
     }
@@ -3863,7 +3863,7 @@ function readCurrentPDG83Summary() {
     const compact = text.replace(/\s+/g, '');
 
     if (/สร้างแฟ้ม/.test(compact) && !/สร้างแฟ้มใหม่/.test(compact)) {
-      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มครับ', true);
+      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มค่ะ', true);
       return true;
     }
 
@@ -3874,7 +3874,7 @@ function readCurrentPDG83Summary() {
         sumInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบแต้มผลรวมหลักเรียบร้อยครับ', true);
+      window.speakThaiReply('ลบแต้มผลรวมหลักเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -3885,7 +3885,7 @@ function readCurrentPDG83Summary() {
         exInput.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบชุดเลขดับเรียบร้อยครับ', true);
+      window.speakThaiReply('ลบชุดเลขดับเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -3896,7 +3896,7 @@ function readCurrentPDG83Summary() {
         tensEl.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบหลักสิบเรียบร้อยครับ', true);
+      window.speakThaiReply('ลบหลักสิบเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -3907,7 +3907,7 @@ function readCurrentPDG83Summary() {
         unitsEl.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบหลักหน่วยเรียบร้อยครับ', true);
+      window.speakThaiReply('ลบหลักหน่วยเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -3918,7 +3918,7 @@ function readCurrentPDG83Summary() {
         stairEl.dispatchEvent(new Event('input', { bubbles: true }));
       }
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบชุดวินเรียบร้อยครับ', true);
+      window.speakThaiReply('ลบชุดวินเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -3929,7 +3929,7 @@ function readCurrentPDG83Summary() {
       });
       document.querySelectorAll('.filter-input').forEach(inp => { inp.value = ''; });
       if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ล้างตัวเลขทั้งหมดเรียบร้อยครับ', true);
+      window.speakThaiReply('ล้างตัวเลขทั้งหมดเรียบร้อยค่ะ', true);
       return true;
     }
 
@@ -4050,7 +4050,7 @@ function readCurrentPDG83Summary() {
 
   function removeCherryKeyword(text) {
     return String(text || '')
-      .replace(/(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)\s*(ครับ|คะ|ค่ะ)?/gi, ' ')
+      .replace(/(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)\s*(ค่ะ|คะ|ค่ะ)?/gi, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
@@ -4078,7 +4078,7 @@ function readCurrentPDG83Summary() {
 
     const restCmd = removeCherryKeyword(raw);
     if (!restCmd) {
-      window.speakThaiReply('ครับ', true);
+      window.speakThaiReply('ค่ะ', true);
       window.openMainMicByCherry();
       return { matched: true, handled: true };
     }
