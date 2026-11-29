@@ -4042,7 +4042,12 @@ function readCurrentPDG83Summary() {
     };
     window.showToast.__pdg83SilentListeningToast = true;
   }
-
+window.updateVoiceReplyButtonUI = function () {
+    const btn = document.getElementById('toggleVoiceReplyBtn');
+    if (btn) {
+      btn.style.display = 'none';
+    }
+  };
   window.updateVoiceReplyButtonUI();
 })();
 </script>
