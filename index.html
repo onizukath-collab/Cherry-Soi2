@@ -2213,7 +2213,7 @@
                 if (remoteBundle && remoteBundle.mainData) {
                     // นำข้อมูลจากไฟล์ JSON บน GitHub มาอัปเดตลงเครื่องอัตโนมัติ
                     applyBackupBundle(remoteBundle);
-                    showToast('ดึงข้อมูลล่าสุดจาก GitHub สำเร็จ!');
+                    showToast();
                 }
             } catch (err) {
                 // กรณีรันแบบเปิดไฟล์ตรงในเครื่อง (file://) หรือออฟไลน์ ให้ข้ามไปใช้งาน LocalStorage ตามปกติ
@@ -4162,7 +4162,7 @@ function readCurrentPDG83Summary() {
 // เสียงทักทายตอนเปิดแอป (พูดทันทีที่เปิดได้ หรือพูดทันทีที่แตะหน้าจอครั้งแรก)
   (function initCherryWelcomeGreeting() {
     let hasGreeted = false;
-    const greetingText = 'สวัสดีค่ะ เชอรรี่ยินดีรับใช้ค่ะ';
+    const greetingText = 'สวัสดีค่ะ เชอร์รี่ยินดีรับใช้ค่ะ';
 
     function playWelcomeGreeting() {
       if (hasGreeted) return;
