@@ -4058,6 +4058,94 @@ function readCurrentPDG83Summary() {
     };
   }
 })();
+
+(function () {
+  if (window.__pdg83AutoMuteWhileListening) return;
+  window.__pdg83AutoMuteWhileListening = true;
+
+  let savedReplyStateBeforeMic = null;
+  let isMicCurrentlyListening = false;
+
+  function pauseVoiceForMic() {
+    if (isMicCurrentlyListening) return;
+    isMicCurrentlyListening = true;
+
+    if (typeof window.isVoiceReplyEnabled !== 'undefined') {
+      savedReplyStateBeforeMic = Boolean(window.isVoiceReplyEnabled);
+      window.isVoiceReplyEnabled = false;
+      if (typeof updateVoiceReplyButtonUI === 'function') {
+        updateVoiceReplyButtonUI();
+      }
+    }
+
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+    }
+  }
+
+  function restoreVoiceAfterMic() {
+    if (!isMicCurrentlyListening) return;
+    isMicCurrentlyListening = false;
+
+    if (savedReplyStateBeforeMic !== null && typeof window.isVoiceReplyEnabled !== 'undefined') {
+      window.isVoiceReplyEnabled = savedReplyStateBeforeMic;
+      savedReplyStateBeforeMic = null;
+      if (typeof updateVoiceReplyButtonUI === 'function') {
+        updateVoiceReplyButtonUI();
+      }
+    }
+  }
+
+  // ดักปุ่มไมค์หลัก (#mainVoiceCommandBtn) และปุ่มไมค์อื่นที่มีคำว่า Voice ใน id
+  document.addEventListener('click', function (ev) {
+    const btn = ev.target && ev.target.closest('button');
+    if (!btn) return;
+    const id = String(btn.id || '');
+    if (id === 'mainVoiceCommandBtn' || /Voice/i.test(id)) {
+      pauseVoiceForMic();
+      setTimeout(restoreVoiceAfterMic, 6000);
+    }
+  }, true);
+
+  // ผูกกับ SpeechRecognition instance เมื่อเริ่มและจบการฟัง
+  const OrigSpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof OrigSpeechRec === 'function' && !OrigSpeechRec.__pdg83Wrapped) {
+    const WrappedSpeechRec = function () {
+      const rec = new OrigSpeechRec();
+      const origStart = rec.start.bind(rec);
+      const origStop = rec.stop.bind(rec);
+      const origAbort = rec.abort.bind(rec);
+
+      rec.start = function () {
+        pauseVoiceForMic();
+        return origStart.apply(this, arguments);
+      };
+      rec.stop = function () {
+        setTimeout(restoreVoiceAfterMic, 250);
+        return origStop.apply(this, arguments);
+      };
+      rec.abort = function () {
+        restoreVoiceAfterMic();
+        return origAbort.apply(this, arguments);
+      };
+
+      rec.addEventListener('end', function () {
+        setTimeout(restoreVoiceAfterMic, 250);
+      });
+      rec.addEventListener('error', function () {
+        restoreVoiceAfterMic();
+      });
+
+      return rec;
+    };
+    WrappedSpeechRec.prototype = OrigSpeechRec.prototype;
+    WrappedSpeechRec.__pdg83Wrapped = true;
+    window.SpeechRecognition = WrappedSpeechRec;
+    window.webkitSpeechRecognition = WrappedSpeechRec;
+  }
+})();
 </script>
 	<!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
 <button id="mainVoiceCommandBtn" type="button" onclick="toggleMainTargetVoiceRecognition()" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
