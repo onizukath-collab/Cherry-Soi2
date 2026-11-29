@@ -4042,12 +4042,6 @@ function readCurrentPDG83Summary() {
     };
     window.showToast.__pdg83SilentListeningToast = true;
   }
-window.updateVoiceReplyButtonUI = function () {
-    const btn = document.getElementById('toggleVoiceReplyBtn');
-    if (btn) {
-      btn.style.display = 'none';
-    }
-  };
 // แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
   function hasCherryKeyword(text) {
     const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
@@ -4087,14 +4081,12 @@ window.updateVoiceReplyButtonUI = function () {
       if (hasCherryKeyword(raw)) {
         const restCmd = removeCherryKeyword(raw);
 
-        // พูดแค่ "เชอรี่" -> ขานรับสั้นๆ แล้วเรียกเปิดไมค์หลัก
         if (!restCmd) {
           window.speakThaiReply('ครับ', true);
           window.openMainMicByCherry();
           return true;
         }
 
-        // พูด "เชอรี่ ..." ต่อด้วยคำสั่งหรือตัวเลข -> ส่งต่อให้ทำงานทันที
         const handled = prevCmdCherryMode2.call(this, restCmd);
         if (handled) return true;
         if (typeof window.parseAndApplyMainTargetVoice === 'function') {
@@ -4107,6 +4099,13 @@ window.updateVoiceReplyButtonUI = function () {
     };
     window.handleVoiceCommandText.__pdg83CherryMode2 = true;
   }
+
+  window.updateVoiceReplyButtonUI = function () {
+    const btn = document.getElementById('toggleVoiceReplyBtn');
+    if (btn) {
+      btn.style.display = 'none';
+    }
+  };
   window.updateVoiceReplyButtonUI();
 })();
 </script>
