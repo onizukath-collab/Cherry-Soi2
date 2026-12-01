@@ -3894,7 +3894,7 @@ function readCurrentPDG83Summary() {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
-      utter.rate = isDigitHeavySpeech(rawStr) ? 1.32 : 1.02;
+      utter.rate = isDigitHeavySpeech(rawStr) ? 1.10 : 1.02;
       const voice = cachedThaiVoice || loadThaiVoice();
       if (voice) utter.voice = voice;
       window.speechSynthesis.speak(utter);
