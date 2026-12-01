@@ -9,7 +9,7 @@
       ""
     ],
     "filterInputs": [
-      ""
+      "023467"
     ],
     "filterLogic": "AND"
   },
@@ -24,12 +24,19 @@
         ""
       ],
       "filterInputs": [
+        "023467"
+      ],
+      "filterLogic": "AND"
+    }
+  },
+  "filterPresets": {
+    "คัดเด่น": {
+      "filterInputs": [
         ""
       ],
       "filterLogic": "AND"
     }
   },
-  "filterPresets": {},
   "excelSheetsData": {
     "sheet_1": {
       "name": "ตารางสูตรที่ 1",
@@ -161,7 +168,7 @@
       "columns": []
     }
   },
-  "exportedAt": "1/12/2569 16:26:40",
+  "exportedAt": "1/12/2569 16:30:37",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -453,7 +460,7 @@
           ""
         ],
         "filterInputs": [
-          ""
+          "023467"
         ],
         "filterLogic": "AND"
       }
