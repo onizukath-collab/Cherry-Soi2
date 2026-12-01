@@ -3,9 +3,9 @@
     "tens": "90123",
     "units": "45678",
     "stairInput": "90123",
-    "excludeInput": "3 49",
-    "sumPointsInput": "7, 8, 3",
-    "focusPairsInput": "1469",
+    "excludeInput": "",
+    "sumPointsInput": "",
+    "focusPairsInput": "",
     "excelMainInputs": [
       "2370",
       "235678"
@@ -20,7 +20,8 @@
       "56790",
       "2370",
       "235678",
-      "37890"
+      "37890",
+      "14569"
     ],
     "filterLogic": "AND"
   },
@@ -29,9 +30,9 @@
       "tens": "90123",
       "units": "45678",
       "stairInput": "90123",
-      "excludeInput": "3 49",
-      "sumPointsInput": "7, 8, 3",
-      "focusPairsInput": "1469",
+      "excludeInput": "",
+      "sumPointsInput": "",
+      "focusPairsInput": "",
       "excelMainInputs": [
         "2370",
         "235678"
@@ -46,7 +47,8 @@
         "56790",
         "2370",
         "235678",
-        "37890"
+        "37890",
+        "14569"
       ],
       "filterLogic": "AND"
     }
@@ -63,7 +65,8 @@
         "56790",
         "2370",
         "235678",
-        "37890"
+        "37890",
+        "14569"
       ],
       "filterLogic": "AND"
     }
@@ -199,7 +202,7 @@
       "columns": []
     }
   },
-  "exportedAt": "1/12/2569 20:00:10",
+  "exportedAt": "1/12/2569 20:18:06",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -483,9 +486,9 @@
         "tens": "90123",
         "units": "45678",
         "stairInput": "90123",
-        "excludeInput": "3 49",
-        "sumPointsInput": "7, 8, 3",
-        "focusPairsInput": "1469",
+        "excludeInput": "",
+        "sumPointsInput": "",
+        "focusPairsInput": "",
         "excelMainInputs": [
           "2370",
           "235678"
@@ -500,7 +503,8 @@
           "56790",
           "2370",
           "235678",
-          "37890"
+          "37890",
+          "14569"
         ],
         "filterLogic": "AND"
       }
