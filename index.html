@@ -1449,14 +1449,14 @@
                         const badge = document.createElement('span');
                         if (isPassed) {
                             pairPassed++; pairPassedList.push(pairStr);
-                            badge.className = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-lg font-bold text-xs shadow-sm count-passed-pair';
+                            badge.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-lg font-bold text-xs shadow-sm count-passed-pair';
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     });
                     pairResultsDiv.appendChild(rowDiv);
                 });
                 pairPassedList.forEach(p => {
-                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-md text-xs'; span.innerText = p; summaryPairArea.appendChild(span);
+                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-md text-xs font-bold shadow-sm'; span.innerText = p; summaryPairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionPair').classList.add('hidden'); }
             document.getElementById('statPairPassed').innerText = pairPassed;
@@ -1491,14 +1491,14 @@
                         const badge = document.createElement('span');
                         if (isPassed) {
                             stairPassed++; stairPassedList.push(pairStr);
-                            badge.className = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-lg font-bold text-xs shadow-sm count-passed-stair';
+                            badge.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-lg font-bold text-xs shadow-sm count-passed-stair';
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     }
                     stairResultsDiv.appendChild(rowDiv);
                 }
                 stairPassedList.forEach(p => {
-                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-md text-xs'; span.innerText = p; summaryStairArea.appendChild(span);
+                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-md text-xs font-bold shadow-sm'; span.innerText = p; summaryStairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionStair').classList.add('hidden'); }
             document.getElementById('statStairPassed').innerText = stairPassed;
