@@ -2140,7 +2140,7 @@
                 a.click();
                 a.remove();
                 setTimeout(() => URL.revokeObjectURL(url), 1500);
-                showToast('ดาวน์โหลดภาพสรุป PNG แล้ว');
+                showToast('ดาวน์โหลดภาพสรุป PNG');
             } catch (err) {
                 console.error(err);
                 showToast('สร้างภาพไม่สำเร็จ กรุณาลองใหม่');
@@ -2190,7 +2190,7 @@
                     temp.select();
                     document.execCommand('copy');
                     temp.remove();
-                    showToast('คัดลอกข้อความสรุปแล้ว');
+                    showToast('คัดลอกข้อความสรุป');
                 }
             } catch (err) {
                 showToast('คัดลอกข้อความไม่สำเร็จ');
@@ -2571,7 +2571,7 @@ function parseAndApplyMainTargetVoice(text) {
             if (select) select.value = '';
             field.value = name;
             saveFilterPreset();
-            if (typeof showToast === 'function') showToast(`✅ สร้างชุดคัดกรองชื่อ \"${name}\" แล้ว`);
+            if (typeof showToast === 'function') showToast(`✅ สร้างชุดคัดกรองชื่อ \"${name}\"`);
         }
         return;
     }
@@ -3122,7 +3122,7 @@ function createPeriodFolder() {
     refreshPeriodFolderSelect();
     loadPresetsToSelect();
 
-    showToast('สร้างแฟ้ม "' + name + '" เรียบร้อยแล้ว');
+    showToast('สร้างแฟ้ม "' + name + '" เรียบร้อย');
 }
 
 function switchPeriodFolder() {
@@ -3140,7 +3140,7 @@ function switchPeriodFolder() {
     loadPresetsToSelect();
     applyPeriodData(name);
 
-    showToast('เปลี่ยนมาใช้แฟ้ม "' + name + '" แล้ว');
+    showToast('เปลี่ยนมาใช้แฟ้ม "' + name + '"');
 }
 
 // ฟังก์ชันเปลี่ยนชื่อแฟ้ม
@@ -3183,7 +3183,7 @@ function renameActivePeriodFolder() {
     refreshPeriodFolderSelect();
     loadPresetsToSelect();
 
-    showToast('เปลี่ยนชื่อแฟ้มเป็น "' + name + '" เรียบร้อยแล้ว');
+    showToast('เปลี่ยนชื่อแฟ้มเป็น "' + name + '" เรียบร้อย');
 }
 
 
@@ -3221,7 +3221,7 @@ function deleteActivePeriodFolder() {
     loadPresetsToSelect();
     applyPeriodData(nextFolder);
 
-    showToast('ลบแฟ้มเรียบร้อยแล้ว');
+    showToast('ลบแฟ้มเรียบร้อย');
 }
 
 // ==========================================
@@ -3319,7 +3319,7 @@ function loadSelectedPreset() {
         });
 
         autoProcess();
-        showToast('โหลดสูตร "' + name + '" แล้ว');
+        showToast('โหลดสูตร "' + name + '"');
     }
 }
 
@@ -3347,7 +3347,7 @@ function deleteSelectedPreset() {
     loadSavedData();
     autoProcess();
 
-    showToast('ลบสูตรเรียบร้อยแล้ว');
+    showToast('ลบสูตรเรียบร้อย');
 }
 
 // เริ่มต้นระบบแฟ้ม
