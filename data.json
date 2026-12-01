@@ -3,13 +3,20 @@
     "tens": "90123",
     "units": "45678",
     "stairInput": "90123",
-    "excludeInput": "0",
-    "sumPointsInput": "",
+    "excludeInput": "",
+    "sumPointsInput": "7, 8, 3",
     "excelMainInputs": [
-      ""
+      "2370"
     ],
     "filterInputs": [
-      "023467"
+      "023467",
+      "26780",
+      "12357",
+      "234780",
+      "257890",
+      "456780",
+      "56790",
+      "2370"
     ],
     "filterLogic": "AND"
   },
@@ -18,21 +25,35 @@
       "tens": "90123",
       "units": "45678",
       "stairInput": "90123",
-      "excludeInput": "0",
-      "sumPointsInput": "",
+      "excludeInput": "",
+      "sumPointsInput": "7, 8, 3",
       "excelMainInputs": [
-        ""
+        "2370"
       ],
       "filterInputs": [
-        "023467"
+        "023467",
+        "26780",
+        "12357",
+        "234780",
+        "257890",
+        "456780",
+        "56790",
+        "2370"
       ],
       "filterLogic": "AND"
     }
   },
   "filterPresets": {
-    "คัดเด่น": {
+    "ชุดปีกกา": {
       "filterInputs": [
-        "023467"
+        "023467",
+        "26780",
+        "12357",
+        "234780",
+        "257890",
+        "456780",
+        "56790",
+        "2370"
       ],
       "filterLogic": "AND"
     }
@@ -168,7 +189,7 @@
       "columns": []
     }
   },
-  "exportedAt": "1/12/2569 16:31:58",
+  "exportedAt": "1/12/2569 17:59:32",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -454,13 +475,20 @@
         "tens": "90123",
         "units": "45678",
         "stairInput": "90123",
-        "excludeInput": "0",
-        "sumPointsInput": "",
+        "excludeInput": "",
+        "sumPointsInput": "7, 8, 3",
         "excelMainInputs": [
-          ""
+          "2370"
         ],
         "filterInputs": [
-          "023467"
+          "023467",
+          "26780",
+          "12357",
+          "234780",
+          "257890",
+          "456780",
+          "56790",
+          "2370"
         ],
         "filterLogic": "AND"
       }
