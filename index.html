@@ -778,7 +778,7 @@
             sheet.name = cleanName;
             saveExcelSheetsData();
             renderSubTabsBar();
-            showToast('เปลี่ยนชื่อสูตรเรียบร้อยแล้ว');
+            showToast('เปลี่ยนชื่อสูตรเรียบร้อย');
         }
 
         function switchExcelSubTab(id) { collectAndSaveDOMFormulas(); activeSheetId = id; renderSubTabsBar(); loadActiveSheetContent(); }
@@ -1031,7 +1031,7 @@
             }
             persistCustomUserFormulas();
             processUserCustomFormulasAnalysis();
-            showToast('บันทึกสูตรสร้างเองเรียบร้อยแล้ว!');
+            showToast('บันทึกสูตรสร้างเองเรียบร้อย!');
         }
 
         function updateSingleCustomFormula(index) {
@@ -1050,7 +1050,7 @@
             myCreatedCustomFormulas[index] = newVal;
             persistCustomUserFormulas();
             processUserCustomFormulasAnalysis();
-            showToast(`แก้ไขสูตรเป็น "${newVal}" และบันทึกแล้ว`);
+            showToast(`แก้ไขสูตรเป็น "${newVal}" และบันทึก`);
         }
 
         // ฟังก์ชันสลับมุมมองใน Modal (ระหว่าง 20 สูตรหลัก กับ สูตรสร้างเอง)
@@ -1231,7 +1231,7 @@
             myCreatedCustomFormulas = [];
             persistCustomUserFormulas();
             processUserCustomFormulasAnalysis();
-            showToast('ลบสูตรสร้างเองทั้งหมดแล้ว');
+            showToast('ลบสูตรสร้างเองทั้งหมด');
         }
 
         function processUserCustomFormulasAnalysis() {
@@ -1365,7 +1365,7 @@
             myCreatedCustomFormulas.splice(index, 1);
             persistCustomUserFormulas();
             processUserCustomFormulasAnalysis();
-            showToast('ลบสูตรเรียบร้อยแล้ว');
+            showToast('ลบสูตรเรียบร้อย');
         }
 
         function sendCustomIntersectionToSumPoints() {
