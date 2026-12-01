@@ -1379,6 +1379,23 @@
             return String(pairStr || '').split('').some(ch => focusDigitsSet.has(ch));
         }
 
+        function sortNumbersFocusFirst(numbers, focusDigitsSet) {
+            const list = Array.isArray(numbers) ? [...numbers] : [];
+            if (!focusDigitsSet || focusDigitsSet.size === 0) return list;
+            const focused = [];
+            const others = [];
+            list.forEach(num => {
+                if (hasFocusDigitInPair(num, focusDigitsSet)) focused.push(num);
+                else others.push(num);
+            });
+            return [...focused, ...others];
+        }
+
+        function getCurrentFocusDigitsSet() {
+            const focusEl = document.getElementById('focusPairsInput');
+            return parseFocusDigitsSet(focusEl ? focusEl.value : '');
+        }
+
         function autoProcess() {
             saveToLocalStorage();
             const tensEl = document.getElementById('tens');
@@ -1448,7 +1465,8 @@
                     });
                     pairResultsDiv.appendChild(rowDiv);
                 });
-                pairPassedList.forEach(p => {
+                const orderedPairPassed = sortNumbersFocusFirst(pairPassedList, focusDigitsSet);
+                orderedPairPassed.forEach(p => {
                     const span = document.createElement('span');
                     span.className = hasFocusDigitInPair(p, focusDigitsSet) ? focusSummaryClass : normalSummaryClass;
                     span.innerText = p;
@@ -1494,7 +1512,8 @@
                     }
                     stairResultsDiv.appendChild(rowDiv);
                 }
-                stairPassedList.forEach(p => {
+                const orderedStairPassed = sortNumbersFocusFirst(stairPassedList, focusDigitsSet);
+                orderedStairPassed.forEach(p => {
                     const span = document.createElement('span');
                     span.className = hasFocusDigitInPair(p, focusDigitsSet) ? focusSummaryClass : normalSummaryClass;
                     span.innerText = p;
@@ -1977,7 +1996,21 @@
 
         function getPassedShareNumbers() {
             const badges = document.querySelectorAll('.count-passed-pair, .count-passed-stair');
-            return [...new Set(Array.from(badges).map(b => b.innerText.trim()).filter(Boolean))];
+            const uniqueNums = [...new Set(Array.from(badges).map(b => b.innerText.trim()).filter(Boolean))];
+            return sortNumbersFocusFirst(uniqueNums, getCurrentFocusDigitsSet());
+        }
+
+        function formatShareDisplayGroups(numbers) {
+            const focusSet = getCurrentFocusDigitsSet();
+            const focusNums = sortNumbersFocusFirst(numbers.filter(n => hasFocusDigitInPair(n, focusSet)), focusSet);
+            const otherNums = numbers.filter(n => !hasFocusDigitInPair(n, focusSet));
+            if (focusNums.length > 0 && otherNums.length > 0) {
+                return `★ ตัวเน้นอันดับแรก: ${focusNums.join(' ')}  |  รองลงมา: ${otherNums.join(' ')}`;
+            }
+            if (focusNums.length > 0) {
+                return `★ ตัวเน้นอันดับแรก: ${focusNums.join(' ')}`;
+            }
+            return numbers.join(' ');
         }
 
         function openShareModal() {
@@ -1988,8 +2021,9 @@
                 showToast('ยังไม่มีเลขผ่านสำหรับแชร์');
                 return;
             }
-            generatedShareText = `🎯 สรุปผลเลขเด่นผ่านการคัดกรอง\nสูตร: ${generatedShareFormulaName}\nชุดตัวเลข ${generatedShareNumbers.length} ชุด:\n${generatedShareNumbers.join(' ')}\nสร้างจากโปรแกรมวิเคราะห์ตัวเลขส่วนตัว`;
-            document.getElementById('sharePreviewContent').innerText = `สูตร: ${generatedShareFormulaName}\n${generatedShareNumbers.join(' ')}`;
+            const groupedText = formatShareDisplayGroups(generatedShareNumbers);
+            generatedShareText = `🎯 สรุปผลเลขเด่นผ่านการคัดกรอง\nสูตร: ${generatedShareFormulaName}\nชุดตัวเลข ${generatedShareNumbers.length} ชุด:\n${groupedText}\nสร้างจากโปรแกรมวิเคราะห์ตัวเลขส่วนตัว`;
+            document.getElementById('sharePreviewContent').innerText = `สูตร: ${generatedShareFormulaName}\n${groupedText}`;
             document.getElementById('shareMovieModal').classList.remove('hidden');
         }
 
@@ -2052,14 +2086,15 @@
                 const x = side + col * (cellW + gapX);
                 const y = top + row * (cellH + gapY);
                 const radius = 15;
+                const isNumFocused = hasFocusDigitInPair(num, getCurrentFocusDigitsSet());
                 ctx.beginPath();
                 ctx.roundRect(x, y, cellW, cellH, radius);
-                ctx.fillStyle = 'rgba(255,255,255,0.10)';
+                ctx.fillStyle = isNumFocused ? 'rgba(217,119,6,0.45)' : 'rgba(255,255,255,0.10)';
                 ctx.fill();
-                ctx.strokeStyle = 'rgba(251,191,36,0.55)';
-                ctx.lineWidth = 2;
+                ctx.strokeStyle = isNumFocused ? '#fbbf24' : 'rgba(251,191,36,0.55)';
+                ctx.lineWidth = isNumFocused ? 3.5 : 2;
                 ctx.stroke();
-                ctx.fillStyle = '#fde68a';
+                ctx.fillStyle = isNumFocused ? '#ffffff' : '#fde68a';
                 ctx.font = `bold ${fontSize}px Kanit, sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
