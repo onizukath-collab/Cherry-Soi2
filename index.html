@@ -3756,7 +3756,7 @@ function readCurrentPDG83Summary() {
   <span id="voiceReplyLabel">พูดกลับ: เปิด</span>
 </button>
 
-<script>
+<<script>
 (function () {
   if (window.__pdg83VoiceInteractiveInstalled) return;
   window.__pdg83VoiceInteractiveInstalled = true;
@@ -3773,6 +3773,21 @@ function readCurrentPDG83Summary() {
   const THAI_DIGITS = {
     '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
     '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
+  };
+
+  const THAI_MONTH_NUM_SPEECH = {
+    '1': 'เดือนหนึ่ง', '01': 'เดือนหนึ่ง',
+    '2': 'เดือนสอง', '02': 'เดือนสอง',
+    '3': 'เดือนสาม', '03': 'เดือนสาม',
+    '4': 'เดือนสี่', '04': 'เดือนสี่',
+    '5': 'เดือนห้า', '05': 'เดือนห้า',
+    '6': 'เดือนหก', '06': 'เดือนหก',
+    '7': 'เดือนเจ็ด', '07': 'เดือนเจ็ด',
+    '8': 'เดือนแปด', '08': 'เดือนแปด',
+    '9': 'เดือนเก้า', '09': 'เดือนเก้า',
+    '10': 'เดือนสิบ',
+    '11': 'เดือนสิบเอ็ด',
+    '12': 'เดือนสิบสอง'
   };
 
   function loadThaiVoice() {
@@ -3801,8 +3816,34 @@ function readCurrentPDG83Summary() {
     return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
   }
 
+  function formatSlashDateForSpeech(text) {
+    return String(text || '').replace(
+      /(?:งวด\s*)?\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})\b/g,
+      function (_, dayRaw, monthRaw, yearRaw) {
+        const dayNum = String(parseInt(dayRaw, 10));
+        const monthNum = String(parseInt(monthRaw, 10));
+        const monthLabel = THAI_MONTH_NUM_SPEECH[monthNum] || ('เดือน' + toPerDigitSpeech(monthRaw));
+        const yearDigits = yearRaw.slice(-2).split('').map(d => THAI_DIGITS[d] || d).join('');
+        const dayDigits = toPerDigitSpeech(dayNum);
+        return `งวดวันที่ ${dayDigits} ${monthLabel} ปี${yearDigits}`;
+      }
+    );
+  }
+
+  function isDigitHeavySpeech(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return false;
+    if (/^(?:บันทึก\s*)?(?:หลักสิบ|หลักหน่วย|วิน|เลขดับ|แต้มผลรวมหลัก|เอกเซล|เพิ่มชุดตัวเลข)\s*:?\s*[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า,\s]+$/i.test(raw)) {
+      return true;
+    }
+    const digitTokens = (raw.match(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g) || []).length;
+    const cleanLen = raw.replace(/[^0-9ก-๙a-zA-Z]/g, '').length;
+    return cleanLen > 0 && digitTokens / cleanLen >= 0.45;
+  }
+
   function forcePerDigitInText(text) {
-    return String(text || '').replace(/[0-9]+/g, m => toPerDigitSpeech(m));
+    const withDates = formatSlashDateForSpeech(text);
+    return withDates.replace(/[0-9]+/g, m => toPerDigitSpeech(m));
   }
 
   window.formatThaiNumberSpeech = toPerDigitSpeech;
@@ -3824,7 +3865,8 @@ function readCurrentPDG83Summary() {
   };
 
   window.speakThaiReply = function (text, force = false) {
-    const cleanText = forcePerDigitInText(text);
+    const rawStr = String(text || '').trim();
+    const cleanText = forcePerDigitInText(rawStr);
     if (!cleanText) return;
     if (!force && !window.isVoiceReplyEnabled) return;
     if (!('speechSynthesis' in window)) return;
@@ -3833,7 +3875,7 @@ function readCurrentPDG83Summary() {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
-      utter.rate = 0.96;
+      utter.rate = isDigitHeavySpeech(rawStr) ? 1.32 : 1.02;
       const voice = cachedThaiVoice || loadThaiVoice();
       if (voice) utter.voice = voice;
       window.speechSynthesis.speak(utter);
@@ -4046,7 +4088,8 @@ function readCurrentPDG83Summary() {
     };
     window.showToast.__pdg83SilentListeningToast = true;
   }
-// แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
+
+  // แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
   function hasCherryKeyword(text) {
     const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
     return /(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)/.test(clean);
@@ -4163,7 +4206,8 @@ function readCurrentPDG83Summary() {
       return origAddEventListener.call(this, type, listener, options);
     };
   }
-// เสียงทักทายตอนเปิดแอป (พูดทันทีที่เปิดได้ หรือพูดทันทีที่แตะหน้าจอครั้งแรก)
+
+  // เสียงทักทายตอนเปิดแอป (พูดทันทีที่เปิดได้ หรือพูดทันทีที่แตะหน้าจอครั้งแรก)
   (function initCherryWelcomeGreeting() {
     let hasGreeted = false;
     const greetingText = 'สวัสดีค่ะ เชอร์รี่ยินดีรับใช้ค่ะ';
@@ -4204,6 +4248,7 @@ function readCurrentPDG83Summary() {
     window.addEventListener('touchstart', playWelcomeGreeting, true);
     window.addEventListener('click', playWelcomeGreeting, true);
   })();
+
   window.updateVoiceReplyButtonUI = function () {
     const btn = document.getElementById('toggleVoiceReplyBtn');
     if (btn) {
