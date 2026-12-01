@@ -215,16 +215,7 @@
                                 class="w-full px-3 py-1.5 border border-blue-200 bg-blue-50/40 rounded-xl focus:ring-2 focus:ring-[#1877F2] outline-none text-sm font-semibold text-blue-900">
                         </div>
 
-                        <!-- ช่องใส่ชุดเน้น -->
-                        <div class="pt-2 border-t border-slate-100">
-                            <label class="block text-xs font-medium text-amber-800 mb-1">
-                                <i class="fa-solid fa-star text-amber-600"></i> ชุดเน้น (ไฮไลต์สีส้มทองเข้ม):
-                            </label>
-                            <input type="text" id="focusPairsInput" oninput="debounceAutoProcess()" placeholder="เช่น 67, 89, 25 หรือ 67 89" 
-                                class="w-full px-3 py-1.5 border border-amber-300 bg-amber-50/60 rounded-xl focus:ring-2 focus:ring-amber-600 outline-none text-sm font-semibold text-amber-950">
-                        </div>
-
-                        <!-- เลขเด่นจากเอกเซล (เพิ่มต่อลงมาจากชุดเน้น) -->
+                        <!-- เลขเด่นจากเอกเซล (เพิ่มต่อลงมาจากคัดตามแต้มผลรวมหลัก) -->
                         <div class="pt-2 border-t border-slate-100 space-y-2">
                             <div class="max-h-48 overflow-y-auto pr-1 space-y-2" id="excelMainInputsList"></div>
                             <div class="flex items-center gap-1.5">
@@ -334,8 +325,6 @@
                             <h2 class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
                                 <i class="fa-solid fa-clock-rotate-left text-purple-600"></i> สถิติผลสลาก
                             </h2>
-							<!-- 🎚️ ตัวเลื่อนปรับขนาดตัวอักษรช่องสถิติ -->
-<!-- 🎚️ ปรับขนาดตัวเลข พร้อมระบบจำค่าและล็อก -->
 <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-lg border border-slate-200 text-xs">
     <span class="text-slate-600 font-medium whitespace-nowrap">ขนาดตัวเลข:</span>
 
@@ -565,7 +554,6 @@
     <script>
         const STORAGE_KEY = 'number_pair_app_main_data_v57';
         const PRESETS_KEY = 'number_pair_app_presets_v57';		
-          // ระบบแฟ้มรวมสูตรประจำงวด
         const PERIOD_FOLDERS_KEY = 'number_pair_period_folders_v1';
         const PERIOD_FOLDERS_RECOVERY_KEY = 'number_pair_period_folders_recovery_v1';
         const ACTIVE_PERIOD_FOLDER_KEY = 'number_pair_active_period_folder_v1';
@@ -695,12 +683,10 @@
             }
         }
 
-        // ผลประกาศเป็นข้อมูลกลาง ใช้ร่วมกันทุกตาราง/ทุกโหมด ไม่แยกตามชีต
         function getSharedAnnouncementHistory() {
             try {
                 const shared = localStorage.getItem(SHARED_HISTORY_KEY);
                 if (shared !== null) return shared;
-                // ย้ายประวัติจากชีตเดิมที่กำลังใช้งานเป็นข้อมูลกลางครั้งแรก
                 const legacySheet = excelSheetsData && excelSheetsData[activeSheetId];
                 return legacySheet && legacySheet.history ? legacySheet.history : defaultHistoryData;
             } catch (e) { return defaultHistoryData; }
@@ -866,7 +852,6 @@
         function removeCustomFormulaColumn(idx) { 
             collectAndSaveDOMFormulas();
             const cols = excelSheetsData[activeSheetId].columns; 
-         
             cols.splice(idx, 1); 
             saveExcelSheetsData(); 
             processCustomFormulasEngine(); 
@@ -901,7 +886,8 @@
             headRow.innerHTML = headHTML;
 
             if (!rawText) return;
-            const lines = rawText.split('\n').filter(l => l.trim().length > 0);
+            const lines = rawText.split('
+').filter(l => l.trim().length > 0);
 
             lines.forEach((line, index) => {
                 const clean = line.replace(/[^0-9]/g, '');
@@ -975,7 +961,8 @@
             const rawText = sheet ? sheet.history : document.getElementById('customHistoryInput').value.trim();
             const logBox = document.getElementById('aiChatLog2');
             if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า Excel ก่อนค่ะ'); return; }
-            const lines = rawText.split('\n').filter(l => l.trim().length > 0); if (lines.length === 0) return;
+            const lines = rawText.split('
+').filter(l => l.trim().length > 0); if (lines.length === 0) return;
             const lastLine = lines[lines.length - 1].replace(/[^0-9]/g, ''); if (lastLine.length < 8) return;
             const lastDigits = lastLine.split('').map(Number);
             const outLen = sheet.outputLength || 5;
@@ -1085,7 +1072,8 @@
             const sheet = excelSheetsData[activeSheetId];
             const rawText = sheet ? sheet.history : document.getElementById('customHistoryInput').value.trim();
             if (!rawText) { alert('กรุณากรอกสถิติผลสลากในหน้า "สถิติ & สูตร Excel" ก่อนค่ะ'); return; }
-            const lines = rawText.split('\n').filter(l => l.trim().length > 0);
+            const lines = rawText.split('
+').filter(l => l.trim().length > 0);
             if (lines.length < 5) { alert('ต้องการสถิติย้อนหลังอย่างน้อย 5 งวดขึ้นไป'); return; }
 
             const candidateFormulas = [
@@ -1248,7 +1236,8 @@
 
             const sheet = excelSheetsData[activeSheetId];
             const rawText = sheet ? sheet.history : document.getElementById('customHistoryInput').value.trim();
-            const lines = rawText.split('\n').filter(l => l.trim().length > 0);
+            const lines = rawText.split('
+').filter(l => l.trim().length > 0);
 
             let formulaDetails = [];
             myCreatedCustomFormulas.forEach((formula, formulaIdx) => {
@@ -1366,9 +1355,30 @@
             showToast('ลบสูตรเรียบร้อย');
         }
 
-        function parseFocusPairsSet(rawValue) {
-            const tokens = String(rawValue || '').match(/\d{2}/g) || [];
-            return new Set(tokens);
+        function sendCustomIntersectionToSumPoints() {
+            if (!customIntersectionDigits || customIntersectionDigits.length === 0) {
+                showToast('ยังไม่มีตัวเลขตัวชนจากสูตรสร้างเอง');
+                return;
+            }
+            const formattedSumPoints = customIntersectionDigits.join(', ');
+            document.getElementById('sumPointsInput').value = formattedSumPoints;
+            autoProcess();
+            switchPageTab('main');
+            closeBestBottomSumModal();
+            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
+        }
+
+        function sendIntersectionToSumPoints() {
+            if (!currentIntersectionDigits || currentIntersectionDigits.length === 0) {
+                showToast('ยังไม่มีตัวเลขตัวชนสำหรับส่ง');
+                return;
+            }
+            const formattedSumPoints = currentIntersectionDigits.join(', ');
+            document.getElementById('sumPointsInput').value = formattedSumPoints;
+            autoProcess();
+            switchPageTab('main');
+            closeBestBottomSumModal();
+            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
         }
 
         function autoProcess() {
@@ -1389,26 +1399,33 @@
 
             const uniqueExclude = [...new Set(document.getElementById('excludeInput').value.replace(/[^0-9]/g, '').split(''))];
             const allowedSumPoints = [...new Set(document.getElementById('sumPointsInput').value.replace(/[^0-9]/g, '').split(''))].map(Number);
-            const focusPairsEl = document.getElementById('focusPairsInput');
-            const focusPairsSet = parseFocusPairsSet(focusPairsEl ? focusPairsEl.value : '');
-            
+
             let filterSets = [];
+            let focusDigitsSet = new Set();
             document.querySelectorAll('.filter-input').forEach(input => {
                 const digits = input.value.replace(/[^0-9]/g, '');
-                if (digits.length > 0) filterSets.push([...new Set(digits.split(''))]);
+                if (digits.length > 0) {
+                    const uniqueSet = [...new Set(digits.split(''))];
+                    filterSets.push(uniqueSet);
+                    uniqueSet.forEach(d => focusDigitsSet.add(d));
+                }
             });
             const filterLogic = 'AND';
+            const focusDigits = [...focusDigitsSet];
 
-            // สีส้มทองเข้มสำหรับเลขที่ตรงชุดเน้น vs สีน้ำเงินแบบเดิมสำหรับเลขคู่อื่น
-            const focusBadgeClass = 'px-2 py-0.5 bg-amber-600 text-white ring-2 ring-amber-300 rounded-lg font-extrabold text-xs shadow-sm';
-            const normalBadgeClass = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-lg font-bold text-xs shadow-sm';
-            const focusSummaryClass = 'px-2 py-0.5 bg-amber-600 text-white ring-1 ring-amber-200 rounded-md text-xs font-extrabold';
-            const normalSummaryClass = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-md text-xs';
+            const isFocusMatch = (digits) => focusDigits.length > 0 && digits.some(d => focusDigits.includes(d));
+            const getPassedBadgeClass = (digits, baseClass) => {
+                if (isFocusMatch(digits)) {
+                    return `${baseClass} bg-amber-800 text-amber-100 border border-amber-950 font-black ring-1 ring-amber-400/70`;
+                }
+                return `${baseClass} bg-[#1877F2] text-white font-bold`;
+            };
 
             // Pair Section
             const pairResultsDiv = document.getElementById('pairResults');
             const summaryPairArea = document.getElementById('summaryPairArea');
             pairResultsDiv.innerHTML = ''; summaryPairArea.innerHTML = '';
+            summaryPairArea.className = 'p-2 bg-blue-900/90 rounded-xl border border-slate-200 text-[10px] sm:text-xs font-mono font-semibold text-white flex flex-wrap gap-1 max-h-24 overflow-y-auto break-all';
             let pairPassed = 0, pairPassedList = [];
 
             if (baseTens.length > 0 && baseUnits.length > 0) {
@@ -1430,20 +1447,19 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
-                        const isFocused = focusPairsSet.has(pairStr);
                         const badge = document.createElement('span');
                         if (isPassed) {
-                            pairPassed++; pairPassedList.push(pairStr);
-                            badge.className = `${isFocused ? focusBadgeClass : normalBadgeClass} count-passed-pair`;
+                            pairPassed++; pairPassedList.push({ pair: pairStr, digits });
+                            badge.className = getPassedBadgeClass(digits, 'px-2 py-0.5 rounded-lg text-xs shadow-sm count-passed-pair');
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     });
                     pairResultsDiv.appendChild(rowDiv);
                 });
-                pairPassedList.forEach(p => {
+                pairPassedList.forEach(item => {
                     const span = document.createElement('span');
-                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
-                    span.innerText = p;
+                    span.className = getPassedBadgeClass(item.digits, 'px-2 py-0.5 rounded-md text-xs');
+                    span.innerText = item.pair;
                     summaryPairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionPair').classList.add('hidden'); }
@@ -1453,6 +1469,7 @@
             const stairResultsDiv = document.getElementById('stairResults');
             const summaryStairArea = document.getElementById('summaryStairArea');
             stairResultsDiv.innerHTML = ''; summaryStairArea.innerHTML = '';
+            summaryStairArea.className = 'p-2 bg-blue-900/90 rounded-xl border border-blue-200 text-[10px] sm:text-xs font-mono font-semibold text-white flex flex-wrap gap-1 max-h-24 overflow-y-auto break-all';
             let stairPassed = 0, stairPassedList = [];
 
             if (stairDigits.length > 0) {
@@ -1476,20 +1493,19 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
-                        const isFocused = focusPairsSet.has(pairStr);
                         const badge = document.createElement('span');
                         if (isPassed) {
-                            stairPassed++; stairPassedList.push(pairStr);
-                            badge.className = `${isFocused ? focusBadgeClass : normalBadgeClass} count-passed-stair`;
+                            stairPassed++; stairPassedList.push({ pair: pairStr, digits });
+                            badge.className = getPassedBadgeClass(digits, 'px-2 py-0.5 rounded-lg text-xs shadow-sm count-passed-stair');
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     }
                     stairResultsDiv.appendChild(rowDiv);
                 }
-                stairPassedList.forEach(p => {
+                stairPassedList.forEach(item => {
                     const span = document.createElement('span');
-                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
-                    span.innerText = p;
+                    span.className = getPassedBadgeClass(item.digits, 'px-2 py-0.5 rounded-md text-xs');
+                    span.innerText = item.pair;
                     summaryStairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionStair').classList.add('hidden'); }
@@ -1608,12 +1624,10 @@
         function getCurrentFormState() {
             let filterInputs = []; document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
             let excelMainInputs = []; document.querySelectorAll('.excel-main-input').forEach(i => excelMainInputs.push(i.value));
-            const focusEl = document.getElementById('focusPairsInput');
             return {
                 tens: document.getElementById('tens').value, units: document.getElementById('units').value,
                 stairInput: document.getElementById('stairInput').value, excludeInput: document.getElementById('excludeInput').value,
                 sumPointsInput: document.getElementById('sumPointsInput').value,
-                focusPairsInput: focusEl ? focusEl.value : '',
                 excelMainInputs,
                 filterInputs, filterLogic: 'AND'
             };
@@ -1625,8 +1639,6 @@
             document.getElementById('stairInput').value = data.stairInput || '67890';
             document.getElementById('excludeInput').value = data.excludeInput || '';
             document.getElementById('sumPointsInput').value = data.sumPointsInput || '';
-            const focusEl = document.getElementById('focusPairsInput');
-            if (focusEl) focusEl.value = data.focusPairsInput || '';
             document.getElementById('filterLogic').value = 'AND';
             loadStandaloneExcelData();
             const container = document.getElementById('filterInputsList'); if(!container) return; container.innerHTML = '';
@@ -1658,136 +1670,20 @@
         }
         function initDefaultForm() {
             document.getElementById('tens').value = '6789'; document.getElementById('units').value = '56789';
-            document.getElementById('stairInput').value = '67890';
-            const focusEl = document.getElementById('focusPairsInput');
-            if (focusEl) focusEl.value = '';
-            loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
+            document.getElementById('stairInput').value = '67890'; loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
         }
         function clearAllData() { if (confirm('ล้างข้อมูลทั้งหมด?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 
         function getStoredPresets() {
-    try {
-        const folders = getStoredFolders();
-        const activeFolder = getActivePeriodFolder();
-        return (folders && folders[activeFolder]) ? folders[activeFolder] : {};
-    } catch (e) {
-        console.warn('อ่านสูตรในแฟ้มไม่สำเร็จ', e);
-        return {};
-    }
-}
-
-        function normalizePairForPresetCompare(pair) {
-            const digits = String(pair).replace(/[^0-9]/g, '');
-            if (digits.length !== 2) return '';
-            return digits.split('').sort().join('');
-        }
-
-        function getPassedPairsFromPresetState(data) {
-            if (!data || typeof data !== 'object') return new Set();
-            
-            const parseDigits = (val) => {
-                if (!val) return [];
-                if (Array.isArray(val)) return val.map(v => String(v).replace(/[^0-9]/g, '')).filter(Boolean);
-                return [...new Set(String(val).replace(/[^0-9]/g, '').split(''))];
-            };
-
-            const tens = parseDigits(data.tens);
-            const units = parseDigits(data.units);
-            const stair = parseDigits(data.stairInput);
-            const exclude = parseDigits(data.excludeInput);
-            const allowedSums = parseDigits(data.sumPointsInput).map(Number);
-            
-            const rawFilters = data.filterInputs || data.filterSets || [];
-            const filterSets = rawFilters
-                .map(val => parseDigits(val))
-                .filter(set => set.length > 0);
-
-            const passedPairs = new Set();
-
-            const checkAndAddPair = (a, b) => {
-                if (exclude.length > 0 && (exclude.includes(a) || exclude.includes(b))) return;
-                const sumPoint = (Number(a) + Number(b)) % 10;
-                if (allowedSums.length > 0 && !allowedSums.includes(sumPoint)) return;
-                const digits = [a, b];
-                if (filterSets.length > 0) {
-                    const matchAllFilters = filterSets.every(set => digits.some(d => set.includes(d)));
-                    if (!matchAllFilters) return;
-                }
-                const normalized = normalizePairForPresetCompare(a + b);
-                if (normalized) passedPairs.add(normalized);
-            };
-
-            if (tens.length > 0 && units.length > 0) {
-                tens.forEach(t => {
-                    units.forEach(u => {
-                        checkAndAddPair(t, u);
-                    });
-                });
+            try {
+                const folders = getStoredFolders();
+                const activeFolder = getActivePeriodFolder();
+                return (folders && folders[activeFolder]) ? folders[activeFolder] : {};
+            } catch (e) {
+                console.warn('อ่านสูตรในแฟ้มไม่สำเร็จ', e);
+                return {};
             }
-
-            if (stair.length > 0) {
-                for (let i = 0; i < stair.length; i++) {
-                    for (let j = i; j < stair.length; j++) {
-                        checkAndAddPair(stair[i], stair[j]);
-                    }
-                }
-            }
-
-            return passedPairs;
         }
-
-        function renderPresetPairCollisionSummary() {
-    const meta = document.getElementById('presetPairSummaryMeta');
-    const content = document.getElementById('presetPairSummaryContent');
-    if (!meta || !content) return;
-    
-    const allFolders = getStoredFolders();
-    let presets = {};
-    Object.values(allFolders).forEach(folderPresets => {
-        if (folderPresets && typeof folderPresets === 'object') {
-            presets = { ...presets, ...folderPresets };
-        }
-    });
-
-    const activePresetName = document.getElementById('presetSelect').value;
-    if (activePresetName && presets[activePresetName]) {
-        presets[activePresetName] = getCurrentFormState();
-    }
-
-    const names = Object.keys(presets);
-    if (!names.length) {
-        meta.textContent = 'ยังไม่มีสูตรที่บันทึกไว้';
-        content.innerHTML = '<p class="text-slate-500">บันทึกสูตรอย่างน้อย 1 สูตร แล้วจึงจะแสดงผลเปรียบเทียบ</p>';
-        return;
-    }
-
-    const counts = new Map();
-    names.forEach(name => {
-        const pairsInThisPreset = getPassedPairsFromPresetState(presets[name]);
-        pairsInThisPreset.forEach(pair => counts.set(pair, (counts.get(pair) || 0) + 1));
-    });
-    
-    const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    meta.textContent = `นำมารวมทุกแฟ้ม ${names.length} สูตร · พบคู่ที่ผ่านอย่างน้อย 1 สูตร ${ranked.length} คู่`;
-    
-    if (!ranked.length) {
-        content.innerHTML = '<p class="text-slate-500">ยังไม่พบคู่ที่ผ่านเงื่อนไขจากสูตรที่บันทึกไว้</p>';
-        return;
-    }
-
-    content.innerHTML = ranked.map(([pair, count], index) => {
-        const rankStyle = index === 0
-            ? 'bg-amber-100 border-amber-300 text-amber-950'
-            : 'bg-white border-indigo-100 text-indigo-950';
-        return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border ${rankStyle}">
-            <div class="flex items-center gap-2 min-w-0">
-                <span class="text-[10px] text-slate-500 w-5 shrink-0">${index + 1}.</span>
-                <strong class="font-mono text-sm tracking-wider">${pair}</strong>
-            </div>
-            <span class="text-[10px] sm:text-xs font-bold whitespace-nowrap">พบ ${count} สูตร</span>
-        </div>`;
-    }).join('');
-}
 
         function getStoredFilterPresets() {
             try {
@@ -1889,37 +1785,35 @@
         }
 
         function applyBackupBundle(bundle) {
-    if (!bundle) return false;
-    if (bundle.periodFolders) {
-        localStorage.setItem(PERIOD_FOLDERS_KEY, JSON.stringify(bundle.periodFolders));
-    }
-    if (bundle.activePeriodFolder) {
-        localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, bundle.activePeriodFolder);
-    }
-    if (bundle.mainData) {
-        setFormState(bundle.mainData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle.mainData));
-    }
-    if (bundle.presets) {
-        localStorage.setItem(PRESETS_KEY, JSON.stringify(bundle.presets));
-    }
-    if (bundle.filterPresets) {
-        localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(bundle.filterPresets));
-        loadFilterPresetsToSelect();
-    }
-    if (bundle.excelSheetsData) {
-        excelSheetsData = bundle.excelSheetsData;
-        localStorage.setItem(EXCEL_SHEETS_KEY, JSON.stringify(bundle.excelSheetsData));
-        renderSubTabsBar();
-        loadActiveSheetContent();
-    }
-    
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-    autoProcess();
-    renderPresetPairCollisionSummary();
-    return true;
-}
+            if (!bundle) return false;
+            if (bundle.periodFolders) {
+                localStorage.setItem(PERIOD_FOLDERS_KEY, JSON.stringify(bundle.periodFolders));
+            }
+            if (bundle.activePeriodFolder) {
+                localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, bundle.activePeriodFolder);
+            }
+            if (bundle.mainData) {
+                setFormState(bundle.mainData);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle.mainData));
+            }
+            if (bundle.presets) {
+                localStorage.setItem(PRESETS_KEY, JSON.stringify(bundle.presets));
+            }
+            if (bundle.filterPresets) {
+                localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(bundle.filterPresets));
+                loadFilterPresetsToSelect();
+            }
+            if (bundle.excelSheetsData) {
+                excelSheetsData = bundle.excelSheetsData;
+                localStorage.setItem(EXCEL_SHEETS_KEY, JSON.stringify(bundle.excelSheetsData));
+                renderSubTabsBar();
+                loadActiveSheetContent();
+            }
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            autoProcess();
+            return true;
+        }
 
         function exportAllDataToFile() {
             const bundle = getAllBackupBundle();
@@ -2021,8 +1915,7 @@
             const drawDateText = dateInputEl && dateInputEl.value.trim() ? `งวดวันที่ ${dateInputEl.value.trim()}` : `ชุดตัวเลขทั้งหมด ${numbers.length} ชุด`;
 
             ctx.fillStyle = '#38bdf8';
-            font = 'bold 34px Kanit, sans-serif';
-            ctx.font = font;
+            ctx.font = 'bold 34px Kanit, sans-serif';
             ctx.fillText(drawDateText, 540, 280);
             ctx.fillStyle = '#fbbf24';
             ctx.font = 'bold 30px Kanit, sans-serif';
@@ -2196,1943 +2089,305 @@
             setTimeout(autoLoadJsonFromGitHub, 500);
         });
 
-let recognition = null;
-let isListening = false;
-
-function toggleVoiceRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ค่ะ)');
-        return;
-    }
-
-    if (isListening) {
-        if (recognition) recognition.stop();
-        return;
-    }
-
-    recognition = new SpeechRecognition();
-    recognition.lang = 'th-TH';
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    const micBtn = document.getElementById('micVoiceBtn');
-    const micIcon = document.getElementById('micIcon');
-    const micText = document.getElementById('micText');
-    const statusText = document.getElementById('voiceStatusText');
-
-    recognition.onstart = function() {
-        isListening = true;
-        micBtn.className = "px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow animate-pulse";
-        micIcon.className = "fa-solid fa-microphone-lines fa-bounce";
-        micText.innerText = "กำลังฟัง...";
-        statusText.innerText = "🎤 กำลังฟังเสียงพูด... (ลองพูด เช่น แสนบวกหมื่นบวกหนึ่ง)";
-    };
-
-    recognition.onresult = function(event) {
-        const speechText = event.results[0][0].transcript.trim();
-        statusText.innerText = `🗣️ ได้ยิน: "${speechText}"`;
-        parseAndApplyVoiceFormula(speechText);
-    };
-
-    recognition.onerror = function(event) {
-        console.error('Speech recognition error:', event.error);
-        statusText.innerText = "❌ เกิดข้อผิดพลาด ลองใหม่อีกครั้ง";
-        resetMicUI();
-    };
-
-    recognition.onend = function() {
-        resetMicUI();
-    };
-
-    recognition.start();
-}
-
-function resetMicUI() {
-    isListening = false;
-    const micBtn = document.getElementById('micVoiceBtn');
-    const micIcon = document.getElementById('micIcon');
-    const micText = document.getElementById('micText');
-    if(micBtn) {
-        micBtn.className = "px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow";
-        micIcon.className = "fa-solid fa-microphone";
-        micText.innerText = "🎙️ พูดสั่งสูตร";
-    }
-}
-
-function parseAndApplyVoiceFormula(text) {
-    let cleaned = text.toLowerCase()
-        .replace(/บวก/g, '+')
-        .replace(/ลบ/g, '-')
-        .replace(/คูณ/g, '*')
-        .replace(/หาร/g, '/')
-        .replace(/\s+/g, '');
-
-    const keywordMap = [
-        { key: 'สิบล่าง', val: 'P7' },
-        { key: 'หน่วยล่าง', val: 'P8' },
-        { key: 'สิบครั้งที่1', val: 'P10' }, { key: 'สิบ1', val: 'P10' },
-        { key: 'หน่วยครั้งที่1', val: 'P11' }, { key: 'หน่วย1', val: 'P11' },
-        { key: 'ร้อยครั้งที่1', val: 'P9' }, { key: 'ร้อย1', val: 'P9' },
-        { key: 'สิบครั้งที่2', val: 'P13' }, { key: 'สิบ2', val: 'P13' },
-        { key: 'หน่วยครั้งที่2', val: 'P14' }, { key: 'หน่วย2', val: 'P14' },
-        { key: 'ร้อยครั้งที่2', val: 'P12' }, { key: 'ร้อย2', val: 'P12' },
-        { key: 'สิบครั้งที่3', val: 'P16' }, { key: 'สิบ3', val: 'P16' },
-        { key: 'หน่วยครั้งที่3', val: 'P17' }, { key: 'หน่วย3', val: 'P17' },
-        { key: 'ร้อยครั้งที่3', val: 'P15' }, { key: 'ร้อย3', val: 'P15' },
-        { key: 'สิบครั้งที่4', val: 'P19' }, { key: 'สิบ4', val: 'P19' },
-        { key: 'หน่วยครั้งที่4', val: 'P20' }, { key: 'หน่วย4', val: 'P20' },
-        { key: 'ร้อยครั้งที่4', val: 'P18' }, { key: 'ร้อย4', val: 'P18' },
-        { key: 'แสน', val: 'P1' },
-        { key: 'หมื่น', val: 'P2' },
-        { key: 'พัน', val: 'P3' },
-        { key: 'ร้อย', val: 'P4' },
-        { key: 'สิบ', val: 'P5' },
-        { key: 'หน่วย', val: 'P6' }
-    ];
-
-    keywordMap.forEach(item => {
-        let regex = new RegExp(item.key, 'g');
-        cleaned = cleaned.replace(regex, item.val);
-    });
-
-    cleaned = cleaned.toUpperCase().replace(/[^P0-9+\-*/().]/g, '');
-
-    if (!cleaned) {
-        showToast('❌ แปลงสูตรไม่สำเร็จ ลองพูดใหม่อีกครั้ง');
-        return;
-    }
-
-    collectAndSaveDOMFormulas();
-    
-    const sheet = excelSheetsData[activeSheetId];
-    if (sheet && sheet.columns) {
-        const newColName = `ส${sheet.columns.length + 1}`;
-        sheet.columns.push({ name: newColName, formula: cleaned });
-        
-        saveExcelSheetsData(); 
-        processCustomFormulasEngine(); 
-        
-        showToast(`✨ เพิ่มคอลัมน์สูตรใหม่ [${newColName}]: ${cleaned}`);
-    } else {
-        showToast('ไม่พบข้อมูลตารางสูตร');
-    }
-}
-
-let filterRecognition = null;
-let isFilterListening = false;
-
-function toggleFilterVoiceRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง');
-        return;
-    }
-
-    if (isFilterListening) {
-        if (filterRecognition) filterRecognition.stop();
-        return;
-    }
-
-    filterRecognition = new SpeechRecognition();
-    filterRecognition.lang = 'th-TH';
-    filterRecognition.interimResults = false;
-    filterRecognition.maxAlternatives = 1;
-
-    const micBtn = document.getElementById('micFilterBtn');
-    const micIcon = document.getElementById('micFilterIcon');
-    const micText = document.getElementById('micFilterText');
-
-    filterRecognition.onstart = function() {
-        isFilterListening = true;
-        micBtn.className = "text-xs bg-rose-600 text-white px-2 py-1 rounded-lg flex items-center gap-1 font-semibold transition shadow-sm animate-pulse";
-        if(micIcon) micIcon.className = "fa-solid fa-microphone-lines fa-bounce";
-        if(micText) micText.innerText = "กำลังฟัง...";
-        showToast('🎙️ กำลังฟังชุดเลขคัดกรอง... (พูดชุดเลขทีละชุดได้เลย)');
-    };
-
-    filterRecognition.onresult = function(event) {
-        const speechText = event.results[0][0].transcript.trim();
-        parseAndApplyFilterVoice(speechText);
-    };
-
-    filterRecognition.onerror = function(event) {
-        console.error('Filter speech error:', event.error);
-        showToast('❌ เกิดข้อผิดพลาด ลองใหม่อีกครั้ง');
-        resetFilterMicUI();
-    };
-
-    filterRecognition.onend = function() {
-        resetFilterMicUI();
-    };
-
-    filterRecognition.start();
-}
-
-function resetFilterMicUI() {
-    isFilterListening = false;
-    const micBtn = document.getElementById('micFilterBtn');
-    const micIcon = document.getElementById('micFilterIcon');
-    const micText = document.getElementById('micFilterText');
-    if(micBtn) {
-        micBtn.className = "text-xs bg-purple-600 hover:bg-purple-700 text-white px-2 py-1 rounded-lg flex items-center gap-1 font-semibold transition shadow-sm";
-        if(micIcon) micIcon.className = "fa-solid fa-microphone";
-        if(micText) micText.innerText = "พูดชุดเลข";
-    }
-}
-
-function parseAndApplyFilterVoice(text) {
-    let cleaned = text
-        .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
-        .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
-        .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
-        .replace(/เก้า/g, '9');
-
-    let rawParts = cleaned.split(/(?:ชุด|และ|กับ|,|\bชุดที่\b)+/);
-    
-    let validSets = rawParts.map(part => {
-        return part.replace(/[^0-9]/g, '');
-    }).filter(p => p.length > 0);
-
-    if (validSets.length === 0) {
-        showToast('❌ ไม่พบชุดตัวเลขในเสียงพูด');
-        return;
-    }
-
-    const container = document.getElementById('filterInputsList');
-    if (!container) return;
-
-    validSets.forEach(numSet => {
-        addFilterRow(numSet);
-    });
-
-    autoProcess();
-    showToast(`✨ เพิ่มชุดคัดกรองต่อท้ายสำเร็จ (${validSets.length} ชุด)`);
-}
-
-let mainTargetRecognition = null;
-let isMainTargetListening = false;
-
-function toggleMainTargetVoiceRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำใช้ Chrome หรือ Edge)');
-        return;
-    }
-
-    if (isMainTargetListening) {
-        if (mainTargetRecognition) mainTargetRecognition.stop();
-        isMainTargetListening = false;
-        return;
-    }
-
-    mainTargetRecognition = new SpeechRecognition();
-    mainTargetRecognition.lang = 'th-TH';
-    mainTargetRecognition.interimResults = false;
-    mainTargetRecognition.maxAlternatives = 1;
-
-    mainTargetRecognition.onstart = function() {
-        isMainTargetListening = true;
-        const micButton = document.getElementById('mainVoiceCommandBtn');
-        if (micButton) {
-            micButton.classList.remove('bg-indigo-600');
-            micButton.classList.add('bg-rose-600', 'animate-pulse');
-        }
-        if (typeof showToast === 'function') {
-            showToast('🎙️ กำลังฟังคำสั่ง... เช่น สร้างแฟ้ม งวด 1/12/69, ชื่อสูตร 1/12/69 : แสนหมื่น, ชุด ชุดทดลอง, เลขดับ 13, แต้ม 0258');
-        }
-    };
-
-    mainTargetRecognition.onresult = function(event) {
-        const speechText = event.results[0][0].transcript.trim();
-        parseAndApplyMainTargetVoice(speechText);
-    };
-
-    mainTargetRecognition.onerror = function(event) {
-        console.error('Speech recognition error:', event.error);
-        if (typeof showToast === 'function') {
-            showToast('❌ ฟังเสียงไม่ชัดเจน ลองใหม่อีกครั้ง');
-        }
-        isMainTargetListening = false;
-        const micButton = document.getElementById('mainVoiceCommandBtn');
-        if (micButton) {
-            micButton.classList.remove('bg-rose-600', 'animate-pulse');
-            micButton.classList.add('bg-indigo-600');
-        }
-    };
-
-    mainTargetRecognition.onend = function() {
-        isMainTargetListening = false;
-        const micButton = document.getElementById('mainVoiceCommandBtn');
-        if (micButton) {
-            micButton.classList.remove('bg-rose-600', 'animate-pulse');
-            micButton.classList.add('bg-indigo-600');
-        }
-    };
-
-    mainTargetRecognition.start();
-}
-
-function parseAndApplyMainTargetVoice(text) {
-    const originalText = String(text || '').trim();
-
-    const namingCommands = [
-        { pattern: /แฟ้ม/i, type: 'folder', label: 'สร้างแฟ้ม' },
-        { pattern: /สูตร/i, type: 'preset', label: 'ชื่อสูตร' },
-        { pattern: /เลข\s*เด่น\s*/i, type: 'filterPreset', label: 'เลขเด่น' }
-    ];
-    const namingCommand = namingCommands.find(command => command.pattern.test(originalText));
-    if (namingCommand) {
-        const match = originalText.match(namingCommand.pattern);
-        const name = match ? originalText.slice(match.index + match[0].length).trim()
-            .replace(/\s*(?:ทับ|สแลช)\s*/gi, '/')
-            .replace(/\s*(?:โคลอน|โคล่อน|โคโลน|colon)\s*/gi, ':') : '';
-        if (!name) {
-            showToast(`⚠️ รับคำสั่ง "${namingCommand.label}" แล้ว แต่ไม่พบชื่อที่ต้องการ`);
-            return;
-        }
-
-        if (namingCommand.type === 'folder') {
-            const field = document.getElementById('periodFolderName');
-            if (!field) return;
-            field.value = name;
-            createPeriodFolder();
-        } else if (namingCommand.type === 'preset') {
-            const field = document.getElementById('presetNameInput');
-            const select = document.getElementById('presetSelect');
-            if (!field) return;
-            if (select) select.value = '';
-            field.value = name;
-            saveCurrentPreset();
-        } else if (namingCommand.type === 'filterPreset') {
-            const field = document.getElementById('filterPresetNameInput');
-            const select = document.getElementById('filterPresetSelect');
-            if (!field) return;
-            if (select) select.value = '';
-            field.value = name;
-            saveFilterPreset();
-            if (typeof showToast === 'function') showToast(`✅ สร้างชุดคัดกรองชื่อ \"${name}\"`);
-        }
-        return;
-    }
-
-    let cleaned = originalText
-        .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
-        .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
-        .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
-        .replace(/เก้า/g, '9');
-
-    const excelTriggerRegex = /(เอกเซล|เอ็กเซล|excel)/i;
-    if (excelTriggerRegex.test(cleaned)) {
-        const afterKeyword = cleaned.split(excelTriggerRegex).pop() || '';
-        const excelDigits = afterKeyword.replace(/[^0-9]/g, '');
-        if (!excelDigits) {
-            if (typeof showToast === 'function') showToast('🎙️ รับคำสั่ง "เอกเซล" แล้ว แต่ไม่พบตัวเลขตามหลัง');
-            return;
-        }
-        const container = document.getElementById('excelMainInputsList');
-        if (container) {
-            const inputs = container.querySelectorAll('.excel-main-input');
-            const lastInput = inputs.length > 0 ? inputs[inputs.length - 1] : null;
-            if (lastInput && lastInput.value.trim() === '') {
-                lastInput.value = excelDigits;
-            } else {
-                addExcelMainRow(excelDigits);
-            }
-            persistStandaloneExcelData();
-            if (typeof showToast === 'function') showToast(`✅ เอกเซล: บันทึกเลขเด่น ${excelDigits} (ข้อมูลแยก)`);
-        }
-        return;
-    }
-
-    const mainCommands = [
-        { pattern: /เลข\s*ดับ/i, type: 'exclude', label: 'เลขดับ' },
-        { pattern: /แต้ม/i, type: 'sum', label: 'แต้ม' }
-    ];
-    const matchedCommand = mainCommands.find(command => command.pattern.test(cleaned));
-    if (matchedCommand) {
-        const commandMatch = cleaned.match(matchedCommand.pattern);
-        const commandIndex = commandMatch ? commandMatch.index + commandMatch[0].length : 0;
-        const spokenValue = cleaned.slice(commandIndex);
-        const commandDigits = spokenValue.replace(/[^0-9]/g, '');
-
-        if (!commandDigits) {
-            showToast(`⚠️ รับคำสั่ง "${matchedCommand.label}" แล้ว แต่ไม่พบตัวเลขตามหลัง`);
-            return;
-        }
-
-        if (matchedCommand.type === 'exclude') {
-            const field = document.getElementById('excludeInput');
-            if (!field) return;
-            field.value = commandDigits;
-            field.dispatchEvent(new Event('input', { bubbles: true }));
-            field.dispatchEvent(new Event('change', { bubbles: true }));
-            showToast(`✅ เลขดับ: ${commandDigits}`);
-        } else if (matchedCommand.type === 'sum') {
-            const field = document.getElementById('sumPointsInput');
-            if (!field) return;
-            field.value = commandDigits;
-            field.dispatchEvent(new Event('input', { bubbles: true }));
-            field.dispatchEvent(new Event('change', { bubbles: true }));
-            showToast(`✅ แต้มผลรวมหลัก: ${commandDigits}`);
-        }
-        return;
-    }
-
-    let digits = cleaned.replace(/[^0-9]/g, '');
-
-    if (!digits) {
-        if (typeof showToast === 'function') showToast('❌ ไม่พบตัวเลขในเสียงพูด');
-        return;
-    }
-
-    if (cleaned.includes('สิบ') && !cleaned.includes('หน่วย')) {
-        let inputEl = document.getElementById('tensInput') || document.getElementById('tens') || document.querySelector('[name="tens"]');
-        if (inputEl) {
-            inputEl.value = digits;
-            inputEl.dispatchEvent(new Event('input'));
-            inputEl.dispatchEvent(new Event('change'));
-            if (typeof showToast === 'function') showToast(`✅ หลักสิบ: ${digits}`);
-        } else {
-            alert(`พูดหลักสิบ [${digits}] แต่หาช่อง ID หลักสิบไม่เจอค่ะ`);
-        }
-    }
-    else if (cleaned.includes('หน่วย')) {
-        let inputEl = document.getElementById('unitsInput') || document.getElementById('units') || document.querySelector('[name="units"]');
-        if (inputEl) {
-            inputEl.value = digits;
-            inputEl.dispatchEvent(new Event('input'));
-            inputEl.dispatchEvent(new Event('change'));
-            if (typeof showToast === 'function') showToast(`✅ หลักหน่วย: ${digits}`);
-        } else {
-            alert(`พูดหลักหน่วย [${digits}] แต่หาช่อง ID หลักหน่วยไม่เจอค่ะ`);
-        }
-    }
-    else if (cleaned.includes('วิน') || cleaned.includes('บันได') || cleaned.includes('เบิ้ล')) {
-        let winInputEl = document.getElementById('stairInput');
-
-        if (winInputEl) {
-            winInputEl.value = digits;
-            winInputEl.dispatchEvent(new Event('input', { bubbles: true }));
-            winInputEl.dispatchEvent(new Event('change', { bubbles: true }));
-            
-            if (typeof showToast === 'function') showToast(`✅ วิน: ${digits}`);
-        } else {
-            alert(`หาช่อง id="stairInput" ไม่เจอในหน้าเว็บค่ะ`);
-        }
-    }
-    else {
-        if (typeof addFilterRow === 'function') {
-            addFilterRow(digits);
-            if (typeof autoProcess === 'function') autoProcess();
-            if (typeof showToast === 'function') showToast(`✨ เพิ่มชุดตัวเลข: ${digits}`);
-        }
-    }
-}
-
-function saveEverythingToJson() {
-    try {
-        alert("กำลังประมวลผลข้อมูลเพื่อเซฟไฟล์...");
-        const fullDataBackup = {
-            exportTimestamp: new Date().toISOString(),
-            sheetsData: typeof excelSheetsData !== 'undefined' ? excelSheetsData : {},
-            localStorageBackup: { ...localStorage }
-        };
-        const jsonString = JSON.stringify(fullDataBackup, null, 2);
-        const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.href = url;
-        downloadAnchor.download = "Lottery_Backup.json";
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        setTimeout(() => {
-            document.body.removeChild(downloadAnchor);
-            URL.revokeObjectURL(url);
-        }, 100);
-        alert("เซฟสำเร็จเรียบร้อย! ไปดูที่โฟลเดอร์ Download ได้เลยค่ะ");
-    } catch (err) {
-        alert("เกิดข้อผิดพลาด: " + err.message);
-        console.error(err);
-    }
-}
-
-const GITHUB_CONFIG = {
-    owner: "onizukath-collab",
-    repo: "Thai-LOT-Fomula-Down",
-    filePath: "data.json",
-    branch: "main"
-};
-
-async function saveDirectToGitHub() {
-    const appData = getAllBackupBundle();
-    appData.periodFolders = getStoredFolders();
-    appData.activePeriodFolder = getActivePeriodFolder();
-    
-    const jsonString = JSON.stringify(appData, null, 2);
-    const contentEncoded = btoa(unescape(encodeURIComponent(jsonString)));
-
-    const token = localStorage.getItem('github_token') || prompt("กรุณากรอก GitHub Personal Access Token (classic):");
-    if (!token) return;
-    localStorage.setItem('github_token', token);
-
-    const url = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.filePath}`;
-
-    try {
-        let sha = "";
-        const getRes = await fetch(url, {
-            headers: { "Authorization": `token ${token}` }
-        });
-        if (getRes.ok) {
-            const fileData = await getRes.json();
-            sha = fileData.sha;
-        }
-
-        const response = await fetch(url, {
-            method: "PUT",
-            headers: {
-                "Authorization": `token ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: "Auto backup data.json from Web App",
-                content: contentEncoded,
-                sha: sha ? sha : undefined,
-                branch: GITHUB_CONFIG.branch
-            })
-        });
-
-        if (response.ok) {
-            showToast("บันทึกข้อมูลทั้งหมดลง GitHub สำเร็จ!");
-        } else {
-            const err = await response.json();
-            alert("บันทึกไม่สำเร็จ: " + (err.message || response.statusText));
-        }
-    } catch (error) {
-        alert("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + error.message);
-    }
-}
-
-function clearGitHubToken() {
-    localStorage.removeItem('gh_personal_token');
-    alert("ลบรหัส Token จากเครื่องเรียบร้อยค่ะ");
-}
-
-let isHistoryFontSizeLocked = false;
-
-const HISTORY_FONT_SIZE_KEY = 'historyFontSize';
-const HISTORY_FONT_LOCK_KEY = 'historyFontSizeLocked';
-
-function updateHistoryFontSize(value) {
-    const input = document.getElementById('customHistoryInput');
-
-    if (!input) return;
-
-    input.style.fontSize = value + 'px';
-    input.style.letterSpacing = (value * 0.1) + 'px';
-
-    try {
-        localStorage.setItem(HISTORY_FONT_SIZE_KEY, value);
-    } catch (e) {
-        console.warn('ไม่สามารถบันทึกขนาดตัวเลขได้', e);
-    }
-}
-
-function updateHistoryFontSizeLockUI() {
-    const slider = document.getElementById('historyFontSizeSlider');
-    const button = document.getElementById('historyFontSizeLockBtn');
-
-    if (!slider || !button) return;
-
-    slider.disabled = isHistoryFontSizeLocked;
-
-    if (isHistoryFontSizeLocked) {
-        button.innerHTML = '<i class="fa-solid fa-lock"></i> ปลดล็อก';
-        button.className =
-            'whitespace-nowrap px-2 py-1 rounded-md bg-rose-100 text-rose-700 border border-rose-200 hover:bg-rose-200';
-
-        slider.classList.add('opacity-40', 'cursor-not-allowed');
-        slider.classList.remove('cursor-pointer');
-    } else {
-        button.innerHTML = '<i class="fa-solid fa-lock-open"></i> ล็อก';
-        button.className =
-            'whitespace-nowrap px-2 py-1 rounded-md bg-purple-100 text-purple-700 border border-purple-200 hover:bg-purple-200';
-
-        slider.classList.remove('opacity-40', 'cursor-not-allowed');
-        slider.classList.add('cursor-pointer');
-    }
-}
-
-function toggleHistoryFontSizeLock() {
-    isHistoryFontSizeLocked = !isHistoryFontSizeLocked;
-
-    try {
-        localStorage.setItem(
-            HISTORY_FONT_LOCK_KEY,
-            isHistoryFontSizeLocked ? 'true' : 'false'
-        );
-    } catch (e) {
-        console.warn('ไม่สามารถบันทึกสถานะล็อกได้', e);
-    }
-
-    updateHistoryFontSizeLockUI();
-}
-
-function loadHistoryFontSizeSettings() {
-    const slider = document.getElementById('historyFontSizeSlider');
-
-    if (!slider) return;
-
-    try {
-        const savedSize = localStorage.getItem(HISTORY_FONT_SIZE_KEY);
-        const savedLock = localStorage.getItem(HISTORY_FONT_LOCK_KEY);
-
-        if (savedSize !== null) {
-            const size = Number(savedSize);
-
-            if (Number.isFinite(size) && size >= 16 && size <= 32) {
-                slider.value = size;
-            }
-        }
-
-        isHistoryFontSizeLocked = savedLock === 'true';
-
-    } catch (e) {
-        console.warn('ไม่สามารถโหลดการตั้งค่าได้', e);
-    }
-
-    updateHistoryFontSize(slider.value);
-    updateHistoryFontSizeLockUI();
-}
-
-if (document.readyState === 'loading') {
-    document.addEventListener(
-        'DOMContentLoaded',
-        loadHistoryFontSizeSettings
-    );
-} else {
-    loadHistoryFontSizeSettings();
-}
-
-function readLegacyPresetsForMigration() {
-    try {
-        const raw = localStorage.getItem(PRESETS_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
-            ? parsed
-            : {};
-    } catch (error) {
-        console.warn('อ่านข้อมูลสูตรเดิมเพื่อย้ายแฟ้มไม่สำเร็จ:', error);
-        return {};
-    }
-}
-
-function getStoredFolders() {
-    let folders = {};
-    const raw = localStorage.getItem(PERIOD_FOLDERS_KEY);
-    let shouldSave = false;
-
-    if (raw) {
-        try {
-            const parsed = JSON.parse(raw);
-            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                throw new Error('รูปแบบข้อมูลแฟ้มไม่ถูกต้อง');
-            }
-            folders = parsed;
-        } catch (error) {
-            console.error('อ่านข้อมูลแฟ้มประจำงวดไม่สำเร็จ:', error);
-
+        // ระบบแฟ้มรวมสูตรประจำงวด
+        function readLegacyPresetsForMigration() {
             try {
-                localStorage.setItem(PERIOD_FOLDERS_RECOVERY_KEY, raw);
-            } catch (backupError) {
-                console.error('สำรองข้อมูลแฟ้มที่เสียหายไม่สำเร็จ:', backupError);
+                const raw = localStorage.getItem(PRESETS_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (error) { return {}; }
+        }
+
+        function getStoredFolders() {
+            let folders = {};
+            const raw = localStorage.getItem(PERIOD_FOLDERS_KEY);
+            let shouldSave = false;
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid');
+                    folders = parsed;
+                } catch (error) {
+                    try { localStorage.setItem(PERIOD_FOLDERS_RECOVERY_KEY, raw); } catch (e) {}
+                    folders = {};
+                    shouldSave = true;
+                }
             }
-
-            folders = {};
-            shouldSave = true;
-        }
-    }
-
-    if (Object.keys(folders).length === 0) {
-        const oldPresets = readLegacyPresetsForMigration();
-        if (Object.keys(oldPresets).length > 0) {
-            folders['สูตรเดิม (ยังไม่จัดงวด)'] = oldPresets;
-            shouldSave = true;
-        }
-    }
-
-    if (shouldSave) {
-        saveStoredFolders(folders);
-    }
-
-    return folders;
-}
-
-function saveStoredFolders(folders) {
-    try {
-        if (!folders || typeof folders !== 'object' || Array.isArray(folders)) {
-            throw new Error('ข้อมูลแฟ้มที่จะบันทึกมีรูปแบบไม่ถูกต้อง');
-        }
-
-        const serialized = JSON.stringify(folders);
-        if (typeof serialized !== 'string') {
-            throw new Error('ไม่สามารถแปลงข้อมูลแฟ้มเป็น JSON ได้');
-        }
-
-        localStorage.setItem(PERIOD_FOLDERS_KEY, serialized);
-        return true;
-    } catch (error) {
-        console.error('บันทึกแฟ้มประจำงวดไม่สำเร็จ:', error);
-        if (typeof showToast === 'function') {
-            showToast('บันทึกแฟ้มไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บ');
-        } else {
-            alert('บันทึกแฟ้มไม่สำเร็จ กรุณาตรวจสอบพื้นที่จัดเก็บ');
-        }
-        return false;
-    }
-}
-
-function getActivePeriodFolder() {
-    const folders = getStoredFolders();
-    let active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
-
-    if (!active || !folders[active]) {
-        active = Object.keys(folders)[0] || '';
-
-        if (!active) {
-            active = 'แฟ้มใหม่';
-            folders[active] = {};
-            saveStoredFolders(folders);
-        }
-
-        localStorage.setItem(
-            ACTIVE_PERIOD_FOLDER_KEY,
-            active
-        );
-    }
-
-    return active;
-}
-
-function initPeriodFolders() {
-    getStoredFolders();
-    const active = getActivePeriodFolder();
-    const store = readPeriodDataStore();
-    if (!store[active]) {
-        let legacyMain = {};
-        try { legacyMain = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
-        let legacyFilters = {};
-        try { legacyFilters = JSON.parse(localStorage.getItem(FILTER_PRESETS_KEY) || '{}'); } catch (e) {}
-        store[active] = { mainData: legacyMain, filterPresets: legacyFilters };
-        localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
-    }
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-    applyPeriodData(active);
-}
-
-function refreshPeriodFolderSelect() {
-    const select = document.getElementById('periodFolderSelect');
-    if (!select) return;
-
-    const folders = getStoredFolders();
-    const active = getActivePeriodFolder();
-
-    select.innerHTML = '';
-
-    Object.keys(folders).forEach(name => {
-        const option = new Option(name, name);
-        select.add(option);
-    });
-
-    select.value = active;
-
-    const label = document.getElementById('activePeriodFolderLabel');
-    if (label) label.textContent = active || 'ยังไม่ได้เลือก';
-}
-
-function readPeriodDataStore() {
-    try {
-        const parsed = JSON.parse(localStorage.getItem(PERIOD_DATA_KEY) || '{}');
-        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
-    } catch (e) { return {}; }
-}
-
-function captureActivePeriodData() {
-    const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY) || getActivePeriodFolder();
-    const store = readPeriodDataStore();
-    try {
-        store[active] = {
-            mainData: getCurrentFormState(),
-            filterPresets: getStoredFilterPresets()
-        };
-        localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
-        return true;
-    } catch (e) {
-        console.error('บันทึกข้อมูลแฟ้มงวดไม่สำเร็จ:', e);
-        showToast('บันทึกข้อมูลแฟ้มงวดไม่สำเร็จ');
-        return false;
-    }
-}
-
-function applyPeriodData(folderName) {
-    const store = readPeriodDataStore();
-    const data = store[folderName];
-    if (data && data.mainData && Object.keys(data.mainData).length) setFormState(data.mainData);
-    else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: ['24680', '13579'] });
-    loadStandaloneExcelData(folderName);
-    const presets = data && data.filterPresets && typeof data.filterPresets === 'object' ? data.filterPresets : {};
-    localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
-    loadFilterPresetsToSelect();
-    saveToLocalStorage();
-    autoProcess();
-}
-
-function createPeriodFolder() {
-    const input = document.getElementById('periodFolderName');
-    const name = input.value.trim();
-
-    if (!name) {
-        alert('กรุณาพิมพ์ชื่อแฟ้มก่อนค่ะ');
-        input.focus();
-        return;
-    }
-
-    captureActivePeriodData();
-    const folders = getStoredFolders();
-
-    if (folders[name]) {
-        alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ');
-        return;
-    }
-
-    folders[name] = {};
-    if (!saveStoredFolders(folders)) return;
-
-    const periodData = readPeriodDataStore();
-    periodData[name] = { mainData: null, filterPresets: {} };
-    localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
-    localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
-    applyPeriodData(name);
-
-    input.value = '';
-
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-
-    showToast('สร้างแฟ้ม "' + name + '" เรียบร้อย');
-}
-
-function switchPeriodFolder() {
-    const select = document.getElementById('periodFolderSelect');
-    const name = select.value;
-
-    const folders = getStoredFolders();
-
-    if (!name || !folders[name] || name === getActivePeriodFolder()) return;
-
-    if (!captureActivePeriodData()) return;
-    localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
-
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-    applyPeriodData(name);
-
-    showToast('เปลี่ยนมาใช้แฟ้ม "' + name + '"');
-}
-
-function renameActivePeriodFolder() {
-    const oldName = getActivePeriodFolder();
-    if (!oldName) return;
-
-    const newName = prompt('กรุณาระบุชื่อแฟ้มใหม่:', oldName);
-    if (newName === null) return;
-
-    const name = newName.trim();
-
-    if (!name) {
-        alert('กรุณาระบุชื่อแฟ้มใหม่ค่ะ');
-        return;
-    }
-
-    if (name === oldName) return;
-
-    const folders = getStoredFolders();
-
-    if (folders[name]) {
-        alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ');
-        return;
-    }
-
-    folders[name] = folders[oldName];
-    delete folders[oldName];
-
-    const periodData = readPeriodDataStore();
-    if (Object.prototype.hasOwnProperty.call(periodData, oldName)) {
-        periodData[name] = periodData[oldName];
-        delete periodData[oldName];
-        localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
-    }
-
-    if (!saveStoredFolders(folders)) return;
-    localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
-
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-
-    showToast('เปลี่ยนชื่อแฟ้มเป็น "' + name + '" เรียบร้อย');
-}
-
-function deleteActivePeriodFolder() {
-    const name = getActivePeriodFolder();
-
-    if (!name) return;
-
-    if (!confirm(
-        'ต้องการลบแฟ้ม "' + name + '" และสูตรทั้งหมดภายในแฟ้มนี้ใช่หรือไม่?'
-    )) return;
-
-    const folders = getStoredFolders();
-
-    delete folders[name];
-    const periodData = readPeriodDataStore();
-    delete periodData[name];
-    localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
-
-    if (Object.keys(folders).length === 0) {
-        folders['แฟ้มใหม่'] = {};
-    }
-
-    if (!saveStoredFolders(folders)) return;
-
-    const nextFolder = Object.keys(folders)[0];
-
-    localStorage.setItem(
-        ACTIVE_PERIOD_FOLDER_KEY,
-        nextFolder
-    );
-
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-    applyPeriodData(nextFolder);
-
-    showToast('ลบแฟ้มเรียบร้อย');
-}
-
-function saveCurrentPreset() {
-    const folderName = getActivePeriodFolder();
-    const select = document.getElementById('presetSelect');
-    const input = document.getElementById('presetNameInput');
-
-    const selectedName = select.value.trim();
-    const typedName = input.value.trim();
-    const name = selectedName || typedName;
-
-    if (!name) {
-        alert('กรุณาเลือกสูตรเดิม หรือพิมพ์ชื่อสูตรใหม่ก่อนบันทึกค่ะ');
-        input.focus();
-        return;
-    }
-
-    const folders = getStoredFolders();
-    if (!folders[folderName]) folders[folderName] = {};
-
-    const currentState = getCurrentFormState();
-    folders[folderName][name] = currentState;
-
-    if (!saveStoredFolders(folders)) return;
-
-    loadPresetsToSelect();
-    select.value = name;
-    input.value = '';
-
-    showToast(
-        (selectedName ? 'เซฟทับสูตร "' : 'สร้างสูตร "') + name +
-        '" ในแฟ้ม "' + folderName + '" เรียบร้อย!'
-    );
-}
-
-function loadPresetsToSelect() {
-    const select = document.getElementById('presetSelect');
-    if (!select) return;
-
-    const folders = getStoredFolders();
-    const folderName = getActivePeriodFolder();
-    const presets = folders[folderName] || {};
-
-    select.innerHTML = '';
-
-    select.add(new Option('-- งานปัจจุบัน (Auto Saved) --', ''));
-
-    Object.keys(presets).forEach(name => {
-        select.add(new Option('📄 ' + name, name));
-    });
-}
-
-function loadSelectedPreset() {
-    const name = document.getElementById('presetSelect').value;
-
-    if (!name) {
-        loadSavedData();
-        autoProcess();
-        return;
-    }
-
-    const folders = getStoredFolders();
-    const folderName = getActivePeriodFolder();
-    const presets = folders[folderName] || {};
-    const presetData = presets[name];
-
-    if (presetData && typeof presetData === 'object') {
-        const currentSpecialFields = {
-            stairInput: document.getElementById('stairInput').value,
-            excludeInput: document.getElementById('excludeInput').value,
-            sumPointsInput: document.getElementById('sumPointsInput').value,
-            focusPairsInput: document.getElementById('focusPairsInput') ? document.getElementById('focusPairsInput').value : ''
-        };
-
-        setFormState(presetData);
-
-        ['stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(key => {
-            const field = document.getElementById(key);
-            if (!field) return;
-            if (Object.prototype.hasOwnProperty.call(presetData, key)) {
-                field.value = presetData[key] == null ? '' : String(presetData[key]);
-            } else {
-                field.value = currentSpecialFields[key];
+            if (Object.keys(folders).length === 0) {
+                const oldPresets = readLegacyPresetsForMigration();
+                if (Object.keys(oldPresets).length > 0) {
+                    folders['สูตรเดิม (ยังไม่จัดงวด)'] = oldPresets;
+                    shouldSave = true;
+                }
             }
-        });
-
-        autoProcess();
-        showToast('โหลดสูตร "' + name + '"');
-    }
-}
-
-function deleteSelectedPreset() {
-    const select = document.getElementById('presetSelect');
-    const name = select.value;
-
-    if (!name) return;
-
-    if (!confirm('ต้องการลบสูตร "' + name + '" ใช่หรือไม่?')) {
-        return;
-    }
-
-    const folders = getStoredFolders();
-    const folderName = getActivePeriodFolder();
-
-    if (folders[folderName]) {
-        delete folders[folderName][name];
-    }
-
-    if (!saveStoredFolders(folders)) return;
-
-    loadPresetsToSelect();
-
-    loadSavedData();
-    autoProcess();
-
-    showToast('ลบสูตรเรียบร้อย');
-}
-
-initPeriodFolders();
-
-function restoreOldPresets() {
-    try {
-        const oldPresets = getStoredPresets();
-        const folders = getStoredFolders();
-
-        const restoreFolder = 'สูตรเดิม (กู้คืน)';
-
-        if (!folders[restoreFolder]) {
-            folders[restoreFolder] = {};
+            if (shouldSave) saveStoredFolders(folders);
+            return folders;
         }
 
-        let restored = 0;
-
-        Object.keys(oldPresets).forEach(name => {
-            if (!folders[restoreFolder][name]) {
-                folders[restoreFolder][name] = oldPresets[name];
-                restored++;
-            }
-        });
-
-        if (!saveStoredFolders(folders)) return;
-
-        refreshPeriodFolderSelect();
-
-        const folderSelect = document.getElementById('periodFolderSelect');
-
-        if (folderSelect && folders[restoreFolder]) {
-            folderSelect.value = restoreFolder;
-            localStorage.setItem(
-                ACTIVE_PERIOD_FOLDER_KEY,
-                restoreFolder
-            );
+        function saveStoredFolders(folders) {
+            try {
+                localStorage.setItem(PERIOD_FOLDERS_KEY, JSON.stringify(folders));
+                return true;
+            } catch (error) { return false; }
         }
 
-        loadPresetsToSelect();
-
-        alert('กู้คืนสูตรเดิมแล้ว ' + restored + ' สูตร');
-
-    } catch (error) {
-        console.error('Restore error:', error);
-        alert('กู้คืนไม่สำเร็จ กรุณาตรวจสอบ Console');
-    }
-}
-
-function closeBestBottomSumModal() {
-    const modal = document.getElementById('bestBottomSumModal');
-    if (modal) {
-        modal.classList.add('hidden');
-    }
-}
-
-function sendCustomIntersectionToSumPoints() {
-    if (!customIntersectionDigits || customIntersectionDigits.length === 0) {
-        showToast('ยังไม่มีตัวเลขตัวชนจากสูตรสร้างเอง');
-        return;
-    }
-    const formattedSumPoints = customIntersectionDigits.join(', ');
-    const sumInput = document.getElementById('sumPointsInput');
-    if (sumInput) {
-        sumInput.value = formattedSumPoints;
-    }
-    if (typeof autoProcess === 'function') autoProcess();
-    if (typeof switchPageTab === 'function') switchPageTab('main');
-    closeBestBottomSumModal();
-    showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
-}
-
-function sendIntersectionToSumPoints() {
-    if (!currentIntersectionDigits || currentIntersectionDigits.length === 0) {
-        showToast('ยังไม่มีตัวเลขตัวชนสำหรับส่ง');
-        return;
-    }
-    const formattedSumPoints = currentIntersectionDigits.join(', ');
-    const sumInput = document.getElementById('sumPointsInput');
-    if (sumInput) {
-        sumInput.value = formattedSumPoints;
-    }
-    if (typeof autoProcess === 'function') autoProcess();
-    if (typeof switchPageTab === 'function') switchPageTab('main');
-    closeBestBottomSumModal();
-    showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
-}
-
-let bestSumRecognition = null;
-let isBestSumListening = false;
-
-function toggleBestSumVoiceRecognition() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRecognition) {
-        alert('เบราว์เซอร์นี้ไม่รองรับระบบสั่งงานด้วยเสียง (แนะนำให้ใช้ Google Chrome ค่ะ)');
-        return;
-    }
-
-    if (isBestSumListening) {
-        if (bestSumRecognition) bestSumRecognition.stop();
-        return;
-    }
-
-    bestSumRecognition = new SpeechRecognition();
-    bestSumRecognition.lang = 'th-TH';
-    bestSumRecognition.interimResults = false;
-    bestSumRecognition.maxAlternatives = 1;
-
-    const micBtn = document.getElementById('micBestSumBtn');
-    const micIcon = document.getElementById('micBestSumIcon');
-    const micText = document.getElementById('micBestSumText');
-    const statusText = document.getElementById('bestSumVoiceStatus');
-
-    bestSumRecognition.onstart = function() {
-        isBestSumListening = true;
-        if(micBtn) micBtn.className = "px-2.5 py-1 bg-rose-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm animate-pulse";
-        if(micIcon) micIcon.className = "fa-solid fa-microphone-lines fa-bounce";
-        if(micText) micText.innerText = "กำลังฟัง...";
-        if(statusText) statusText.innerText = "🎤 กำลังฟังเสียง... (พูดสูตร เช่น 'พีเจ็ดบวกพีแปดบวกหนึ่ง')";
-    };
-
-    bestSumRecognition.onresult = function(event) {
-        const speechText = event.results[0][0].transcript.trim();
-        if(statusText) statusText.innerText = `🗣️ ได้ยิน: "${speechText}"`;
-        parseAndApplyBestSumVoiceFormula(speechText);
-    };
-
-    bestSumRecognition.onerror = function(event) {
-        console.error('Speech recognition error:', event.error);
-        if(statusText) statusText.innerText = "❌ เกิดข้อผิดพลาด ลองพูดใหม่อีกครั้ง";
-        resetBestSumMicUI();
-    };
-
-    bestSumRecognition.onend = function() {
-        resetBestSumMicUI();
-    };
-
-    bestSumRecognition.start();
-}
-
-function resetBestSumMicUI() {
-    isBestSumListening = false;
-    const micBtn = document.getElementById('micBestSumBtn');
-    const micIcon = document.getElementById('micBestSumIcon');
-    const micText = document.getElementById('micBestSumText');
-    if(micBtn) {
-        micBtn.className = "px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold transition flex items-center gap-1.5 shadow-sm";
-        if(micIcon) micIcon.className = "fa-solid fa-microphone";
-        if(micText) micText.innerText = "🎙️ พูดบอกสูตร";
-    }
-}
-
-function parseAndApplyBestSumVoiceFormula(text) {
-    let cleaned = text.toLowerCase()
-        .replace(/บวก/g, '+')
-        .replace(/ลบ/g, '-')
-        .replace(/คูณ/g, '*')
-        .replace(/หาร/g, '/')
-        .replace(/พี/g, 'P')
-        .replace(/ตัวพี/g, 'P')
-        .replace(/\s+/g, '');
-
-    cleaned = cleaned
-        .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
-        .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
-        .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
-        .replace(/เก้า/g, '9');
-
-    const keywordMap = [
-        { key: 'สิบล่าง', val: 'P7' }, { key: 'หน่วยล่าง', val: 'P8' },
-        { key: 'สิบครั้งที่1', val: 'P10' }, { key: 'สิบ1', val: 'P10' },
-        { key: 'หน่วยครั้งที่1', val: 'P11' }, { key: 'หน่วย1', val: 'P11' },
-        { key: 'ร้อยครั้งที่1', val: 'P9' }, { key: 'ร้อย1', val: 'P9' },
-        { key: 'สิบครั้งที่2', val: 'P13' }, { key: 'สิบ2', val: 'P13' },
-        { key: 'หน่วยครั้งที่2', val: 'P14' }, { key: 'หน่วย2', val: 'P14' },
-        { key: 'ร้อยครั้งที่2', val: 'P12' }, { key: 'ร้อย2', val: 'P12' },
-        { key: 'สิบครั้งที่3', val: 'P16' }, { key: 'สิบ3', val: 'P16' },
-        { key: 'หน่วยครั้งที่3', val: 'P17' }, { key: 'หน่วย3', val: 'P17' },
-        { key: 'ร้อยครั้งที่3', val: 'P15' }, { key: 'ร้อย3', val: 'P15' },
-        { key: 'สิบครั้งที่4', val: 'P19' }, { key: 'สิบ4', val: 'P19' },
-        { key: 'หน่วยครั้งที่4', val: 'P20' }, { key: 'หน่วย4', val: 'P20' },
-        { key: 'ร้อยครั้งที่4', val: 'P18' }, { key: 'ร้อย4', val: 'P18' },
-        { key: 'แสน', val: 'P1' }, { key: 'หมื่น', val: 'P2' },
-        { key: 'พัน', val: 'P3' }, { key: 'ร้อย', val: 'P4' },
-        { key: 'สิบ', val: 'P5' }, { key: 'หน่วย', val: 'P6' }
-    ];
-
-    keywordMap.forEach(item => {
-        let regex = new RegExp(item.key, 'g');
-        cleaned = cleaned.replace(regex, item.val);
-    });
-
-    cleaned = cleaned.toUpperCase().replace(/[^P0-9+\-*/().]/g, '');
-
-    if (!cleaned) {
-        showToast('❌ แปลงเสียงพูดเป็นสูตรไม่สำเร็จ ลองใหม่อีกครั้ง');
-        return;
-    }
-
-    const inputEl = document.getElementById('customUserFormulaInput');
-    if (inputEl) {
-        inputEl.value = cleaned;
-    }
-
-    if (typeof addUserCustomFormula === 'function') {
-        addUserCustomFormula();
-        showToast(`🎙️ สั่งงานด้วยเสียงสำเร็จ: [${cleaned}]`);
-    }
-}
-
-const PDG83_VOICE_REPLY_KEY = 'pdg83_voice_reply_enabled_v1';
-let isVoiceReplyEnabled = (function () {
-    try {
-        const saved = localStorage.getItem(PDG83_VOICE_REPLY_KEY);
-        return saved === null ? true : saved === 'true';
-    } catch (e) {
-        return true;
-    }
-})();
-
-function speakThaiReply(message, force = false) {
-    if (!force && !isVoiceReplyEnabled) return;
-    if (!('speechSynthesis' in window) || !message) return;
-
-    try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(message));
-        utter.lang = 'th-TH';
-        utter.rate = 1.02;
-        utter.pitch = 1.0;
-
-        const voices = window.speechSynthesis.getVoices();
-        const thaiVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('th'));
-        if (thaiVoice) utter.voice = thaiVoice;
-
-        window.speechSynthesis.speak(utter);
-    } catch (err) {
-        console.warn('ไม่สามารถออกเสียงพูดได้:', err);
-    }
-}
-
-function updateVoiceReplyButtonUI() {
-    const btn = document.getElementById('toggleVoiceReplyBtn');
-    const icon = document.getElementById('toggleVoiceReplyIcon');
-    if (!btn || !icon) return;
-
-    if (isVoiceReplyEnabled) {
-        btn.className = "fixed bottom-4 right-12 z-50 w-7 h-7 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg flex items-center justify-center transition active:scale-90";
-        icon.className = "fa-solid fa-volume-high text-[11px]";
-        btn.title = "เสียงพูดตอบโต้: เปิดอยู่ (คลิกเพื่อปิด)";
-    } else {
-        btn.className = "fixed bottom-4 right-12 z-50 w-7 h-7 bg-slate-600 hover:bg-slate-700 text-white rounded-full shadow-lg flex items-center justify-center transition active:scale-90";
-        icon.className = "fa-solid fa-volume-xmark text-[11px]";
-        btn.title = "เสียงพูดตอบโต้: ปิดอยู่ (คลิกเพื่อเปิด)";
-    }
-}
-
-function toggleVoiceReply() {
-    isVoiceReplyEnabled = !isVoiceReplyEnabled;
-    try {
-        localStorage.setItem(PDG83_VOICE_REPLY_KEY, isVoiceReplyEnabled ? 'true' : 'false');
-    } catch (e) {}
-    updateVoiceReplyButtonUI();
-    if (isVoiceReplyEnabled) {
-        speakThaiReply('เปิดเสียงพูดตอบโต้แล้วค่ะ', true);
-    } else {
-        window.speechSynthesis && window.speechSynthesis.cancel();
-        if (typeof showToast === 'function') showToast('ปิดเสียงพูดตอบโต้แล้ว');
-    }
-}
-
-function readCurrentPDG83Summary() {
-    const pairCount = Number(document.getElementById('statPairPassed')?.innerText || 0);
-    const stairCount = Number(document.getElementById('statStairPassed')?.innerText || 0);
-    const passedBadges = [...new Set(
-        Array.from(document.querySelectorAll('.count-passed-pair, .count-passed-stair'))
-            .map(el => el.innerText.trim())
-            .filter(Boolean)
-    )];
-
-    if (passedBadges.length === 0) {
-        speakThaiReply('ตอนนี้ยังไม่มีเลขที่ผ่านเงื่อนไขค่ะ');
-        return;
-    }
-
-    const spokenPairs = passedBadges.slice(0, 20).map(p => p.split('').join(' ')).join(', ');
-    const extraNote = passedBadges.length > 20 ? ` และอีก ${passedBadges.length - 20} ชุดค่ะ` : 'ค่ะ';
-    speakThaiReply(`ชุดประกบผ่าน ${pairCount} ชุด วินผ่าน ${stairCount} ชุด เลขที่ผ่านคือ ${spokenPairs}${extraNote}`);
-}
-
-(function attachPDG83VoiceFeedback() {
-    const origShowToast = window.showToast;
-    if (typeof origShowToast === 'function' && !origShowToast._hasVoiceHook) {
-        window.showToast = function (msg) {
-            origShowToast(msg);
-            const cleanMsg = String(msg || '');
-            if (cleanMsg.startsWith('✅')) {
-                speakThaiReply(cleanMsg.replace(/^✅\s*/, 'บันทึก '));
-            } else if (cleanMsg.startsWith('สร้างแฟ้ม "')) {
-                const match = cleanMsg.match(/สร้างแฟ้ม "([^"]+)"/);
-                if (match) speakThaiReply(`สร้างแฟ้ม ${match[1]} แล้วค่ะ`);
-            } else if (cleanMsg.startsWith('❌')) {
-                speakThaiReply(cleanMsg.replace(/^❌\s*/, ''));
+        function getActivePeriodFolder() {
+            const folders = getStoredFolders();
+            let active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
+            if (!active || !folders[active]) {
+                active = Object.keys(folders)[0] || '';
+                if (!active) {
+                    active = 'แฟ้มใหม่';
+                    folders[active] = {};
+                    saveStoredFolders(folders);
+                }
+                localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, active);
             }
-        };
-        window.showToast._hasVoiceHook = true;
-    }
+            return active;
+        }
 
-    const origParseMain = window.parseAndApplyMainTargetVoice;
-    if (typeof origParseMain === 'function' && !origParseMain._hasReadHook) {
-        window.parseAndApplyMainTargetVoice = function (text) {
-            const t = String(text || '').trim();
-            if (/อ่านผล|สรุปผล|ผลลัพธ์|ผ่านกี่ชุด/.test(t)) {
-                readCurrentPDG83Summary();
+        function initPeriodFolders() {
+            getStoredFolders();
+            const active = getActivePeriodFolder();
+            const store = readPeriodDataStore();
+            if (!store[active]) {
+                let legacyMain = {};
+                try { legacyMain = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+                let legacyFilters = {};
+                try { legacyFilters = JSON.parse(localStorage.getItem(FILTER_PRESETS_KEY) || '{}'); } catch (e) {}
+                store[active] = { mainData: legacyMain, filterPresets: legacyFilters };
+                localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
+            }
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            applyPeriodData(active);
+        }
+
+        function refreshPeriodFolderSelect() {
+            const select = document.getElementById('periodFolderSelect');
+            if (!select) return;
+            const folders = getStoredFolders();
+            const active = getActivePeriodFolder();
+            select.innerHTML = '';
+            Object.keys(folders).forEach(name => select.add(new Option(name, name)));
+            select.value = active;
+            const label = document.getElementById('activePeriodFolderLabel');
+            if (label) label.textContent = active || 'ยังไม่ได้เลือก';
+        }
+
+        function readPeriodDataStore() {
+            try {
+                const parsed = JSON.parse(localStorage.getItem(PERIOD_DATA_KEY) || '{}');
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+            } catch (e) { return {}; }
+        }
+
+        function captureActivePeriodData() {
+            const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY) || getActivePeriodFolder();
+            const store = readPeriodDataStore();
+            try {
+                store[active] = {
+                    mainData: getCurrentFormState(),
+                    filterPresets: getStoredFilterPresets()
+                };
+                localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function applyPeriodData(folderName) {
+            const store = readPeriodDataStore();
+            const data = store[folderName];
+            if (data && data.mainData && Object.keys(data.mainData).length) setFormState(data.mainData);
+            else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', filterInputs: ['24680', '13579'] });
+            loadStandaloneExcelData(folderName);
+            const presets = data && data.filterPresets && typeof data.filterPresets === 'object' ? data.filterPresets : {};
+            localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
+            loadFilterPresetsToSelect();
+            saveToLocalStorage();
+            autoProcess();
+        }
+
+        function createPeriodFolder() {
+            const input = document.getElementById('periodFolderName');
+            const name = input.value.trim();
+            if (!name) return;
+            captureActivePeriodData();
+            const folders = getStoredFolders();
+            if (folders[name]) { alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ'); return; }
+            folders[name] = {};
+            if (!saveStoredFolders(folders)) return;
+            const periodData = readPeriodDataStore();
+            periodData[name] = { mainData: null, filterPresets: {} };
+            localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
+            localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
+            applyPeriodData(name);
+            input.value = '';
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            showToast('สร้างแฟ้ม "' + name + '" เรียบร้อย');
+        }
+
+        function switchPeriodFolder() {
+            const select = document.getElementById('periodFolderSelect');
+            const name = select.value;
+            const folders = getStoredFolders();
+            if (!name || !folders[name] || name === getActivePeriodFolder()) return;
+            if (!captureActivePeriodData()) return;
+            localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            applyPeriodData(name);
+            showToast('เปลี่ยนมาใช้แฟ้ม "' + name + '"');
+        }
+
+        function renameActivePeriodFolder() {
+            const oldName = getActivePeriodFolder();
+            if (!oldName) return;
+            const newName = prompt('กรุณาระบุชื่อแฟ้มใหม่:', oldName);
+            if (newName === null) return;
+            const name = newName.trim();
+            if (!name || name === oldName) return;
+            const folders = getStoredFolders();
+            if (folders[name]) { alert('มีแฟ้มชื่อนี้อยู่แล้วค่ะ'); return; }
+            folders[name] = folders[oldName];
+            delete folders[oldName];
+            const periodData = readPeriodDataStore();
+            if (Object.prototype.hasOwnProperty.call(periodData, oldName)) {
+                periodData[name] = periodData[oldName];
+                delete periodData[oldName];
+                localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
+            }
+            if (!saveStoredFolders(folders)) return;
+            localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            showToast('เปลี่ยนชื่อแฟ้มเป็น "' + name + '" เรียบร้อย');
+        }
+
+        function deleteActivePeriodFolder() {
+            const name = getActivePeriodFolder();
+            if (!name) return;
+            if (!confirm('ต้องการลบแฟ้ม "' + name + '" และสูตรทั้งหมดภายในแฟ้มนี้ใช่หรือไม่?')) return;
+            const folders = getStoredFolders();
+            delete folders[name];
+            const periodData = readPeriodDataStore();
+            delete periodData[name];
+            localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
+            if (Object.keys(folders).length === 0) folders['แฟ้มใหม่'] = {};
+            if (!saveStoredFolders(folders)) return;
+            const nextFolder = Object.keys(folders)[0];
+            localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, nextFolder);
+            refreshPeriodFolderSelect();
+            loadPresetsToSelect();
+            applyPeriodData(nextFolder);
+            showToast('ลบแฟ้มเรียบร้อย');
+        }
+
+        function saveCurrentPreset() {
+            const folderName = getActivePeriodFolder();
+            const select = document.getElementById('presetSelect');
+            const input = document.getElementById('presetNameInput');
+            const selectedName = select.value.trim();
+            const typedName = input.value.trim();
+            const name = selectedName || typedName;
+            if (!name) return;
+            const folders = getStoredFolders();
+            if (!folders[folderName]) folders[folderName] = {};
+            folders[folderName][name] = getCurrentFormState();
+            if (!saveStoredFolders(folders)) return;
+            loadPresetsToSelect();
+            select.value = name;
+            input.value = '';
+            showToast((selectedName ? 'เซฟทับสูตร "' : 'สร้างสูตร "') + name + '" ในแฟ้ม "' + folderName + '" เรียบร้อย!');
+        }
+
+        function loadPresetsToSelect() {
+            const select = document.getElementById('presetSelect');
+            if (!select) return;
+            const folders = getStoredFolders();
+            const folderName = getActivePeriodFolder();
+            const presets = folders[folderName] || {};
+            select.innerHTML = '';
+            select.add(new Option('-- งานปัจจุบัน (Auto Saved) --', ''));
+            Object.keys(presets).forEach(name => select.add(new Option('📄 ' + name, name)));
+        }
+
+        function loadSelectedPreset() {
+            const name = document.getElementById('presetSelect').value;
+            if (!name) {
+                loadSavedData();
+                autoProcess();
                 return;
             }
-            return origParseMain.apply(this, arguments);
-        };
-        window.parseAndApplyMainTargetVoice._hasReadHook = true;
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-        if (!document.getElementById('toggleVoiceReplyBtn')) {
-            const btn = document.createElement('button');
-            btn.id = 'toggleVoiceReplyBtn';
-            btn.type = 'button';
-            btn.onclick = toggleVoiceReply;
-            btn.innerHTML = '<i id="toggleVoiceReplyIcon" class="fa-solid fa-volume-high text-[11px]"></i>';
-            document.body.appendChild(btn);
-        }
-        updateVoiceReplyButtonUI();
-    });
-})();
-    </script>
-	<!-- Modal สำหรับแสดงผลการแชร์แบบสวยงาม -->
-<div id="shareMovieModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-indigo-500/40 text-white">
-        
-        <!-- Header -->
-        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-            <h3 class="text-base font-bold text-amber-300 flex items-center gap-2">
-                <i class="fa-solid fa-share-nodes text-indigo-400"></i> สรุปผลเลขเด่น พร้อมแชร์
-            </h3>
-            <button onclick="closeShareModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-		
-<!-- ช่องกรอกงวดวันที่สำหรับแสดงบนภาพ PNG -->
-<div class="space-y-1">
-    <label class="text-xl text-indigo-200 font-medium">งวดวันที่ออกสลาก (เช่น 16 มีนาคม 2569):</label>
-    <input type="text" id="drawDateInput" placeholder="เช่น 16 มีนาคม 2569" 
-        class="w-full bg-slate-900 border border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-amber-300 placeholder-slate-500 font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
-</div>
-
-        <!-- Preview Box -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-indigo-500/30 font-mono text-xs text-indigo-100 space-y-2 leading-relaxed shadow-inner">
-            <div class="text-amber-400 font-bold border-b border-indigo-900/50 pb-1">🎯 ════════════════ 🎯</div>
-            <div class="text-white font-bold">📌 สรุปผลเลขเด่นผ่านการคัดกรอง</div>
-            <div class="text-amber-400 font-bold border-b border-indigo-900/50 pb-1">🎯 ════════════════ 🎯</div>
-            <div id="sharePreviewContent" class="text-amber-200 font-black text-sm tracking-widest py-2 break-words">-- กำลังโหลดข้อมูล --</div>
-            <div class="text-slate-400 text-[10px] pt-1 border-t border-indigo-900/50">✨ สร้างจากโปรแกรมวิเคราะห์ตัวเลขส่วนตัว</div>
-        </div>
-
-        <!-- Share / Download Actions -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <button onclick="shareImageToFacebook()" class="py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-share-nodes"></i> แชร์ภาพไปยัง Facebook Story
-            </button>
-            <button onclick="downloadShareImage()" class="py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-download"></i> ดาวน์โหลดภาพ PNG
-            </button>
-            <button onclick="copyFormattedShareText()" class="sm:col-span-2 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-copy"></i> คัดลอกข้อความ (ทางเลือก)
-            </button>
-        </div>
-        <p class="text-[10px] text-slate-400 leading-relaxed">หมายเหตุ: ระบบจะเปิดเมนูแชร์ของอุปกรณ์ หากรองรับ คุณต้องเลือก Facebook แล้วเลือก Story และกดยืนยันโพสต์เอง การเผยแพร่โดยอัตโนมัติทำไม่ได้จากหน้าเว็บ</p>
-    </div>
-</div>
-
-<button id="toggleVoiceReplyBtn" type="button" onclick="toggleVoiceReply()"
-  class="fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition">
-  <i id="voiceReplyIcon" class="fa-solid fa-volume-high"></i>
-  <span id="voiceReplyLabel">พูดกลับ: เปิด</span>
-</button>
-
-<script>
-(function () {
-  if (window.__pdg83VoiceInteractiveInstalled) return;
-  window.__pdg83VoiceInteractiveInstalled = true;
-
-  if (typeof window.isVoiceReplyEnabled === 'undefined') {
-    window.isVoiceReplyEnabled = true;
-  }
-
-  let cachedThaiVoice = null;
-  let savedReplyBeforeMic = null;
-  let micMuteTimer = null;
-
-  const THAI_DIGITS = {
-    '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
-    '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
-  };
-
-  function loadThaiVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    cachedThaiVoice =
-      voices.find(v => /th[-_]?TH/i.test(v.lang)) ||
-      voices.find(v => /^th/i.test(v.lang)) ||
-      null;
-    return cachedThaiVoice;
-  }
-
-  if ('speechSynthesis' in window) {
-    loadThaiVoice();
-    window.speechSynthesis.onvoiceschanged = loadThaiVoice;
-  }
-
-  function toPerDigitSpeech(input) {
-    const clean = String(input || '')
-      .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
-      .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
-      .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
-      .replace(/เก้า/g, '9')
-      .replace(/[^0-9]/g, '');
-    if (!clean) return '';
-    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
-  }
-
-  const THAI_MONTH_NUM_SPEECH = {
-    '1': 'เดือนหนึ่ง', '01': 'เดือนหนึ่ง',
-    '2': 'เดือนสอง', '02': 'เดือนสอง',
-    '3': 'เดือนสาม', '03': 'เดือนสาม',
-    '4': 'เดือนสี่', '04': 'เดือนสี่',
-    '5': 'เดือนห้า', '05': 'เดือนห้า',
-    '6': 'เดือนหก', '06': 'เดือนหก',
-    '7': 'เดือนเจ็ด', '07': 'เดือนเจ็ด',
-    '8': 'เดือนแปด', '08': 'เดือนแปด',
-    '9': 'เดือนเก้า', '09': 'เดือนเก้า',
-    '10': 'เดือนสิบ',
-    '11': 'เดือนสิบเอ็ด',
-    '12': 'เดือนสิบสอง'
-  };
-
-  function toThaiDaySpeech(dayNum) {
-    const n = parseInt(dayNum, 10);
-    if (n === 1) return 'หนึ่ง';
-    if (n >= 2 && n <= 9) return THAI_DIGITS[String(n)];
-    if (n === 10) return 'สิบ';
-    if (n >= 11 && n <= 19) {
-      const rem = n % 10;
-      return rem === 1 ? 'สิบเอ็ด' : 'สิบ' + THAI_DIGITS[String(rem)];
-    }
-    if (n === 20) return 'ยี่สิบ';
-    if (n >= 21 && n <= 29) {
-      const rem = n % 10;
-      return 'ยี่สิบ' + (rem === 1 ? 'เอ็ด' : THAI_DIGITS[String(rem)]);
-    }
-    if (n === 30) return 'สามสิบ';
-    if (n === 31) return 'สามสิบเอ็ด';
-    return toPerDigitSpeech(String(dayNum));
-  }
-
-  function formatSlashDateForSpeech(text) {
-    return String(text || '').replace(
-      /(?:งวด\s*)?\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})\b/g,
-      function (_, dayRaw, monthRaw, yearRaw) {
-        const dayNum = String(parseInt(dayRaw, 10));
-        const monthNum = String(parseInt(monthRaw, 10));
-        const monthLabel = THAI_MONTH_NUM_SPEECH[monthNum] || ('เดือน' + toPerDigitSpeech(monthRaw));
-        const yearDigits = yearRaw.slice(-2).split('').map(d => THAI_DIGITS[d] || d).join('');
-        const daySpeech = toThaiDaySpeech(dayNum);
-        return `งวดวันที่ ${daySpeech} ${monthLabel} ปี${yearDigits}`;
-      }
-    );
-  }
-
-  function isDigitHeavySpeech(text) {
-    const raw = String(text || '').trim();
-    if (!raw) return false;
-    if (/^(?:บันทึก\s*)?(?:หลักสิบ|หลักหน่วย|วิน|เลขดับ|แต้มผลรวมหลัก|เอกเซล|เพิ่มชุดตัวเลข)\s*:?\s*[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า,\s]+$/i.test(raw)) {
-      return true;
-    }
-    const digitTokens = (raw.match(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g) || []).length;
-    const cleanLen = raw.replace(/[^0-9ก-๙a-zA-Z]/g, '').length;
-    return cleanLen > 0 && digitTokens / cleanLen >= 0.45;
-  }
-
-  function forcePerDigitInText(text) {
-    const withDates = formatSlashDateForSpeech(text);
-    return withDates.replace(/[0-9]+/g, m => toPerDigitSpeech(m));
-  }
-
-  window.formatThaiNumberSpeech = toPerDigitSpeech;
-
-  window.updateVoiceReplyButtonUI = function () {
-    const btn = document.getElementById('toggleVoiceReplyBtn');
-    const icon = document.getElementById('voiceReplyIcon');
-    const label = document.getElementById('voiceReplyLabel');
-    if (!btn || !icon || !label) return;
-    if (window.isVoiceReplyEnabled) {
-      btn.className = 'fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition';
-      icon.className = 'fa-solid fa-volume-high';
-      label.textContent = 'พูดกลับ: เปิด';
-    } else {
-      btn.className = 'fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-slate-200 flex items-center gap-1 transition';
-      icon.className = 'fa-solid fa-volume-xmark';
-      label.textContent = 'พูดกลับ: ปิด';
-    }
-  };
-
-  window.speakThaiReply = function (text, force = false) {
-    const rawStr = String(text || '').trim();
-    const cleanText = forcePerDigitInText(rawStr);
-    if (!cleanText) return;
-    if (!force && !window.isVoiceReplyEnabled) return;
-    if (!('speechSynthesis' in window)) return;
-    try {
-      window.speechSynthesis.resume();
-      window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'th-TH';
-      utter.rate = isDigitHeavySpeech(rawStr) ? 1.10 : 1.02;
-      const voice = cachedThaiVoice || loadThaiVoice();
-      if (voice) utter.voice = voice;
-      window.speechSynthesis.speak(utter);
-    } catch (e) {
-      console.warn('speakThaiReply error:', e);
-    }
-  };
-
-  window.toggleVoiceReply = function () {
-    window.isVoiceReplyEnabled = !window.isVoiceReplyEnabled;
-    window.updateVoiceReplyButtonUI();
-    if (window.isVoiceReplyEnabled) {
-      window.speakThaiReply('เปิดเสียงพูดตอบโต้แล้วค่ะ', true);
-    } else if ('speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-  };
-
-  window.readCurrentPDG83Summary = function () {
-    const pairCount = document.getElementById('statPairPassed')?.textContent?.trim() || '0';
-    const stairCount = document.getElementById('statStairPassed')?.textContent?.trim() || '0';
-    const firstDigits = document.getElementById('extractedFirstDigitsDisplay')?.textContent?.trim() || '';
-    const msg = `ชุดประกบผ่าน ${pairCount} ชุด ชุดวินผ่าน ${stairCount} ชุด` +
-      (firstDigits && !firstDigits.includes('รอคำนวณ') ? ` เลขตัวแรกสรุปคือ ${window.formatThaiNumberSpeech(firstDigits)}` : '');
-    window.speakThaiReply(msg, true);
-  };
-
-  window.handleVoiceCommandText = function (rawTranscript) {
-    const text = String(rawTranscript || '').trim();
-    if (!text) return false;
-    const compact = text.replace(/\s+/g, '');
-
-    if (/สร้างแฟ้ม/.test(compact) && !/สร้างแฟ้มใหม่/.test(compact)) {
-      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มค่ะ', true);
-      return true;
-    }
-
-    if (/ลบแต้ม|ล้างแต้ม|เอาแต้มออก/.test(compact)) {
-      const sumInput = document.getElementById('sumPointsInput');
-      if (sumInput) {
-        sumInput.value = '';
-        sumInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบแต้มผลรวมหลักเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/ลบเลขดับ|ล้างเลขดับ/.test(compact)) {
-      const exInput = document.getElementById('excludeInput');
-      if (exInput) {
-        exInput.value = '';
-        exInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบชุดเลขดับเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/ลบหลักสิบ|ล้างหลักสิบ|ลบสิบ/.test(compact)) {
-      const tensEl = document.getElementById('tens');
-      if (tensEl) {
-        tensEl.value = '';
-        tensEl.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบหลักสิบเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/ลบหลักหน่วย|ล้างหลักหน่วย|ลบหน่วย/.test(compact)) {
-      const unitsEl = document.getElementById('units');
-      if (unitsEl) {
-        unitsEl.value = '';
-        unitsEl.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบหลักหน่วยเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/ลบวิน|ล้างวิน|ลบบันได/.test(compact)) {
-      const stairEl = document.getElementById('stairInput');
-      if (stairEl) {
-        stairEl.value = '';
-        stairEl.dispatchEvent(new Event('input', { bubbles: true }));
-      }
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ลบชุดวินเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/ล้างทั้งหมด|ลบทุกอย่าง/.test(compact)) {
-      ['tens', 'units', 'stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.value = '';
-      });
-      document.querySelectorAll('.filter-input').forEach(inp => { inp.value = ''; });
-      if (typeof autoProcess === 'function') autoProcess();
-      window.speakThaiReply('ล้างตัวเลขทั้งหมดเรียบร้อยค่ะ', true);
-      return true;
-    }
-
-    if (/อ่านผล|สรุปผล/.test(compact)) {
-      window.readCurrentPDG83Summary();
-      return true;
-    }
-
-    const onlyNumberOrThaiDigit = compact.replace(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g, '');
-    if (onlyNumberOrThaiDigit.length === 0 && compact.length > 0) {
-      window.speakThaiReply(toPerDigitSpeech(compact), true);
-      return true;
-    }
-
-    return false;
-  };
-
-  function muteWhileListening() {
-    if (savedReplyBeforeMic === null) {
-      savedReplyBeforeMic = Boolean(window.isVoiceReplyEnabled);
-    }
-    window.isVoiceReplyEnabled = false;
-    if (typeof window.updateVoiceReplyButtonUI === 'function') {
-      window.updateVoiceReplyButtonUI();
-    }
-    if ('speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (e) {}
-    }
-    clearTimeout(micMuteTimer);
-    micMuteTimer = setTimeout(unmuteAfterListening, 3500);
-  }
-
-  function unmuteAfterListening() {
-    clearTimeout(micMuteTimer);
-    const shouldEnable = savedReplyBeforeMic !== null ? savedReplyBeforeMic : true;
-    savedReplyBeforeMic = null;
-    window.isVoiceReplyEnabled = shouldEnable;
-    if (typeof window.updateVoiceReplyButtonUI === 'function') {
-      window.updateVoiceReplyButtonUI();
-    }
-  }
-
-  const OrigRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (typeof OrigRec === 'function' && !OrigRec.__pdg83WrappedV2) {
-    const WrappedRec = function () {
-      const rec = new OrigRec();
-      const s = rec.start.bind(rec);
-      const t = rec.stop.bind(rec);
-      const a = rec.abort.bind(rec);
-
-      rec.start = function () {
-        muteWhileListening();
-        return s.apply(this, arguments);
-      };
-      rec.stop = function () {
-        setTimeout(unmuteAfterListening, 150);
-        return t.apply(this, arguments);
-      };
-      rec.abort = function () {
-        unmuteAfterListening();
-        return a.apply(this, arguments);
-      };
-
-      rec.addEventListener('result', function () {
-        setTimeout(unmuteAfterListening, 150);
-      });
-      rec.addEventListener('speechend', function () {
-        setTimeout(unmuteAfterListening, 150);
-      });
-      rec.addEventListener('end', function () {
-        unmuteAfterListening();
-      });
-      rec.addEventListener('error', function () {
-        unmuteAfterListening();
-      });
-
-      return rec;
-    };
-    WrappedRec.prototype = OrigRec.prototype;
-    WrappedRec.__pdg83WrappedV2 = true;
-    window.SpeechRecognition = WrappedRec;
-    window.webkitSpeechRecognition = WrappedRec;
-  }
-
-  const origParseMain = window.parseAndApplyMainTargetVoice;
-  if (typeof origParseMain === 'function') {
-    window.parseAndApplyMainTargetVoice = function (text) {
-      if (window.handleVoiceCommandText(text)) return;
-      return origParseMain.apply(this, arguments);
-    };
-  }
-
-  const origToast = window.showToast;
-  if (typeof origToast === 'function' && !origToast.__pdg83SilentListeningToast) {
-    window.showToast = function (msg) {
-      origToast.apply(this, arguments);
-      const plain = String(msg || '').replace(/^[✅❌🎙️✨]\s*/u, '').trim();
-      if (!plain) return;
-
-      if (/กำลังฟังคำสั่ง|เช่น\s*สร้างแฟ้ม/i.test(plain)) {
-        return;
-      }
-
-      if (typeof window.speakThaiReply === 'function') {
-        window.speakThaiReply(plain, false);
-      }
-    };
-    window.showToast.__pdg83SilentListeningToast = true;
-  }
-
-  function hasCherryKeyword(text) {
-    const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
-    return /(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)/.test(clean);
-  }
-
-  function removeCherryKeyword(text) {
-    return String(text || '')
-      .replace(/(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)\s*(ค่ะ|คะ|ค่ะ)?/gi, ' ')
-      .replace(/\s+/g, ' ')
-      .trim();
-  }
-
-  window.openMainMicByCherry = function () {
-    setTimeout(function () {
-      try {
-        if (typeof window.toggleMainTargetVoiceRecognition === 'function') {
-          window.toggleMainTargetVoiceRecognition();
-          return;
-        }
-        const micBtn = document.getElementById('mainVoiceCommandBtn');
-        if (micBtn) {
-          micBtn.click();
-        }
-      } catch (err) {
-        console.warn('openMainMicByCherry failed:', err);
-      }
-    }, 850);
-  };
-
-  function processCherryTranscript(rawTranscript) {
-    const raw = String(rawTranscript || '').trim();
-    if (!raw || !hasCherryKeyword(raw)) return { matched: false };
-
-    const restCmd = removeCherryKeyword(raw);
-    if (!restCmd) {
-      window.speakThaiReply('ค่ะ', true);
-      window.openMainMicByCherry();
-      return { matched: true, handled: true };
-    }
-
-    if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
-      const done = window.__pdg83BaseHandleVoiceCmd(restCmd);
-      if (done) return { matched: true, handled: true };
-    }
-    if (typeof window.__pdg83BaseParseMain === 'function') {
-      window.__pdg83BaseParseMain(restCmd);
-      return { matched: true, handled: true };
-    }
-    return { matched: true, handled: false, restCmd };
-  }
-
-  if (typeof window.handleVoiceCommandText === 'function' && !window.__pdg83BaseHandleVoiceCmd) {
-    window.__pdg83BaseHandleVoiceCmd = window.handleVoiceCommandText;
-  }
-
-  window.handleVoiceCommandText = function (rawTranscript) {
-    const res = processCherryTranscript(rawTranscript);
-    if (res.matched) {
-      if (res.handled) return true;
-      if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
-        return window.__pdg83BaseHandleVoiceCmd(res.restCmd);
-      }
-    }
-    return typeof window.__pdg83BaseHandleVoiceCmd === 'function'
-      ? window.__pdg83BaseHandleVoiceCmd.apply(this, arguments)
-      : false;
-  };
-
-  if (typeof window.parseAndApplyMainTargetVoice === 'function' && !window.__pdg83BaseParseMain) {
-    window.__pdg83BaseParseMain = window.parseAndApplyMainTargetVoice;
-  }
-
-  if (typeof window.__pdg83BaseParseMain === 'function') {
-    window.parseAndApplyMainTargetVoice = function (text) {
-      const res = processCherryTranscript(text);
-      if (res.matched) {
-        if (res.handled) return;
-        return window.__pdg83BaseParseMain(res.restCmd);
-      }
-      if (window.handleVoiceCommandText(text)) return;
-      return window.__pdg83BaseParseMain.apply(this, arguments);
-    };
-  }
-
-  const RecForCherry = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (typeof RecForCherry === 'function' && !window.__pdg83CherryResultHooked) {
-    window.__pdg83CherryResultHooked = true;
-    const origAddEventListener = EventTarget.prototype.addEventListener;
-    EventTarget.prototype.addEventListener = function (type, listener, options) {
-      if (
-        type === 'result' &&
-        typeof listener === 'function' &&
-        (this instanceof SpeechRecognition || (window.webkitSpeechRecognition && this instanceof window.webkitSpeechRecognition))
-      ) {
-        const wrappedListener = function (ev) {
-          try {
-            const results = ev && ev.results;
-            if (results && results.length > 0) {
-              const lastRes = results[results.length - 1];
-              if (lastRes && lastRes.isFinal) {
-                const spoken = String(lastRes[0].transcript || '').trim();
-                if (hasCherryKeyword(spoken)) {
-                  const res = processCherryTranscript(spoken);
-                  if (res.matched && res.handled) return;
-                }
-              }
+            const folders = getStoredFolders();
+            const folderName = getActivePeriodFolder();
+            const presetData = (folders[folderName] || {})[name];
+            if (presetData && typeof presetData === 'object') {
+                setFormState(presetData);
+                autoProcess();
+                showToast('โหลดสูตร "' + name + '"');
             }
-          } catch (e) {}
-          return listener.apply(this, arguments);
-        };
-        return origAddEventListener.call(this, type, wrappedListener, options);
-      }
-      return origAddEventListener.call(this, type, listener, options);
-    };
-  }
-
-  (function initCherryWelcomeGreeting() {
-    let hasGreeted = false;
-    const greetingText = 'สวัสดีค่ะ เชอร์รี่ยินดีรับใช้ค่ะ';
-
-    function playWelcomeGreeting() {
-      if (hasGreeted) return;
-      if (typeof window.speakThaiReply !== 'function') return;
-      hasGreeted = true;
-      window.speakThaiReply(greetingText, true);
-      window.removeEventListener('pointerdown', playWelcomeGreeting, true);
-      window.removeEventListener('touchstart', playWelcomeGreeting, true);
-      window.removeEventListener('click', playWelcomeGreeting, true);
-    }
-
-    window.addEventListener('load', function () {
-      setTimeout(function () {
-        if (!hasGreeted && 'speechSynthesis' in window) {
-          try {
-            window.speechSynthesis.resume();
-            const testUtter = new SpeechSynthesisUtterance(greetingText);
-            testUtter.lang = 'th-TH';
-            testUtter.rate = 0.96;
-            testUtter.onstart = function () {
-              hasGreeted = true;
-              window.removeEventListener('pointerdown', playWelcomeGreeting, true);
-              window.removeEventListener('touchstart', playWelcomeGreeting, true);
-              window.removeEventListener('click', playWelcomeGreeting, true);
-            };
-            window.speechSynthesis.speak(testUtter);
-          } catch (e) {}
         }
-      }, 600);
-    });
 
-    window.addEventListener('pointerdown', playWelcomeGreeting, true);
-    window.addEventListener('touchstart', playWelcomeGreeting, true);
-    window.addEventListener('click', playWelcomeGreeting, true);
-  })();
-  window.updateVoiceReplyButtonUI = function () {
-    const btn = document.getElementById('toggleVoiceReplyBtn');
-    if (btn) {
-      btn.style.display = 'none';
-    }
-  };
-  window.updateVoiceReplyButtonUI();
-})();
-</script>
+        function deleteSelectedPreset() {
+            const select = document.getElementById('presetSelect');
+            const name = select.value;
+            if (!name) return;
+            if (!confirm('ต้องการลบสูตร "' + name + '" ใช่หรือไม่?')) return;
+            const folders = getStoredFolders();
+            const folderName = getActivePeriodFolder();
+            if (folders[folderName]) delete folders[folderName][name];
+            if (!saveStoredFolders(folders)) return;
+            loadPresetsToSelect();
+            loadSavedData();
+            autoProcess();
+            showToast('ลบสูตรเรียบร้อย');
+        }
 
-<!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
-<button id="mainVoiceCommandBtn" type="button" onclick="if (typeof toggleMainTargetVoiceRecognition === 'function') toggleMainTargetVoiceRecognition();" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
-    <i class="fa-solid fa-microphone text-base"></i>
-</button>
+        function closeBestBottomSumModal() {
+            const modal = document.getElementById('bestBottomSumModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        initPeriodFolders();
+    </script>
+
+    <!-- Modal สำหรับแสดงผลการแชร์แบบสวยงาม -->
+    <div id="shareMovieModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 rounded-2xl shadow-2xl max-w-lg w-full p-6 space-y-4 border border-indigo-500/40 text-white">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-bold text-amber-300 flex items-center gap-2">
+                    <i class="fa-solid fa-share-nodes text-indigo-400"></i> สรุปผลเลขเด่น พร้อมแชร์
+                </h3>
+                <button onclick="closeShareModal()" class="text-slate-400 hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="space-y-1">
+                <label class="text-xl text-indigo-200 font-medium">งวดวันที่ออกสลาก (เช่น 16 มีนาคม 2569):</label>
+                <input type="text" id="drawDateInput" placeholder="เช่น 16 มีนาคม 2569" 
+                    class="w-full bg-slate-900 border border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-amber-300 placeholder-slate-500 font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div class="bg-slate-950 p-4 rounded-xl border border-indigo-500/30 font-mono text-xs text-indigo-100 space-y-2 leading-relaxed shadow-inner">
+                <div class="text-amber-400 font-bold border-b border-indigo-900/50 pb-1">🎯 ════════════════ 🎯</div>
+                <div class="text-white font-bold">📌 สรุปผลเลขเด่นผ่านการคัดกรอง</div>
+                <div class="text-amber-400 font-bold border-b border-indigo-900/50 pb-1">🎯 ════════════════ 🎯</div>
+                <div id="sharePreviewContent" class="text-amber-200 font-black text-sm tracking-widest py-2 break-words">-- กำลังโหลดข้อมูล --</div>
+                <div class="text-slate-400 text-[10px] pt-1 border-t border-indigo-900/50">✨ สร้างจากโปรแกรมวิเคราะห์ตัวเลขส่วนตัว</div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                <button onclick="shareImageToFacebook()" class="py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-share-nodes"></i> แชร์ภาพไปยัง Facebook Story
+                </button>
+                <button onclick="downloadShareImage()" class="py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-download"></i> ดาวน์โหลดภาพ PNG
+                </button>
+                <button onclick="copyFormattedShareText()" class="sm:col-span-2 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-copy"></i> คัดลอกข้อความ (ทางเลือก)
+                </button>
+            </div>
+        </div>
+    </div>
 
 </body>
 </html>
