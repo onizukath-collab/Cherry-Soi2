@@ -1369,9 +1369,14 @@
             showToast('ลบสูตรเรียบร้อย');
         }
 
-        function parseFocusPairsSet(rawValue) {
-            const tokens = String(rawValue || '').match(/\d{2}/g) || [];
-            return new Set(tokens);
+        function parseFocusDigitsSet(rawValue) {
+            const digits = String(rawValue || '').match(/\d/g) || [];
+            return new Set(digits);
+        }
+
+        function hasFocusDigitInPair(pairStr, focusDigitsSet) {
+            if (!focusDigitsSet || focusDigitsSet.size === 0) return false;
+            return String(pairStr || '').split('').some(ch => focusDigitsSet.has(ch));
         }
 
         function autoProcess() {
@@ -1393,7 +1398,7 @@
             const uniqueExclude = [...new Set(document.getElementById('excludeInput').value.replace(/[^0-9]/g, '').split(''))];
             const allowedSumPoints = [...new Set(document.getElementById('sumPointsInput').value.replace(/[^0-9]/g, '').split(''))].map(Number);
             const focusPairsEl = document.getElementById('focusPairsInput');
-            const focusPairsSet = parseFocusPairsSet(focusPairsEl ? focusPairsEl.value : '');
+            const focusDigitsSet = parseFocusDigitsSet(focusPairsEl ? focusPairsEl.value : '');
             
             let filterSets = [];
             document.querySelectorAll('.filter-input').forEach(input => {
@@ -1433,7 +1438,7 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
-                        const isFocused = focusPairsSet.has(pairStr);
+                        const isFocused = hasFocusDigitInPair(pairStr, focusDigitsSet);
                         const badge = document.createElement('span');
                         if (isPassed) {
                             pairPassed++; pairPassedList.push(pairStr);
@@ -1445,7 +1450,7 @@
                 });
                 pairPassedList.forEach(p => {
                     const span = document.createElement('span');
-                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
+                    span.className = hasFocusDigitInPair(p, focusDigitsSet) ? focusSummaryClass : normalSummaryClass;
                     span.innerText = p;
                     summaryPairArea.appendChild(span);
                 });
@@ -1479,7 +1484,7 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
-                        const isFocused = focusPairsSet.has(pairStr);
+                        const isFocused = hasFocusDigitInPair(pairStr, focusDigitsSet);
                         const badge = document.createElement('span');
                         if (isPassed) {
                             stairPassed++; stairPassedList.push(pairStr);
@@ -1491,7 +1496,7 @@
                 }
                 stairPassedList.forEach(p => {
                     const span = document.createElement('span');
-                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
+                    span.className = hasFocusDigitInPair(p, focusDigitsSet) ? focusSummaryClass : normalSummaryClass;
                     span.innerText = p;
                     summaryStairArea.appendChild(span);
                 });
