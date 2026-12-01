@@ -3,7 +3,7 @@
     "tens": "90123",
     "units": "45678",
     "stairInput": "90123",
-    "excludeInput": "",
+    "excludeInput": "0",
     "sumPointsInput": "",
     "excelMainInputs": [
       ""
@@ -18,7 +18,7 @@
       "tens": "90123",
       "units": "45678",
       "stairInput": "90123",
-      "excludeInput": "",
+      "excludeInput": "0",
       "sumPointsInput": "",
       "excelMainInputs": [
         ""
@@ -32,7 +32,7 @@
   "filterPresets": {
     "คัดเด่น": {
       "filterInputs": [
-        ""
+        "023467"
       ],
       "filterLogic": "AND"
     }
@@ -168,7 +168,7 @@
       "columns": []
     }
   },
-  "exportedAt": "1/12/2569 16:30:37",
+  "exportedAt": "1/12/2569 16:31:55",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -454,7 +454,7 @@
         "tens": "90123",
         "units": "45678",
         "stairInput": "90123",
-        "excludeInput": "",
+        "excludeInput": "0",
         "sumPointsInput": "",
         "excelMainInputs": [
           ""
