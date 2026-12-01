@@ -4171,64 +4171,7 @@ function readCurrentPDG83Summary() {
   window.updateVoiceReplyButtonUI();
 })();
 </script>
-<script>
-(function () {
-    const focusInput =
-        document.getElementById('focusPairsInput') ||
-        document.querySelector('input[placeholder*="ชุดเน้น"]') ||
-        document.querySelector('input[id*="focus"]');
 
-    if (focusInput && !document.getElementById('btnFocusMic')) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.id = 'btnFocusMic';
-        btn.className = 'mt-1 px-2.5 py-1 bg-amber-500 hover:bg-amber-600 text-slate-950 rounded-lg text-xs font-bold';
-        btn.innerHTML = '<i class="fa-solid fa-microphone"></i> พูดชุดเน้น';
-        btn.onclick = startFocusMic;
-        focusInput.insertAdjacentElement('afterend', btn);
-    }
-
-    window.startFocusMic = function () {
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-            alert('เบราว์เซอร์นี้ไม่รองรับการสั่งงานด้วยเสียง');
-            return;
-        }
-
-        const rec = new SpeechRec();
-        rec.lang = 'th-TH';
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-
-        rec.onresult = function (event) {
-            let spoken = event.results[0][0].transcript.trim()
-                .replace(/ศูนย์|สูน/g, '0').replace(/หนึ่ง|นึง|เอ็ด/g, '1')
-                .replace(/สอง|ยี่/g, '2').replace(/สาม/g, '3').replace(/สี่/g, '4')
-                .replace(/ห้า/g, '5').replace(/หก/g, '6').replace(/เจ็ด/g, '7')
-                .replace(/แปด/g, '8').replace(/เก้า/g, '9');
-
-            const afterFocus = spoken.replace(/^.*?ชุด\s*เน้น\s*/i, '');
-            const nums = afterFocus.replace(/(?<=\d)\s+(?=\d)/g, '').match(/\d+/g);
-            const target =
-                document.getElementById('focusPairsInput') ||
-                document.querySelector('input[placeholder*="ชุดเน้น"]') ||
-                document.querySelector('input[id*="focus"]');
-
-            if (nums && nums.length > 0 && target) {
-                target.value = nums.join(', ');
-                target.dispatchEvent(new Event('input', { bubbles: true }));
-                target.dispatchEvent(new Event('change', { bubbles: true }));
-                if (typeof autoProcess === 'function') autoProcess();
-                if (typeof showToast === 'function') showToast('ชุดเน้น: ' + nums.join(', '));
-            } else if (typeof showToast === 'function') {
-                showToast('ไม่ได้ยินเลขหลังคำว่า ชุดเน้น');
-            }
-        };
-
-        rec.start();
-    };
-})();
-</script>
 <!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
 <button id="mainVoiceCommandBtn" type="button" onclick="if (typeof toggleMainTargetVoiceRecognition === 'function') toggleMainTargetVoiceRecognition();" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
     <i class="fa-solid fa-microphone text-base"></i>
