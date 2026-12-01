@@ -3757,6 +3757,7 @@ function readCurrentPDG83Summary() {
 </button>
 
 <script>
+<script>
 (function () {
   if (window.__pdg83VoiceInteractiveInstalled) return;
   window.__pdg83VoiceInteractiveInstalled = true;
@@ -3790,23 +3791,30 @@ function readCurrentPDG83Summary() {
     '12': 'เดือนสิบสอง'
   };
 
-  function toThaiDaySpeech(dayNum) {
-    const n = parseInt(dayNum, 10);
-    if (n === 1) return 'หนึ่ง';
-    if (n >= 2 && n <= 9) return THAI_DIGITS[String(n)];
-    if (n === 10) return 'สิบ';
-    if (n >= 11 && n <= 19) {
-      const rem = n % 10;
-      return rem === 1 ? 'สิบเอ็ด' : 'สิบ' + THAI_DIGITS[String(rem)];
-    }
-    if (n === 20) return 'ยี่สิบ';
-    if (n >= 21 && n <= 29) {
-      const rem = n % 10;
-      return 'ยี่สิบ' + (rem === 1 ? 'เอ็ด' : THAI_DIGITS[String(rem)]);
-    }
-    if (n === 30) return 'สามสิบ';
-    if (n === 31) return 'สามสิบเอ็ด';
-    return toPerDigitSpeech(String(dayNum));
+  function loadThaiVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    cachedThaiVoice =
+      voices.find(v => /th[-_]?TH/i.test(v.lang)) ||
+      voices.find(v => /^th/i.test(v.lang)) ||
+      null;
+    return cachedThaiVoice;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadThaiVoice();
+    window.speechSynthesis.onvoiceschanged = loadThaiVoice;
+  }
+
+  function toPerDigitSpeech(input) {
+    const clean = String(input || '')
+      .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
+      .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
+      .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
+      .replace(/เก้า/g, '9')
+      .replace(/[^0-9]/g, '');
+    if (!clean) return '';
+    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
   }
 
   function formatSlashDateForSpeech(text) {
@@ -3817,8 +3825,8 @@ function readCurrentPDG83Summary() {
         const monthNum = String(parseInt(monthRaw, 10));
         const monthLabel = THAI_MONTH_NUM_SPEECH[monthNum] || ('เดือน' + toPerDigitSpeech(monthRaw));
         const yearDigits = yearRaw.slice(-2).split('').map(d => THAI_DIGITS[d] || d).join('');
-        const daySpeech = toThaiDaySpeech(dayNum);
-        return `งวดวันที่ ${daySpeech} ${monthLabel} ปี${yearDigits}`;
+        const dayDigits = toPerDigitSpeech(dayNum);
+        return `งวดวันที่ ${dayDigits} ${monthLabel} ปี${yearDigits}`;
       }
     );
   }
