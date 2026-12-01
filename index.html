@@ -215,7 +215,16 @@
                                 class="w-full px-3 py-1.5 border border-blue-200 bg-blue-50/40 rounded-xl focus:ring-2 focus:ring-[#1877F2] outline-none text-sm font-semibold text-blue-900">
                         </div>
 
-                        <!-- เลขเด่นจากเอกเซล (เพิ่มต่อลงมาจากคัดตามแต้มผลรวมหลัก) -->
+                        <!-- ช่องใส่ชุดเน้น -->
+                        <div class="pt-2 border-t border-slate-100">
+                            <label class="block text-xs font-medium text-amber-800 mb-1">
+                                <i class="fa-solid fa-star text-amber-600"></i> ชุดเน้น (ไฮไลต์สีส้มทองเข้ม):
+                            </label>
+                            <input type="text" id="focusPairsInput" oninput="debounceAutoProcess()" placeholder="เช่น 67, 89, 25 หรือ 67 89" 
+                                class="w-full px-3 py-1.5 border border-amber-300 bg-amber-50/60 rounded-xl focus:ring-2 focus:ring-amber-600 outline-none text-sm font-semibold text-amber-950">
+                        </div>
+
+                        <!-- เลขเด่นจากเอกเซล (เพิ่มต่อลงมาจากชุดเน้น) -->
                         <div class="pt-2 border-t border-slate-100 space-y-2">
                             <div class="max-h-48 overflow-y-auto pr-1 space-y-2" id="excelMainInputsList"></div>
                             <div class="flex items-center gap-1.5">
@@ -786,7 +795,6 @@
             collectAndSaveDOMFormulas();
             const nextIdx = Object.keys(excelSheetsData).length + 1;
             const newId = `sheet_${Date.now()}`;
-            // 🎯 แก้ไขตรงนี้: เปลี่ยนจากที่มีค่าตั้งต้น ให้เป็นอาเรย์ว่าง [] เพื่อให้ตารางโล่งสนิท
             excelSheetsData[newId] = { 
                 name: `ตารางสูตรที่ ${nextIdx}`, 
                 history: defaultHistoryData, 
@@ -812,7 +820,6 @@
             const sheet = excelSheetsData[activeSheetId];
             if (!sheet) return;
 
-            // เคลียร์หัวตารางและเนื้อหาเก่าทิ้งก่อนโหลดข้อมูลชีตใหม่ ป้องกันค่าใน DOM ตีกัน
             const headRow = document.getElementById('customTableHeadRow');
             const body = document.getElementById('customFormulaTableBody');
             if (headRow) headRow.innerHTML = '';
@@ -1053,7 +1060,6 @@
             showToast(`แก้ไขสูตรเป็น "${newVal}" และบันทึก`);
         }
 
-        // ฟังก์ชันสลับมุมมองใน Modal (ระหว่าง 20 สูตรหลัก กับ สูตรสร้างเอง)
         function switchBestSumViewMode(mode) {
             const sysView = document.getElementById('bestSumSysView');
             const customView = document.getElementById('bestSumCustomView');
@@ -1074,7 +1080,6 @@
             }
         }
 
-        // ฟังก์ชันเปิด Modal พร้อมโหลด 20 สูตรหลักเต็มรูปแบบ
         function openBestBottomSumModal() {
             collectAndSaveDOMFormulas();
             const sheet = excelSheetsData[activeSheetId];
@@ -1083,7 +1088,6 @@
             const lines = rawText.split('\n').filter(l => l.trim().length > 0);
             if (lines.length < 5) { alert('ต้องการสถิติย้อนหลังอย่างน้อย 5 งวดขึ้นไป'); return; }
 
-            // 🎯 กำหนด 20 สูตรตั้งต้นในฐานข้อมูล
             const candidateFormulas = [
                 "P7+P8+1", "P1+P7+3", "P3+P8+5", "P5+P7+2", "P2+P12+4",
                 "P1+P2+P3", "P7+P1+2", "P8+P3+1", "P4+P6+7", "P9+P10+1",
@@ -1114,7 +1118,6 @@
                 formulaDetails.push({ formula, hits, totalChecked, score, historyLog });
             });
 
-            // เรียงลำดับจากความแม่นยำมากไปน้อย (แสดงครบทั้ง 20 สูตร)
             formulaDetails.sort((a, b) => b.score - a.score);
             globalTop4Formulas = formulaDetails;
 
@@ -1127,7 +1130,6 @@
             document.getElementById('bestBottomSumModal').classList.remove('hidden');
         }
 
-        // คำนวณตัวชนจาก 4 สูตรแรกที่แม่นที่สุด
         function calculateIntersectionDigits() {
             let sets = [];
             const top4 = globalTop4Formulas.slice(0, 4);
@@ -1152,7 +1154,6 @@
             }
         }
 
-        // แสดงผลรายการ 20 สูตรใน Modal
         function renderModalResults(displayLen = 7) {
             const resultContainer = document.getElementById('bestFormulasResultList');
             if(!resultContainer) return;
@@ -1210,7 +1211,6 @@
             });
         }
 
-        // ระบบเพิ่มสูตรวิเคราะห์เอง
         function addUserCustomFormula() {
             const input = document.getElementById('customUserFormulaInput');
             if (input && input.value.trim()) {
@@ -1327,7 +1327,6 @@
                         </div>
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">ความแม่นยำ: ${item.score.toFixed(1)}% (${item.hits}/${item.totalChecked} งวด)</span>
-                            <!-- 🗑️ ปุ่มลบสูตรแต่ละอัน -->
                             <button onclick="removeUserCustomFormula(${item.formulaIdx})" title="ลบสูตรนี้" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-600 rounded-lg text-xs transition">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
@@ -1360,7 +1359,6 @@
             });
         }
 
-        // ฟังก์ชันกดลบสูตรสร้างเองทีละรายการ
         function removeUserCustomFormula(index) {
             myCreatedCustomFormulas.splice(index, 1);
             persistCustomUserFormulas();
@@ -1368,32 +1366,10 @@
             showToast('ลบสูตรเรียบร้อย');
         }
 
-        function sendCustomIntersectionToSumPoints() {
-            if (!customIntersectionDigits || customIntersectionDigits.length === 0) {
-                showToast('ยังไม่มีตัวเลขตัวชนจากสูตรสร้างเอง');
-                return;
-            }
-            const formattedSumPoints = customIntersectionDigits.join(', ');
-            document.getElementById('sumPointsInput').value = formattedSumPoints;
-            autoProcess();
-            switchPageTab('main');
-            closeBestBottomSumModal();
-            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
+        function parseFocusPairsSet(rawValue) {
+            const tokens = String(rawValue || '').match(/\d{2}/g) || [];
+            return new Set(tokens);
         }
-
-        function sendIntersectionToSumPoints() {
-            if (!currentIntersectionDigits || currentIntersectionDigits.length === 0) {
-                showToast('ยังไม่มีตัวเลขตัวชนสำหรับส่ง');
-                return;
-            }
-            const formattedSumPoints = currentIntersectionDigits.join(', ');
-            document.getElementById('sumPointsInput').value = formattedSumPoints;
-            autoProcess();
-            switchPageTab('main');
-            closeBestBottomSumModal();
-            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
-        }
-		
 
         function autoProcess() {
             saveToLocalStorage();
@@ -1413,6 +1389,8 @@
 
             const uniqueExclude = [...new Set(document.getElementById('excludeInput').value.replace(/[^0-9]/g, '').split(''))];
             const allowedSumPoints = [...new Set(document.getElementById('sumPointsInput').value.replace(/[^0-9]/g, '').split(''))].map(Number);
+            const focusPairsEl = document.getElementById('focusPairsInput');
+            const focusPairsSet = parseFocusPairsSet(focusPairsEl ? focusPairsEl.value : '');
             
             let filterSets = [];
             document.querySelectorAll('.filter-input').forEach(input => {
@@ -1420,6 +1398,12 @@
                 if (digits.length > 0) filterSets.push([...new Set(digits.split(''))]);
             });
             const filterLogic = 'AND';
+
+            // สีส้มทองเข้มสำหรับเลขที่ตรงชุดเน้น vs สีน้ำเงินแบบเดิมสำหรับเลขคู่อื่น
+            const focusBadgeClass = 'px-2 py-0.5 bg-amber-600 text-white ring-2 ring-amber-300 rounded-lg font-extrabold text-xs shadow-sm';
+            const normalBadgeClass = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-lg font-bold text-xs shadow-sm';
+            const focusSummaryClass = 'px-2 py-0.5 bg-amber-600 text-white ring-1 ring-amber-200 rounded-md text-xs font-extrabold';
+            const normalSummaryClass = 'px-2 py-0.5 bg-[#1877F2] text-white rounded-md text-xs';
 
             // Pair Section
             const pairResultsDiv = document.getElementById('pairResults');
@@ -1446,17 +1430,21 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
+                        const isFocused = focusPairsSet.has(pairStr);
                         const badge = document.createElement('span');
                         if (isPassed) {
                             pairPassed++; pairPassedList.push(pairStr);
-                            badge.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-lg font-bold text-xs shadow-sm count-passed-pair';
+                            badge.className = `${isFocused ? focusBadgeClass : normalBadgeClass} count-passed-pair`;
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     });
                     pairResultsDiv.appendChild(rowDiv);
                 });
                 pairPassedList.forEach(p => {
-                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-md text-xs font-bold shadow-sm'; span.innerText = p; summaryPairArea.appendChild(span);
+                    const span = document.createElement('span');
+                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
+                    span.innerText = p;
+                    summaryPairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionPair').classList.add('hidden'); }
             document.getElementById('statPairPassed').innerText = pairPassed;
@@ -1488,17 +1476,21 @@
                             else isPassed = filterSets.some(set => digits.some(d => set.includes(d)));
                         }
 
+                        const isFocused = focusPairsSet.has(pairStr);
                         const badge = document.createElement('span');
                         if (isPassed) {
                             stairPassed++; stairPassedList.push(pairStr);
-                            badge.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-lg font-bold text-xs shadow-sm count-passed-stair';
+                            badge.className = `${isFocused ? focusBadgeClass : normalBadgeClass} count-passed-stair`;
                         } else { badge.className = 'px-2 py-0.5 bg-slate-100 text-slate-300 border rounded-lg text-xs'; }
                         badge.innerText = pairStr; rowDiv.appendChild(badge);
                     }
                     stairResultsDiv.appendChild(rowDiv);
                 }
                 stairPassedList.forEach(p => {
-                    const span = document.createElement('span'); span.className = 'px-2 py-0.5 bg-amber-400 text-slate-950 border border-amber-500 rounded-md text-xs font-bold shadow-sm'; span.innerText = p; summaryStairArea.appendChild(span);
+                    const span = document.createElement('span');
+                    span.className = focusPairsSet.has(p) ? focusSummaryClass : normalSummaryClass;
+                    span.innerText = p;
+                    summaryStairArea.appendChild(span);
                 });
             } else { document.getElementById('sectionStair').classList.add('hidden'); }
             document.getElementById('statStairPassed').innerText = stairPassed;
@@ -1616,10 +1608,12 @@
         function getCurrentFormState() {
             let filterInputs = []; document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
             let excelMainInputs = []; document.querySelectorAll('.excel-main-input').forEach(i => excelMainInputs.push(i.value));
+            const focusEl = document.getElementById('focusPairsInput');
             return {
                 tens: document.getElementById('tens').value, units: document.getElementById('units').value,
                 stairInput: document.getElementById('stairInput').value, excludeInput: document.getElementById('excludeInput').value,
                 sumPointsInput: document.getElementById('sumPointsInput').value,
+                focusPairsInput: focusEl ? focusEl.value : '',
                 excelMainInputs,
                 filterInputs, filterLogic: 'AND'
             };
@@ -1631,6 +1625,8 @@
             document.getElementById('stairInput').value = data.stairInput || '67890';
             document.getElementById('excludeInput').value = data.excludeInput || '';
             document.getElementById('sumPointsInput').value = data.sumPointsInput || '';
+            const focusEl = document.getElementById('focusPairsInput');
+            if (focusEl) focusEl.value = data.focusPairsInput || '';
             document.getElementById('filterLogic').value = 'AND';
             loadStandaloneExcelData();
             const container = document.getElementById('filterInputsList'); if(!container) return; container.innerHTML = '';
@@ -1662,7 +1658,10 @@
         }
         function initDefaultForm() {
             document.getElementById('tens').value = '6789'; document.getElementById('units').value = '56789';
-            document.getElementById('stairInput').value = '67890'; loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
+            document.getElementById('stairInput').value = '67890';
+            const focusEl = document.getElementById('focusPairsInput');
+            if (focusEl) focusEl.value = '';
+            loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
         }
         function clearAllData() { if (confirm('ล้างข้อมูลทั้งหมด?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 
@@ -1677,19 +1676,15 @@
     }
 }
 
-        // แปลงคู่กลับให้เป็นคีย์เดียวกัน เช่น 25 และ 52 จะได้คีย์ 25
         function normalizePairForPresetCompare(pair) {
             const digits = String(pair).replace(/[^0-9]/g, '');
             if (digits.length !== 2) return '';
             return digits.split('').sort().join('');
         }
 
-        // คำนวณผลคู่ที่ผ่านเงื่อนไขของสูตรที่บันทึก โดยไม่เปลี่ยนค่าบนหน้าจอปัจจุบัน
-        // ฟังก์ชันคำนวณคู่ที่ผ่านเงื่อนไขแบบยืดหยุ่น (รองรับทุกโครงสร้างข้อมูลที่บันทึกไว้)
         function getPassedPairsFromPresetState(data) {
             if (!data || typeof data !== 'object') return new Set();
             
-            // ดึงค่าจากข้อมูลสูตรที่บันทึกไว้ในแฟ้ม (รองรับทั้งแบบข้อความและอาเรย์)
             const parseDigits = (val) => {
                 if (!val) return [];
                 if (Array.isArray(val)) return val.map(v => String(v).replace(/[^0-9]/g, '')).filter(Boolean);
@@ -1709,28 +1704,19 @@
 
             const passedPairs = new Set();
 
-            // เงื่อนไขตรวจสอบแต่ละคู่
             const checkAndAddPair = (a, b) => {
-                // 1. เช็คเลขดับ (Exclude)
                 if (exclude.length > 0 && (exclude.includes(a) || exclude.includes(b))) return;
-                
-                // 2. เช็คแต้มผลรวม (Sum Points) ถ้ามีการกำหนดค่า
                 const sumPoint = (Number(a) + Number(b)) % 10;
                 if (allowedSums.length > 0 && !allowedSums.includes(sumPoint)) return;
-                
-                // 3. เช็คชุดคัดกรอง (AND Condition) ถ้ามีการกำหนดค่า
                 const digits = [a, b];
                 if (filterSets.length > 0) {
                     const matchAllFilters = filterSets.every(set => digits.some(d => set.includes(d)));
                     if (!matchAllFilters) return;
                 }
-
-                // จัดรูปแบบคู่เลขกลับ (เช่น 89 และ 98 ถือเป็นคู่เดียวกัน)
                 const normalized = normalizePairForPresetCompare(a + b);
                 if (normalized) passedPairs.add(normalized);
             };
 
-            // ตรวจสอบจากชุดประกบ (สิบ x หน่วย)
             if (tens.length > 0 && units.length > 0) {
                 tens.forEach(t => {
                     units.forEach(u => {
@@ -1739,7 +1725,6 @@
                 });
             }
 
-            // ตรวจสอบจากชุดวินขึ้นบันได
             if (stair.length > 0) {
                 for (let i = 0; i < stair.length; i++) {
                     for (let j = i; j < stair.length; j++) {
@@ -1756,7 +1741,6 @@
     const content = document.getElementById('presetPairSummaryContent');
     if (!meta || !content) return;
     
-    // 💡 ดึงแฟ้มทั้งหมดและรวมสูตรจากทุกแฟ้มเข้ามาด้วยกันทันที
     const allFolders = getStoredFolders();
     let presets = {};
     Object.values(allFolders).forEach(folderPresets => {
@@ -1765,7 +1749,6 @@
         }
     });
 
-    // ดึงฟอร์มปัจจุบันบนหน้าจอมาใส่ชั่วคราวเพื่อให้รีเฟรชแล้วเห็นผลทันที
     const activePresetName = document.getElementById('presetSelect').value;
     if (activePresetName && presets[activePresetName]) {
         presets[activePresetName] = getCurrentFormState();
@@ -1805,8 +1788,6 @@
         </div>`;
     }).join('');
 }
-
-        // ฟังก์ชันจัดการสูตรเวอร์ชันเดิมถูกแทนที่ด้วยระบบแฟ้มประจำงวดด้านล่างแล้ว
 
         function getStoredFilterPresets() {
             try {
@@ -1877,7 +1858,6 @@
             const container = document.getElementById('filterInputsList'); 
             if(!container) return; 
             
-            // เช็คว่าช่องแรกว่างอยู่ไหม ถ้าว่างให้นำไปใส่ช่องแรกได้เลย แต่ถ้ามีข้อมูลอยู่แล้วให้สร้างแถวใหม่เพิ่มต่อท้าย
             const firstInput = container.querySelector('.filter-input');
             if (firstInput && firstInput.value.trim() === '') {
                 firstInput.value = extractedFirstDigits;
@@ -1897,9 +1877,6 @@
             setTimeout(() => { toast.classList.add('opacity-0', 'pointer-events-none'); }, 2200);
         }
 
-        // ==========================================
-        // 💾 ฟังก์ชันระบบสำรองข้อมูลออฟไลน์ (Export / Import Backup File)
-        // ==========================================
         function getAllBackupBundle() {
             collectAndSaveDOMFormulas();
             return {
@@ -1986,8 +1963,6 @@
             event.target.value = '';
         }
 
-
-        // ระบบแชร์ผลสรุปเป็นภาพ PNG พร้อมเปิดเมนูแชร์ของอุปกรณ์
         let generatedShareText = '';
         let generatedShareNumbers = [];
         let generatedShareFormulaName = '';
@@ -2027,7 +2002,6 @@
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // กรอบและแถบตกแต่ง
             ctx.strokeStyle = 'rgba(251,191,36,0.75)';
             ctx.lineWidth = 5;
             ctx.strokeRect(34, 34, 1012, 1132);
@@ -2043,11 +2017,10 @@
             ctx.font = 'bold 62px Kanit, sans-serif';
             ctx.fillText('จากการคัดชนเด่นล่าง', 540, 215);
 
-            // ดึงค่าวันที่จากช่องกรอก (ถ้าไม่ได้กรอก จะแสดงเป็นคำแนะนำหรือซ่อนไว้)
             const dateInputEl = document.getElementById('drawDateInput');
             const drawDateText = dateInputEl && dateInputEl.value.trim() ? `งวดวันที่ ${dateInputEl.value.trim()}` : `ชุดตัวเลขทั้งหมด ${numbers.length} ชุด`;
 
-            ctx.fillStyle = '#38bdf8'; // สีฟ้าสว่างสวยงามสำหรับวันที่
+            ctx.fillStyle = '#38bdf8';
             font = 'bold 34px Kanit, sans-serif';
             ctx.font = font;
             ctx.fillText(drawDateText, 540, 280);
@@ -2086,7 +2059,6 @@
                 ctx.fillText(num, x + cellW / 2, y + cellH / 2 + 1, cellW - 12);
             });
 
-            // กล่องข้อความชี้แจงด้านล่าง
             const gridBottom = top + rows * cellH + gapY * Math.max(0, rows - 1);
             const noticeY = Math.min(1050, Math.max(620, gridBottom + 90));
             ctx.beginPath();
@@ -2197,48 +2169,33 @@
             }
         }
 
-        // คงชื่อฟังก์ชันเดิมไว้ เผื่อมีส่วนอื่นเรียกใช้งาน
         function shareResultToFacebook() {
             openShareModal();
         }
 
-// ==========================================
-        // 🔄 ระบบดึงไฟล์ JSON จาก GitHub มาใช้อัตโนมัติเมื่อเปิดเว็บ
-        // ==========================================
         async function autoLoadJsonFromGitHub() {
             try {
-                // เปลี่ยน 'data.json' เป็นชื่อไฟล์ JSON ที่พี่เต้ยอัปโหลดขึ้น GitHub (ให้อยู่โฟลเดอร์เดียวกันกับ index.html)
-                const jsonFileUrl = 'data.json?t=' + new Date().getTime(); // ใส่ตัวสุ่มกันแคชเก่า
-                
+                const jsonFileUrl = 'data.json?t=' + new Date().getTime();
                 const response = await fetch(jsonFileUrl);
-                if (!response.ok) return; // ถ้ายังไม่มีไฟล์บน GitHub ให้ข้ามไปใช้ของเดิมในเครื่องปกติ
-                
+                if (!response.ok) return;
                 const remoteBundle = await response.json();
                 if (remoteBundle && remoteBundle.mainData) {
-                    // นำข้อมูลจากไฟล์ JSON บน GitHub มาอัปเดตลงเครื่องอัตโนมัติ
                     applyBackupBundle(remoteBundle);
-                    
                 }
             } catch (err) {
-                // กรณีรันแบบเปิดไฟล์ตรงในเครื่อง (file://) หรือออฟไลน์ ให้ข้ามไปใช้งาน LocalStorage ตามปกติ
                 console.log('โหมดออฟไลน์: ใช้ข้อมูลในเครื่อง');
             }
         }
 
-        // สั่งให้ระบบทำงานทันทีที่เปิดหน้าเว็บขึ้นมา
         window.addEventListener('DOMContentLoaded', () => {
-            // โหลดข้อมูลเดิมในเครื่องก่อน
             loadPresetsToSelect();
             loadFilterPresetsToSelect();
             loadSavedData();
             initExcelSheetsEngine();
             autoProcess();
-
-            // 🚀 จากนั้นพยายามดึงไฟล์ JSON จาก GitHub มาอัปเดตทับ (ถ้ามีไฟล์อยู่บน GitHub)
             setTimeout(autoLoadJsonFromGitHub, 500);
         });
 
-// --- ระบบ AI แปลงเสียงพูดภาษาไทยเป็นสูตร Excel ออฟไลน์ ---
 let recognition = null;
 let isListening = false;
 
@@ -2255,7 +2212,7 @@ function toggleVoiceRecognition() {
     }
 
     recognition = new SpeechRecognition();
-    recognition.lang = 'th-TH'; // ตั้งค่าภาษาไทย
+    recognition.lang = 'th-TH';
     recognition.interimResults = false;
     recognition.maxAlternatives = 1;
 
@@ -2303,7 +2260,6 @@ function resetMicUI() {
     }
 }
 
-// แปลงคำพูดภาษาไทยตามตาราง P1 - P20 แล้วเพิ่มเข้าคอลัมน์ใหม่
 function parseAndApplyVoiceFormula(text) {
     let cleaned = text.toLowerCase()
         .replace(/บวก/g, '+')
@@ -2312,7 +2268,6 @@ function parseAndApplyVoiceFormula(text) {
         .replace(/หาร/g, '/')
         .replace(/\s+/g, '');
 
-    // พจนานุกรมแปลงคำไทยเป็นรหัส P
     const keywordMap = [
         { key: 'สิบล่าง', val: 'P7' },
         { key: 'หน่วยล่าง', val: 'P8' },
@@ -2336,13 +2291,11 @@ function parseAndApplyVoiceFormula(text) {
         { key: 'หน่วย', val: 'P6' }
     ];
 
-    // แทนที่คำไทยด้วยตัวแปร P
     keywordMap.forEach(item => {
         let regex = new RegExp(item.key, 'g');
         cleaned = cleaned.replace(regex, item.val);
     });
 
-    // กรองเอาเฉพาะอักขระที่อนุญาตในสูตร
     cleaned = cleaned.toUpperCase().replace(/[^P0-9+\-*/().]/g, '');
 
     if (!cleaned) {
@@ -2350,17 +2303,15 @@ function parseAndApplyVoiceFormula(text) {
         return;
     }
 
-    // --- ส่วนที่ปรับปรุง: เพิ่มคอลัมน์ใหม่โดยไม่ทับของเดิม ---
-    collectAndSaveDOMFormulas(); // เซฟสูตรในตารางปัจจุบันไว้ก่อน
+    collectAndSaveDOMFormulas();
     
     const sheet = excelSheetsData[activeSheetId];
     if (sheet && sheet.columns) {
-        // เพิ่มสูตรใหม่ต่อท้ายคอลัมน์เดิม
         const newColName = `ส${sheet.columns.length + 1}`;
         sheet.columns.push({ name: newColName, formula: cleaned });
         
         saveExcelSheetsData(); 
-        processCustomFormulasEngine(); // คำนวณตารางใหม่พร้อมคอลัมน์ใหม่ทันที
+        processCustomFormulasEngine(); 
         
         showToast(`✨ เพิ่มคอลัมน์สูตรใหม่ [${newColName}]: ${cleaned}`);
     } else {
@@ -2368,7 +2319,6 @@ function parseAndApplyVoiceFormula(text) {
     }
 }
 
-// --- ระบบ AI ฟังเสียงพูดชุดเลขคัดกรอง ---
 let filterRecognition = null;
 let isFilterListening = false;
 
@@ -2432,19 +2382,16 @@ function resetFilterMicUI() {
 }
 
 function parseAndApplyFilterVoice(text) {
-    // 1. แปลงคำพูดภาษาไทยตัวเลขให้เป็นตัวเลขดิจิตอล
     let cleaned = text
         .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
         .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
         .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
         .replace(/เก้า/g, '9');
 
-    // 2. แบ่งชุดด้วยคำว่า "ชุด" หรือ "และ" หรือเครื่องหมายจุลภาค
     let rawParts = cleaned.split(/(?:ชุด|และ|กับ|,|\bชุดที่\b)+/);
     
-    // 3. ในแต่ละส่วน ให้ลบช่องว่างออกทั้งหมดเพื่อให้เลขที่พูดมาเกาะติดกันเป็นชุดเดียวกัน
     let validSets = rawParts.map(part => {
-        return part.replace(/[^0-9]/g, ''); // ดึงเฉพาะตัวเลขแล้วรวมเป็นก้อนเดียว
+        return part.replace(/[^0-9]/g, '');
     }).filter(p => p.length > 0);
 
     if (validSets.length === 0) {
@@ -2455,17 +2402,14 @@ function parseAndApplyFilterVoice(text) {
     const container = document.getElementById('filterInputsList');
     if (!container) return;
 
-    // 💡 เปลี่ยนตรงนี้: ไม่ต้องล้างของเก่า (เอา .innerHTML = '' ออก) 
-    // แต่ให้วนลูป addFilterRow ต่อท้ายของเดิมเข้าไปเลยค่ะ
     validSets.forEach(numSet => {
         addFilterRow(numSet);
     });
 
-    autoProcess(); // สั่งรันประมวลผลจับคู่ใหม่ทันที
+    autoProcess();
     showToast(`✨ เพิ่มชุดคัดกรองต่อท้ายสำเร็จ (${validSets.length} ชุด)`);
 }
 
-// --- ระบบ AI ฟังเสียงพูดสั่งงาน: หลักสิบ / หลักหน่วย / วิน (เวอร์ชันคลีน ไม่พังแน่นอน) ---
 let mainTargetRecognition = null;
 let isMainTargetListening = false;
 
@@ -2530,11 +2474,8 @@ function toggleMainTargetVoiceRecognition() {
 }
 
 function parseAndApplyMainTargetVoice(text) {
-    // เก็บข้อความต้นฉบับไว้สำหรับชื่อแฟ้ม/ชื่อสูตร เพื่อรักษาภาษาไทยและเครื่องหมาย / : ฯลฯ
     const originalText = String(text || '').trim();
 
-    // คำสั่งตั้งชื่อ: ใช้ข้อความดิบหลังคำสั่ง ไม่แปลงคำไทยเป็นตัวเลข
-    // ตัวอย่าง: "สร้างแฟ้ม งวด 1/12/69" และ "ชื่อสูตร 1/12/69 : แสนหมื่น"
     const namingCommands = [
         { pattern: /แฟ้ม/i, type: 'folder', label: 'สร้างแฟ้ม' },
         { pattern: /สูตร/i, type: 'preset', label: 'ชื่อสูตร' },
@@ -2567,7 +2508,6 @@ function parseAndApplyMainTargetVoice(text) {
             const field = document.getElementById('filterPresetNameInput');
             const select = document.getElementById('filterPresetSelect');
             if (!field) return;
-            // ล้างตัวเลือกเดิม เพื่อให้บันทึกเป็นชื่อชุดใหม่ ไม่ใช่เซฟทับชุดที่เลือกอยู่
             if (select) select.value = '';
             field.value = name;
             saveFilterPreset();
@@ -2576,14 +2516,12 @@ function parseAndApplyMainTargetVoice(text) {
         return;
     }
 
-    // 1. แปลงตัวเลขไทยเป็นเลขอราบิก สำหรับคำสั่งตัวเลขเดิมเท่านั้น
     let cleaned = originalText
         .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
         .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
         .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
         .replace(/เก้า/g, '9');
 
-    // 2. ตรวจสอบคำสั่งขึ้นต้นด้วย "เอกเซล" (รองรับคำพ้องเสียง เอ็กเซล / excel)
     const excelTriggerRegex = /(เอกเซล|เอ็กเซล|excel)/i;
     if (excelTriggerRegex.test(cleaned)) {
         const afterKeyword = cleaned.split(excelTriggerRegex).pop() || '';
@@ -2607,8 +2545,6 @@ function parseAndApplyMainTargetVoice(text) {
         return;
     }
 
-    // 2.5 คำสั่งหน้าหลัก: แฟ้ม / ชื่อสูตร / เลขดับ / แต้มผลรวมหลัก
-    // รองรับทั้งการพูดตัวเลขเป็นเลขอารบิกและคำอ่านตัวเลขภาษาไทย
     const mainCommands = [
         { pattern: /เลข\s*ดับ/i, type: 'exclude', label: 'เลขดับ' },
         { pattern: /แต้ม/i, type: 'sum', label: 'แต้ม' }
@@ -2643,7 +2579,6 @@ function parseAndApplyMainTargetVoice(text) {
         return;
     }
 
-    // 3. ดึงเฉพาะตัวเลขทั้งหมด
     let digits = cleaned.replace(/[^0-9]/g, '');
 
     if (!digits) {
@@ -2651,7 +2586,6 @@ function parseAndApplyMainTargetVoice(text) {
         return;
     }
 
-    // 4. แยกแยะหมวดหมู่คำสั่งลงช่องจริง
     if (cleaned.includes('สิบ') && !cleaned.includes('หน่วย')) {
         let inputEl = document.getElementById('tensInput') || document.getElementById('tens') || document.querySelector('[name="tens"]');
         if (inputEl) {
@@ -2675,12 +2609,10 @@ function parseAndApplyMainTargetVoice(text) {
         }
     }
     else if (cleaned.includes('วิน') || cleaned.includes('บันได') || cleaned.includes('เบิ้ล')) {
-        // 🎯 ส่งตรงเข้าช่อง ID: stairInput
         let winInputEl = document.getElementById('stairInput');
 
         if (winInputEl) {
             winInputEl.value = digits;
-            // เรียก event เพื่อให้ฟังก์ชัน debounceAutoProcess() ของพี่เต้ยทำงานต่อทันที
             winInputEl.dispatchEvent(new Event('input', { bubbles: true }));
             winInputEl.dispatchEvent(new Event('change', { bubbles: true }));
             
@@ -2690,7 +2622,6 @@ function parseAndApplyMainTargetVoice(text) {
         }
     }
     else {
-        // กรณีพูดตัวเลขเปล่าๆ
         if (typeof addFilterRow === 'function') {
             addFilterRow(digits);
             if (typeof autoProcess === 'function') autoProcess();
@@ -2698,7 +2629,6 @@ function parseAndApplyMainTargetVoice(text) {
         }
     }
 }
-	// ใช้ฟังก์ชันสำรองข้อมูลเวอร์ชันที่มี try/catch ด้านล่างเพียงชุดเดียว
 
 function saveEverythingToJson() {
     try {
@@ -2727,21 +2657,14 @@ function saveEverythingToJson() {
     }
 }
 
-// ==========================================
-// ระบบเซฟข้อมูลตรงเข้า GitHub API (สำหรับใช้ส่วนตัว)
-// ==========================================
-
-// 1. กำหนดค่าตั้งต้น Repository ของพี่เต้ย
 const GITHUB_CONFIG = {
-    owner: "onizukath-collab", // 👈 เปลี่ยนเป็น Username บน GitHub ของพี่เต้ย
-    repo: "Thai-LOT-Fomula-Down",        // 👈 เปลี่ยนเป็นชื่อ Repository (เช่น lottery-app)
-    filePath: "data.json",   // 👈 พาธไฟล์ที่ต้องการให้ไปบันทึกบน GitHub
-    branch: "main"                 // 👈 ชื่อ Branch (เช่น main หรือ master)
+    owner: "onizukath-collab",
+    repo: "Thai-LOT-Fomula-Down",
+    filePath: "data.json",
+    branch: "main"
 };
 
-// 2. ฟังก์ชันหลักสำหรับบันทึกข้อมูลเข้า GitHub
 async function saveDirectToGitHub() {
-    // ดึงข้อมูลครบทุกส่วน (รวมระบบแฟ้มประจำงวดและสูตรทั้งหมด)
     const appData = getAllBackupBundle();
     appData.periodFolders = getStoredFolders();
     appData.activePeriodFolder = getActivePeriodFolder();
@@ -2790,23 +2713,16 @@ async function saveDirectToGitHub() {
     }
 }
 
-// ฟังก์ชันสำหรับลบ Token ออกจากเครื่อง (กรณีอยากเปลี่ยน Token ใหม่)
 function clearGitHubToken() {
     localStorage.removeItem('gh_personal_token');
     alert("ลบรหัส Token จากเครื่องเรียบร้อยค่ะ");
 }
-
-// ==========================================
-// ==========================================
-// ระบบจำขนาดตัวเลขและสถานะล็อกสถิติ
-// ==========================================
 
 let isHistoryFontSizeLocked = false;
 
 const HISTORY_FONT_SIZE_KEY = 'historyFontSize';
 const HISTORY_FONT_LOCK_KEY = 'historyFontSizeLocked';
 
-// ปรับขนาดตัวเลขและบันทึกค่า
 function updateHistoryFontSize(value) {
     const input = document.getElementById('customHistoryInput');
 
@@ -2822,7 +2738,6 @@ function updateHistoryFontSize(value) {
     }
 }
 
-// อัปเดตหน้าตาปุ่มล็อก
 function updateHistoryFontSizeLockUI() {
     const slider = document.getElementById('historyFontSizeSlider');
     const button = document.getElementById('historyFontSizeLockBtn');
@@ -2848,7 +2763,6 @@ function updateHistoryFontSizeLockUI() {
     }
 }
 
-// กดล็อก / ปลดล็อก
 function toggleHistoryFontSizeLock() {
     isHistoryFontSizeLocked = !isHistoryFontSizeLocked;
 
@@ -2864,7 +2778,6 @@ function toggleHistoryFontSizeLock() {
     updateHistoryFontSizeLockUI();
 }
 
-// โหลดค่าที่บันทึกไว้เมื่อเปิดหน้าเว็บ
 function loadHistoryFontSizeSettings() {
     const slider = document.getElementById('historyFontSizeSlider');
 
@@ -2874,7 +2787,6 @@ function loadHistoryFontSizeSettings() {
         const savedSize = localStorage.getItem(HISTORY_FONT_SIZE_KEY);
         const savedLock = localStorage.getItem(HISTORY_FONT_LOCK_KEY);
 
-        // โหลดขนาดตัวเลขเดิม
         if (savedSize !== null) {
             const size = Number(savedSize);
 
@@ -2883,21 +2795,16 @@ function loadHistoryFontSizeSettings() {
             }
         }
 
-        // โหลดสถานะล็อกเดิม
         isHistoryFontSizeLocked = savedLock === 'true';
 
     } catch (e) {
         console.warn('ไม่สามารถโหลดการตั้งค่าได้', e);
     }
 
-    // นำขนาดที่โหลดมาใช้กับช่องสถิติ
     updateHistoryFontSize(slider.value);
-
-    // แสดงสถานะล็อกที่ถูกต้อง
     updateHistoryFontSizeLockUI();
 }
 
-// เรียกใช้งานเมื่อหน้าเว็บพร้อม
 if (document.readyState === 'loading') {
     document.addEventListener(
         'DOMContentLoaded',
@@ -2906,11 +2813,6 @@ if (document.readyState === 'loading') {
 } else {
     loadHistoryFontSizeSettings();
 }
-
-
-// ==========================================
-// ระบบแฟ้มรวมสูตรประจำงวด
-// ==========================================
 
 function readLegacyPresetsForMigration() {
     try {
@@ -2941,7 +2843,6 @@ function getStoredFolders() {
         } catch (error) {
             console.error('อ่านข้อมูลแฟ้มประจำงวดไม่สำเร็จ:', error);
 
-            // เก็บข้อความดิบที่อ่านไม่ได้ไว้ก่อน ห้ามทิ้งข้อมูลต้นฉบับโดยไม่สำรอง
             try {
                 localStorage.setItem(PERIOD_FOLDERS_RECOVERY_KEY, raw);
             } catch (backupError) {
@@ -2953,7 +2854,6 @@ function getStoredFolders() {
         }
     }
 
-    // ย้ายข้อมูลจากคีย์เดิมโดยอ่าน PRESETS_KEY โดยตรง เพื่อป้องกันการเรียกฟังก์ชันวนซ้ำ
     if (Object.keys(folders).length === 0) {
         const oldPresets = readLegacyPresetsForMigration();
         if (Object.keys(oldPresets).length > 0) {
@@ -3052,7 +2952,6 @@ function refreshPeriodFolderSelect() {
     if (label) label.textContent = active || 'ยังไม่ได้เลือก';
 }
 
-// เก็บข้อมูลหน้าหลักแยกตามแฟ้มงวด: ค่าแบบฟอร์มและชุดคัดกรองที่บันทึกไว้
 function readPeriodDataStore() {
     try {
         const parsed = JSON.parse(localStorage.getItem(PERIOD_DATA_KEY) || '{}');
@@ -3081,7 +2980,7 @@ function applyPeriodData(folderName) {
     const store = readPeriodDataStore();
     const data = store[folderName];
     if (data && data.mainData && Object.keys(data.mainData).length) setFormState(data.mainData);
-    else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', filterInputs: ['24680', '13579'] });
+    else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: ['24680', '13579'] });
     loadStandaloneExcelData(folderName);
     const presets = data && data.filterPresets && typeof data.filterPresets === 'object' ? data.filterPresets : {};
     localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
@@ -3143,7 +3042,6 @@ function switchPeriodFolder() {
     showToast('เปลี่ยนมาใช้แฟ้ม "' + name + '"');
 }
 
-// ฟังก์ชันเปลี่ยนชื่อแฟ้ม
 function renameActivePeriodFolder() {
     const oldName = getActivePeriodFolder();
     if (!oldName) return;
@@ -3186,8 +3084,6 @@ function renameActivePeriodFolder() {
     showToast('เปลี่ยนชื่อแฟ้มเป็น "' + name + '" เรียบร้อย');
 }
 
-
-// ฟังก์ชันลบแฟ้ม
 function deleteActivePeriodFolder() {
     const name = getActivePeriodFolder();
 
@@ -3224,17 +3120,11 @@ function deleteActivePeriodFolder() {
     showToast('ลบแฟ้มเรียบร้อย');
 }
 
-// ==========================================
-// ระบบบันทึกสูตรภายในแฟ้มที่เลือก
-// ==========================================
-
 function saveCurrentPreset() {
     const folderName = getActivePeriodFolder();
     const select = document.getElementById('presetSelect');
     const input = document.getElementById('presetNameInput');
 
-    // ถ้าเลือกสูตรจากรายการอยู่ ให้ปุ่มบันทึกทำหน้าที่เซฟทับสูตรนั้นเสมอ
-    // หากต้องการสร้างสูตรใหม่ ให้เลือก "-- งานปัจจุบัน (Auto Saved) --" ก่อน
     const selectedName = select.value.trim();
     const typedName = input.value.trim();
     const name = selectedName || typedName;
@@ -3248,7 +3138,6 @@ function saveCurrentPreset() {
     const folders = getStoredFolders();
     if (!folders[folderName]) folders[folderName] = {};
 
-    // บันทึกค่าฟอร์มปัจจุบันทั้งหมดลงสูตรเป้าหมายในแฟ้มที่กำลังเลือก
     const currentState = getCurrentFormState();
     folders[folderName][name] = currentState;
 
@@ -3296,24 +3185,21 @@ function loadSelectedPreset() {
     const presetData = presets[name];
 
     if (presetData && typeof presetData === 'object') {
-        // เก็บค่าปัจจุบันไว้เป็น fallback เฉพาะสูตรเก่าที่ไม่มีฟิลด์เหล่านี้
         const currentSpecialFields = {
             stairInput: document.getElementById('stairInput').value,
             excludeInput: document.getElementById('excludeInput').value,
-            sumPointsInput: document.getElementById('sumPointsInput').value
+            sumPointsInput: document.getElementById('sumPointsInput').value,
+            focusPairsInput: document.getElementById('focusPairsInput') ? document.getElementById('focusPairsInput').value : ''
         };
 
-        // โหลดหลักสิบ หลักหน่วย และชุดคัดกรองตามสูตรที่บันทึกไว้
         setFormState(presetData);
 
-        // คืนค่าชุดวิน / เลขดับ / แต้มจากสูตรแบบตรงตัว
-        // รองรับค่าว่างที่ผู้ใช้ตั้งใจบันทึก และไม่ใช้ค่า default มาทับ
-        ['stairInput', 'excludeInput', 'sumPointsInput'].forEach(key => {
+        ['stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(key => {
             const field = document.getElementById(key);
+            if (!field) return;
             if (Object.prototype.hasOwnProperty.call(presetData, key)) {
                 field.value = presetData[key] == null ? '' : String(presetData[key]);
             } else {
-                // สูตรรุ่นเก่าที่ไม่มี key นี้ จะไม่ล้างค่าที่ผู้ใช้กำลังใช้อยู่
                 field.value = currentSpecialFields[key];
             }
         });
@@ -3350,13 +3236,8 @@ function deleteSelectedPreset() {
     showToast('ลบสูตรเรียบร้อย');
 }
 
-// เริ่มต้นระบบแฟ้ม
 initPeriodFolders();
 
-		
-// ==========================================
-// กู้คืนสูตรเดิมจากระบบก่อนหน้า
-// ==========================================
 function restoreOldPresets() {
     try {
         const oldPresets = getStoredPresets();
@@ -3371,7 +3252,6 @@ function restoreOldPresets() {
         let restored = 0;
 
         Object.keys(oldPresets).forEach(name => {
-            // ถ้ามีชื่อซ้ำ จะไม่เขียนทับข้อมูลเดิม
             if (!folders[restoreFolder][name]) {
                 folders[restoreFolder][name] = oldPresets[name];
                 restored++;
@@ -3382,7 +3262,6 @@ function restoreOldPresets() {
 
         refreshPeriodFolderSelect();
 
-        // เลือกแฟ้มกู้คืนเพื่อให้เห็นสูตรเก่า
         const folderSelect = document.getElementById('periodFolderSelect');
 
         if (folderSelect && folders[restoreFolder]) {
@@ -3403,51 +3282,45 @@ function restoreOldPresets() {
     }
 }
 
-// ฟังก์ชันสำหรับปิดหน้าต่าง Modal แต้มผลรวม
-        function closeBestBottomSumModal() {
-            const modal = document.getElementById('bestBottomSumModal');
-            if (modal) {
-                modal.classList.add('hidden');
-            }
-        }
+function closeBestBottomSumModal() {
+    const modal = document.getElementById('bestBottomSumModal');
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+}
 
-        // ฟังก์ชันส่งตัวชนจากสูตรสร้างเองเข้าช่องแต้มผลรวมหลัก
-        function sendCustomIntersectionToSumPoints() {
-            if (!customIntersectionDigits || customIntersectionDigits.length === 0) {
-                showToast('ยังไม่มีตัวเลขตัวชนจากสูตรสร้างเอง');
-                return;
-            }
-            const formattedSumPoints = customIntersectionDigits.join(', ');
-            const sumInput = document.getElementById('sumPointsInput');
-            if (sumInput) {
-                sumInput.value = formattedSumPoints;
-            }
-            if (typeof autoProcess === 'function') autoProcess();
-            if (typeof switchPageTab === 'function') switchPageTab('main');
-            closeBestBottomSumModal();
-            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
-        }
+function sendCustomIntersectionToSumPoints() {
+    if (!customIntersectionDigits || customIntersectionDigits.length === 0) {
+        showToast('ยังไม่มีตัวเลขตัวชนจากสูตรสร้างเอง');
+        return;
+    }
+    const formattedSumPoints = customIntersectionDigits.join(', ');
+    const sumInput = document.getElementById('sumPointsInput');
+    if (sumInput) {
+        sumInput.value = formattedSumPoints;
+    }
+    if (typeof autoProcess === 'function') autoProcess();
+    if (typeof switchPageTab === 'function') switchPageTab('main');
+    closeBestBottomSumModal();
+    showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
+}
 
-        // ฟังก์ชันส่งตัวชนจาก 20 สูตรหลักเข้าช่องแต้มผลรวมหลัก
-        function sendIntersectionToSumPoints() {
-            if (!currentIntersectionDigits || currentIntersectionDigits.length === 0) {
-                showToast('ยังไม่มีตัวเลขตัวชนสำหรับส่ง');
-                return;
-            }
-            const formattedSumPoints = currentIntersectionDigits.join(', ');
-            const sumInput = document.getElementById('sumPointsInput');
-            if (sumInput) {
-                sumInput.value = formattedSumPoints;
-            }
-            if (typeof autoProcess === 'function') autoProcess();
-            if (typeof switchPageTab === 'function') switchPageTab('main');
-            closeBestBottomSumModal();
-            showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
-        }
+function sendIntersectionToSumPoints() {
+    if (!currentIntersectionDigits || currentIntersectionDigits.length === 0) {
+        showToast('ยังไม่มีตัวเลขตัวชนสำหรับส่ง');
+        return;
+    }
+    const formattedSumPoints = currentIntersectionDigits.join(', ');
+    const sumInput = document.getElementById('sumPointsInput');
+    if (sumInput) {
+        sumInput.value = formattedSumPoints;
+    }
+    if (typeof autoProcess === 'function') autoProcess();
+    if (typeof switchPageTab === 'function') switchPageTab('main');
+    closeBestBottomSumModal();
+    showToast(`ส่งเลขตัวชน [${formattedSumPoints}] ไปที่ช่องแต้มผลรวมหลักเรียบร้อย!`);
+}
 
-// ==========================================
-// 🎙️ ระบบสั่งงานด้วยเสียงสำหรับหน้าวิเคราะห์ 20 สูตร & สูตรสร้างเอง
-// ==========================================
 let bestSumRecognition = null;
 let isBestSumListening = false;
 
@@ -3464,7 +3337,7 @@ function toggleBestSumVoiceRecognition() {
     }
 
     bestSumRecognition = new SpeechRecognition();
-    bestSumRecognition.lang = 'th-TH'; // ตั้งค่าภาษาไทย
+    bestSumRecognition.lang = 'th-TH';
     bestSumRecognition.interimResults = false;
     bestSumRecognition.maxAlternatives = 1;
 
@@ -3512,7 +3385,6 @@ function resetBestSumMicUI() {
     }
 }
 
-// แปลงคำพูดภาษาไทยเป็นสูตร P เช่น "พีเจ็ด" -> P7, "บวก" -> +
 function parseAndApplyBestSumVoiceFormula(text) {
     let cleaned = text.toLowerCase()
         .replace(/บวก/g, '+')
@@ -3523,14 +3395,12 @@ function parseAndApplyBestSumVoiceFormula(text) {
         .replace(/ตัวพี/g, 'P')
         .replace(/\s+/g, '');
 
-    // แปลงเลขไทยเป็นเลขอราบิกเผื่อระบบเสียงแปลงมาเป็นไทย
     cleaned = cleaned
         .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
         .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
         .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
         .replace(/เก้า/g, '9');
 
-    // พจนานุกรมคำศัพท์ตำแหน่งสลากในหน้า Excel
     const keywordMap = [
         { key: 'สิบล่าง', val: 'P7' }, { key: 'หน่วยล่าง', val: 'P8' },
         { key: 'สิบครั้งที่1', val: 'P10' }, { key: 'สิบ1', val: 'P10' },
@@ -3555,7 +3425,6 @@ function parseAndApplyBestSumVoiceFormula(text) {
         cleaned = cleaned.replace(regex, item.val);
     });
 
-    // กรองเอาเฉพาะตัวอักษรสูตรที่ถูกต้อง (P, ตัวเลข, เครื่องหมายคำนวณ)
     cleaned = cleaned.toUpperCase().replace(/[^P0-9+\-*/().]/g, '');
 
     if (!cleaned) {
@@ -3563,22 +3432,17 @@ function parseAndApplyBestSumVoiceFormula(text) {
         return;
     }
 
-    // นำสูตรที่แปลงได้ใส่ลงในช่อง input ทันที และกดเพิ่มสูตรเข้าตารางวิเคราะห์เอง
     const inputEl = document.getElementById('customUserFormulaInput');
     if (inputEl) {
         inputEl.value = cleaned;
     }
 
-    // เรียกฟังก์ชันเพิ่มสูตรเข้าวิเคราะห์ทันที
     if (typeof addUserCustomFormula === 'function') {
         addUserCustomFormula();
         showToast(`🎙️ สั่งงานด้วยเสียงสำเร็จ: [${cleaned}]`);
     }
 }
 
-// ==========================================
-// 🔊 ระบบเสียงพูดตอบโต้ของแอป PDG83 (Text-to-Speech)
-// ==========================================
 const PDG83_VOICE_REPLY_KEY = 'pdg83_voice_reply_enabled_v1';
 let isVoiceReplyEnabled = (function () {
     try {
@@ -3659,7 +3523,6 @@ function readCurrentPDG83Summary() {
     speakThaiReply(`ชุดประกบผ่าน ${pairCount} ชุด วินผ่าน ${stairCount} ชุด เลขที่ผ่านคือ ${spokenPairs}${extraNote}`);
 }
 
-// ผูกเสียงตอบกลับเข้ากับคำสั่งเสียงหลักและ showToast แบบไม่แก้โค้ดเดิม
 (function attachPDG83VoiceFeedback() {
     const origShowToast = window.showToast;
     if (typeof origShowToast === 'function' && !origShowToast._hasVoiceHook) {
@@ -3703,8 +3566,6 @@ function readCurrentPDG83Summary() {
         updateVoiceReplyButtonUI();
     });
 })();
-
-
     </script>
 	<!-- Modal สำหรับแสดงผลการแชร์แบบสวยงาม -->
 <div id="shareMovieModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
@@ -3725,7 +3586,7 @@ function readCurrentPDG83Summary() {
         class="w-full bg-slate-900 border border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-amber-300 placeholder-slate-500 font-semibold outline-none focus:ring-2 focus:ring-indigo-500">
 </div>
 
-        <!-- Preview Box (พรีวิวข้อความสวยๆ ที่จะโพสต์) -->
+        <!-- Preview Box -->
         <div class="bg-slate-950 p-4 rounded-xl border border-indigo-500/30 font-mono text-xs text-indigo-100 space-y-2 leading-relaxed shadow-inner">
             <div class="text-amber-400 font-bold border-b border-indigo-900/50 pb-1">🎯 ════════════════ 🎯</div>
             <div class="text-white font-bold">📌 สรุปผลเลขเด่นผ่านการคัดกรอง</div>
@@ -3761,7 +3622,6 @@ function readCurrentPDG83Summary() {
   if (window.__pdg83VoiceInteractiveInstalled) return;
   window.__pdg83VoiceInteractiveInstalled = true;
 
-  // ใช้ window.isVoiceReplyEnabled เป็นตัวหลักให้ทุกบล็อกเห็นตรงกัน
   if (typeof window.isVoiceReplyEnabled === 'undefined') {
     window.isVoiceReplyEnabled = true;
   }
@@ -3988,7 +3848,7 @@ function readCurrentPDG83Summary() {
     }
 
     if (/ล้างทั้งหมด|ลบทุกอย่าง/.test(compact)) {
-      ['tens', 'units', 'stairInput', 'excludeInput', 'sumPointsInput'].forEach(id => {
+      ['tens', 'units', 'stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.value = '';
       });
@@ -4024,7 +3884,6 @@ function readCurrentPDG83Summary() {
       try { window.speechSynthesis.cancel(); } catch (e) {}
     }
     clearTimeout(micMuteTimer);
-    // คืนเสียงกลับอัตโนมัติใน 3.5 วินาทีหากเบราว์เซอร์ไม่ส่ง event end มา
     micMuteTimer = setTimeout(unmuteAfterListening, 3500);
   }
 
@@ -4059,7 +3918,6 @@ function readCurrentPDG83Summary() {
         return a.apply(this, arguments);
       };
 
-      // เมื่อจับคำพูดได้แล้ว ให้คืนเสียงกลับทันทีเพื่อเตรียมพูดตอบกลับ
       rec.addEventListener('result', function () {
         setTimeout(unmuteAfterListening, 150);
       });
@@ -4096,7 +3954,6 @@ function readCurrentPDG83Summary() {
       const plain = String(msg || '').replace(/^[✅❌🎙️✨]\s*/u, '').trim();
       if (!plain) return;
 
-      // ข้ามไม่ให้พูดซ้ำตอนขึ้นแจ้งเตือนว่ากำลังฟังคำสั่ง / ตัวอย่างคำสั่ง
       if (/กำลังฟังคำสั่ง|เช่น\s*สร้างแฟ้ม/i.test(plain)) {
         return;
       }
@@ -4107,7 +3964,7 @@ function readCurrentPDG83Summary() {
     };
     window.showToast.__pdg83SilentListeningToast = true;
   }
-// แบบ 2: เรียก "เชอรี่" เพื่อสั่งเปิดไมค์หลัก (ไม่วนฟังต่อเนื่อง)
+
   function hasCherryKeyword(text) {
     const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
     return /(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)/.test(clean);
@@ -4192,7 +4049,6 @@ function readCurrentPDG83Summary() {
     };
   }
 
-  // เผื่อกรณีตัวรับเสียงหลักรับข้อความผ่าน event 'result' โดยไม่ได้เรียกฟังก์ชันด้านบนตรงๆ
   const RecForCherry = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (typeof RecForCherry === 'function' && !window.__pdg83CherryResultHooked) {
     window.__pdg83CherryResultHooked = true;
@@ -4224,7 +4080,7 @@ function readCurrentPDG83Summary() {
       return origAddEventListener.call(this, type, listener, options);
     };
   }
-// เสียงทักทายตอนเปิดแอป (พูดทันทีที่เปิดได้ หรือพูดทันทีที่แตะหน้าจอครั้งแรก)
+
   (function initCherryWelcomeGreeting() {
     let hasGreeted = false;
     const greetingText = 'สวัสดีค่ะ เชอร์รี่ยินดีรับใช้ค่ะ';
@@ -4239,7 +4095,6 @@ function readCurrentPDG83Summary() {
       window.removeEventListener('click', playWelcomeGreeting, true);
     }
 
-    // ลองพูดตอนโหลดหน้าเสร็จ (กรณีเบราว์เซอร์อนุญาต)
     window.addEventListener('load', function () {
       setTimeout(function () {
         if (!hasGreeted && 'speechSynthesis' in window) {
@@ -4260,7 +4115,6 @@ function readCurrentPDG83Summary() {
       }, 600);
     });
 
-    // หากเบราว์เซอร์บล็อกเสียงอัตโนมัติ ให้พูดทันทีที่แตะหน้าจอครั้งแรก
     window.addEventListener('pointerdown', playWelcomeGreeting, true);
     window.addEventListener('touchstart', playWelcomeGreeting, true);
     window.addEventListener('click', playWelcomeGreeting, true);
