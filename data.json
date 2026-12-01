@@ -3,7 +3,7 @@
     "tens": "90123",
     "units": "45678",
     "stairInput": "90123",
-    "excludeInput": "3 49",
+    "excludeInput": "",
     "sumPointsInput": "",
     "focusPairsInput": "",
     "excelMainInputs": [
@@ -196,7 +196,7 @@
       "columns": []
     }
   },
-  "exportedAt": "1/12/2569 20:37:38",
+  "exportedAt": "1/12/2569 20:42:43",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
