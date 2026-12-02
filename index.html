@@ -3838,12 +3838,41 @@ function processStepFormulasAnalysis() {
     });
 
     if (sets.length > 0) {
-        let intersection = sets.reduce((acc, curr) => acc.filter(x => curr.includes(x)));
-        stepIntersectionDigits = intersection.length > 0 ? intersection : [...new Set([].concat(...sets))].sort();
+        let counts = {};
+        for (let d = 0; d <= 9; d++) counts[d.toString()] = 0;
+        sets.forEach(s => {
+            [...new Set(s)].forEach(d => {
+                if (counts[d] !== undefined) counts[d]++;
+            });
+        });
+
+        let freqGroups = {};
+        Object.keys(counts).forEach(d => {
+            let f = counts[d];
+            if (f > 0) {
+                if (!freqGroups[f]) freqGroups[f] = [];
+                freqGroups[f].push(d);
+            }
+        });
+
+        let freqsDesc = Object.keys(freqGroups).map(Number).sort((a, b) => b - a);
+        let top3Freqs = freqsDesc.slice(0, 3);
+        let top3Digits = [];
+        let rankHTML = '';
+
+        top3Freqs.forEach((f, rIdx) => {
+            let digits = freqGroups[f].sort();
+            top3Digits.push(...digits);
+            let badgeClass = rIdx === 0 ? 'bg-amber-400 text-slate-950 font-black' : (rIdx === 1 ? 'bg-blue-500 text-white font-bold' : 'bg-indigo-700 text-indigo-100 font-bold');
+            rankHTML += `<div class="flex items-center gap-2 py-0.5"><span class="px-2 py-0.5 rounded text-[11px] ${badgeClass}">อันดับ ${rIdx + 1} (ชน ${f} สูตร)</span><span class="font-mono text-amber-300 font-black tracking-widest text-base">${digits.join(' ')}</span></div>`;
+        });
+
+        stepIntersectionDigits = [...new Set(top3Digits)];
+        if (displayEl) displayEl.innerHTML = rankHTML || '--- ไม่มีตัวชน --';
     } else {
         stepIntersectionDigits = [];
+        if (displayEl) displayEl.innerText = '--- ไม่มีตัวชน --';
     }
-    if (displayEl) displayEl.innerText = stepIntersectionDigits.length > 0 ? stepIntersectionDigits.join(' ') : '--- ไม่มีตัวชน --';
 }
 
 function toggleStepSumVoiceRecognition() {
