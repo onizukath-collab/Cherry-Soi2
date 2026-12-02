@@ -1179,19 +1179,51 @@
                 if (resStr !== '-----') sets.push(resStr.split(''));
             });
 
-            if (sets.length === 0) currentIntersectionDigits = [];
-            else {
-                let intersection = sets.reduce((acc, curr) => acc.filter(x => curr.includes(x)));
-                if (intersection.length === 0) {
-                    let allPool = [].concat(...sets);
-                    intersection = [...new Set(allPool)].sort();
-                }
-                currentIntersectionDigits = intersection;
+            const displayEl = document.getElementById('intersectionDigitsDisplay');
+
+            if (sets.length === 0) {
+                currentIntersectionDigits = [];
+                if (displayEl) displayEl.innerText = '--- ไม่มีตัวชน --';
+                return;
             }
 
-            const displayEl = document.getElementById('intersectionDigitsDisplay');
+            let intersection = sets.reduce((acc, curr) => acc.filter(x => curr.includes(x)));
+            if (intersection.length === 0) {
+                let allPool = [].concat(...sets);
+                intersection = [...new Set(allPool)].sort();
+            }
+            currentIntersectionDigits = intersection;
+
+            let counts = {};
+            for (let d = 0; d <= 9; d++) counts[d.toString()] = 0;
+            sets.forEach(s => {
+                [...new Set(s)].forEach(d => {
+                    if (counts[d] !== undefined) counts[d]++;
+                });
+            });
+
+            let freqGroups = {};
+            Object.keys(counts).forEach(d => {
+                let f = counts[d];
+                if (f > 0) {
+                    if (!freqGroups[f]) freqGroups[f] = [];
+                    freqGroups[f].push(d);
+                }
+            });
+
+            let freqsDesc = Object.keys(freqGroups).map(Number).sort((a, b) => b - a);
+            let top3Freqs = freqsDesc.slice(0, 3);
+            let rankHTML = '';
+
+            top3Freqs.forEach((f, rIdx) => {
+                let digits = freqGroups[f].sort();
+                let badgeClass = rIdx === 0 ? 'bg-amber-400 text-slate-950 font-black' : (rIdx === 1 ? 'bg-blue-500 text-white font-bold' : 'bg-indigo-700 text-indigo-100 font-bold');
+                rankHTML += `<div class="flex items-center gap-2 py-0.5"><span class="px-2 py-0.5 rounded text-[11px] ${badgeClass}">อันดับ ${rIdx + 1} (ชน ${f} สูตร)</span><span class="font-mono text-amber-200 font-bold tracking-widest text-sm">${digits.join(' ')}</span></div>`;
+            });
+
+            let mainInterText = currentIntersectionDigits.length > 0 ? currentIntersectionDigits.join(' ') : '--- ไม่มีตัวชน --';
             if (displayEl) {
-                displayEl.innerText = currentIntersectionDigits.length > 0 ? currentIntersectionDigits.join(' ') : '--- ไม่มีตัวชน --';
+                displayEl.innerHTML = `<div class="text-amber-300 font-black text-lg tracking-widest mb-1">${mainInterText}</div><div class="border-t border-purple-800/80 pt-1.5 mt-1 space-y-0.5">${rankHTML}</div>`;
             }
         }
 
