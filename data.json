@@ -1,8 +1,8 @@
 {
   "mainData": {
-    "tens": "257890",
-    "units": "1346",
-    "stairInput": "257890",
+    "tens": "45678",
+    "units": "90123",
+    "stairInput": "45678",
     "excludeInput": "",
     "sumPointsInput": "3782456",
     "focusPairsInput": "345",
@@ -31,15 +31,10 @@
       "units": "90123",
       "stairInput": "45678",
       "excludeInput": "",
-      "sumPointsInput": "",
-      "focusPairsInput": "",
+      "sumPointsInput": "3782456",
+      "focusPairsInput": "345",
       "excelMainInputs": [
-        "2370",
-        "235678",
-        "เด่น 678",
-        "014689 บรรลือ",
-        "3789 ชอ",
-        "3567"
+        "3789 ชอ"
       ],
       "filterInputs": [
         "26780",
@@ -48,13 +43,12 @@
         "456780",
         "56790",
         "345789",
-        "235678",
+        "2345678",
         "37890",
         "14689",
         "145690",
         "014689",
-        "34578",
-        "12357"
+        "34578"
       ],
       "filterLogic": "AND"
     },
@@ -235,7 +229,7 @@
       "columns": []
     }
   },
-  "exportedAt": "3/12/2569 00:39:58",
+  "exportedAt": "3/12/2569 00:54:04",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -520,15 +514,10 @@
         "units": "90123",
         "stairInput": "45678",
         "excludeInput": "",
-        "sumPointsInput": "",
-        "focusPairsInput": "",
+        "sumPointsInput": "3782456",
+        "focusPairsInput": "345",
         "excelMainInputs": [
-          "2370",
-          "235678",
-          "เด่น 678",
-          "014689 บรรลือ",
-          "3789 ชอ",
-          "3567"
+          "3789 ชอ"
         ],
         "filterInputs": [
           "26780",
@@ -537,13 +526,12 @@
           "456780",
           "56790",
           "345789",
-          "235678",
+          "2345678",
           "37890",
           "14689",
           "145690",
           "014689",
-          "34578",
-          "12357"
+          "34578"
         ],
         "filterLogic": "AND"
       },
