@@ -318,6 +318,55 @@
                     </div>
                 </div>
             </div>
+
+                <!-- กล่องสรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล (จุดชน & จุดน่าสนใจ) + Export -->
+                <div id="pairRationalRankingPanel" class="mt-4 p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-blue-700/60 shadow-md space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-800/80 pb-2.5">
+                        <div>
+                            <h4 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
+                                <i class="fa-solid fa-ranking-star"></i> สรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล
+                            </h4>
+                            <p id="pairRankingMeta" class="text-[11px] text-blue-200 mt-0.5">วิเคราะห์จุดชนข้ามชุดสูตร/ชุดกรอง สถิติย้อนหลัง 2 ตัวล่าง และคะแนนเหตุผล</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="exportPairRankingTxt()" class="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-file-lines"></i> Export (.txt)
+                            </button>
+                            <button type="button" onclick="exportPairRankingCsv()" class="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-file-csv"></i> Export (.csv)
+                            </button>
+                            <button type="button" onclick="exportPairRankingJson()" class="px-2.5 py-1.5 bg-indigo-500 hover:bg-indigo-600 text-white rounded-lg text-xs font-bold transition flex items-center gap-1 shadow-sm">
+                                <i class="fa-solid fa-file-code"></i> Export (.json)
+                            </button>
+                            <button type="button" onclick="copyPairRankingReport()" class="px-2.5 py-1.5 bg-slate-700 hover:bg-slate-600 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                                <i class="fa-solid fa-copy"></i> คัดลอกสรุป
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pairHighlightsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs"></div>
+
+                    <div class="bg-slate-950/70 rounded-xl border border-blue-800/60 overflow-hidden">
+                        <div class="px-3 py-2 bg-slate-900/90 border-b border-blue-800/60 flex items-center justify-between text-xs">
+                            <span class="font-bold text-amber-300"><i class="fa-solid fa-list-ol mr-1"></i> ตารางจัดอันดับเลขคู่ 2 ตัวล่างพร้อมเหตุผล</span>
+                            <span id="pairRankingCountBadge" class="text-[11px] text-blue-300 font-mono">0 รายการ</span>
+                        </div>
+                        <div class="max-h-72 overflow-y-auto overflow-x-auto">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead class="bg-slate-900 text-blue-200 text-[11px] sticky top-0">
+                                    <tr>
+                                        <th class="py-2 px-2.5 text-center w-12">#</th>
+                                        <th class="py-2 px-2.5 w-20">เลขคู่</th>
+                                        <th class="py-2 px-2.5 text-center w-16">แต้ม</th>
+                                        <th class="py-2 px-2.5 text-center w-20">คะแนน</th>
+                                        <th class="py-2 px-2.5">จุดชน & เหตุผลทางสถิติ</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pairRationalRankingBody" class="divide-y divide-slate-800/80 font-mono"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
         </div>
  
                   
@@ -1621,6 +1670,17 @@
                 });
             } else { document.getElementById('sectionStair').classList.add('hidden'); }
             document.getElementById('statStairPassed').innerText = stairPassed;
+
+            renderPairRationalRanking({
+                pairPassedList,
+                stairPassedList,
+                baseTens,
+                baseUnits,
+                stairDigits,
+                filterSets,
+                allowedSumPoints,
+                focusDigitsSet
+            });
 
             resultArea.classList.remove('hidden');
         }
@@ -3968,6 +4028,445 @@ function toggleStepSumVoiceRecognition() {
         addStepCustomFormula();
     };
     rec.start();
+}
+
+
+// =====================================================================
+// สรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล (จุดชน & จุดน่าสนใจ) + Export
+// =====================================================================
+let lastPairRankingReport = null;
+
+function getTwoDigitHistoryStats() {
+    const stats = {};
+    for (let i = 0; i < 100; i++) {
+        const key = String(i).padStart(2, '0');
+        stats[key] = {
+            exactCount: 0,
+            reverseCount: 0,
+            lastSeenDraw: null,
+            drawsAgo: null,
+            recentHitsIn10: 0
+        };
+    }
+
+    const historyEl = document.getElementById('customHistoryInput');
+    const rawText = (typeof getSharedAnnouncementHistory === 'function' ? getSharedAnnouncementHistory() : '') || (historyEl ? historyEl.value : '') || defaultHistoryData;
+    const lines = rawText.split('\n').map(l => l.trim()).filter(Boolean);
+    const validDraws = [];
+
+    lines.forEach((line, idx) => {
+        const clean = line.replace(/[^0-9]/g, '');
+        if (clean.length >= 8) {
+            validDraws.push({ drawNumber: idx + 1, bottom2: clean.slice(6, 8) });
+        } else if (clean.length >= 2) {
+            validDraws.push({ drawNumber: idx + 1, bottom2: clean.slice(0, 2) });
+        }
+    });
+
+    const totalDraws = validDraws.length;
+    validDraws.forEach((entry, posIdx) => {
+        const b2 = entry.bottom2;
+        const rev = b2[1] + b2[0];
+        const drawsAgo = totalDraws - 1 - posIdx;
+
+        if (stats[b2]) {
+            stats[b2].exactCount += 1;
+            stats[b2].lastSeenDraw = entry.drawNumber;
+            stats[b2].drawsAgo = drawsAgo;
+            if (drawsAgo < 10) stats[b2].recentHitsIn10 += 1;
+        }
+        if (rev !== b2 && stats[rev]) {
+            stats[rev].reverseCount += 1;
+            if (stats[rev].drawsAgo === null || drawsAgo < stats[rev].drawsAgo) {
+                stats[rev].drawsAgo = drawsAgo;
+                stats[rev].lastSeenDraw = entry.drawNumber;
+            }
+            if (drawsAgo < 10) stats[rev].recentHitsIn10 += 1;
+        }
+    });
+
+    return { stats, totalDraws };
+}
+
+function buildPairRationalRanking(ctx) {
+    const {
+        pairPassedList = [],
+        stairPassedList = [],
+        baseTens = [],
+        baseUnits = [],
+        stairDigits = [],
+        filterSets = [],
+        allowedSumPoints = [],
+        focusDigitsSet = new Set()
+    } = ctx;
+
+    const pairSet = new Set(pairPassedList);
+    const stairSet = new Set(stairPassedList);
+    const combinedSet = new Set([...pairPassedList, ...stairPassedList]);
+    const { stats: histStats, totalDraws } = getTwoDigitHistoryStats();
+
+    // นับความถี่ของเลขหลักสิบและหลักหน่วยในชุดเลขที่ผ่าน เพื่อหา "จุดชนของเลขหลัก"
+    const digitPassFreq = {};
+    for (let d = 0; d <= 9; d++) digitPassFreq[String(d)] = 0;
+    combinedSet.forEach(p => {
+        if (p.length === 2) {
+            digitPassFreq[p[0]] = (digitPassFreq[p[0]] || 0) + 1;
+            digitPassFreq[p[1]] = (digitPassFreq[p[1]] || 0) + 1;
+        }
+    });
+
+    const ranked = Array.from(combinedSet).map(pair => {
+        const d1 = pair[0];
+        const d2 = pair[1];
+        const rev = d2 + d1;
+        const sumPoint = (parseInt(d1, 10) + parseInt(d2, 10)) % 10;
+
+        const reasons = [];
+        const tags = [];
+        let score = 0;
+        let collisionCount = 0;
+
+        // 1. จุดชนระหว่างชุดประกบ (สิบ x หน่วย) กับชุดวินขึ้นบันได
+        const inPair = pairSet.has(pair);
+        const inStair = stairSet.has(pair);
+        if (inPair && inStair) {
+            collisionCount += 2;
+            score += 35;
+            tags.push('ชน 2 สาย (ประกบ+วิน)');
+            reasons.push('ผ่านทั้งชุดประกบและชุดวิน');
+        } else if (inPair) {
+            collisionCount += 1;
+            score += 18;
+            reasons.push('ผ่านชุดประกบ');
+        } else if (inStair) {
+            collisionCount += 1;
+            score += 18;
+            reasons.push('ผ่านชุดวิน');
+        }
+
+        // 2. ตรงกับชุดเน้นที่ตั้งไว้
+        const isFocused = hasFocusDigitInPair(pair, focusDigitsSet);
+        if (isFocused) {
+            collisionCount += 1;
+            score += 22;
+            tags.push('ชุดเน้น');
+            reasons.push('ตรงเลขชุดเน้น');
+        }
+
+        // 3. ชนกับชุดคัดกรอง / เลขเด่น
+        let matchedFilterCount = 0;
+        filterSets.forEach(fSet => {
+            if (fSet.includes(d1) || fSet.includes(d2)) matchedFilterCount += 1;
+        });
+        if (matchedFilterCount > 0) {
+            collisionCount += matchedFilterCount;
+            score += matchedFilterCount * 10;
+            reasons.push(`เข้าชุดกรอง ${matchedFilterCount}/${filterSets.length || 1} ชุด`);
+        }
+
+        // 4. ตรงแต้มผลรวมหลักที่กำหนด
+        if (allowedSumPoints.length > 0 && allowedSumPoints.includes(sumPoint)) {
+            score += 12;
+            reasons.push(`ตรงแต้ม ${sumPoint}`);
+        }
+
+        // 5. ชนตัวเลขหลักเด่นที่ปรากฏบ่อยในกลุ่มเลขผ่าน
+        const digitWeight = (digitPassFreq[d1] || 0) + (d1 !== d2 ? (digitPassFreq[d2] || 0) : 0);
+        const digitBonus = Math.min(20, digitWeight * 1.5);
+        score += digitBonus;
+        if (digitWeight >= 6) {
+            reasons.push(`ตัวเลข ${d1}/${d2} ชนถี่ในกลุ่มผ่าน`);
+        }
+
+        // 6. สถิติย้อนหลัง 2 ตัวล่างจริงจากตารางสถิติ
+        const h = histStats[pair] || { exactCount: 0, reverseCount: 0, drawsAgo: null, recentHitsIn10: 0 };
+        const revStat = histStats[rev] || { exactCount: 0 };
+        if (h.exactCount > 0) {
+            score += h.exactCount * 14;
+            tags.push(`เคยออกตรง ${h.exactCount} ครั้ง`);
+            reasons.push(`สถิติออกตรง ${h.exactCount} งวด`);
+        }
+        if (rev !== pair && revStat.exactCount > 0) {
+            score += revStat.exactCount * 6;
+            reasons.push(`กลับเลข ${rev} เคยออก ${revStat.exactCount} งวด`);
+        }
+        if (h.recentHitsIn10 > 0) {
+            score += h.recentHitsIn10 * 8;
+            reasons.push(`เคลื่อนไหวใน 10 งวดล่าสุด`);
+        }
+        if (h.drawsAgo !== null && h.drawsAgo >= 15) {
+            score += 7;
+            tags.push(`ห่าง ${h.drawsAgo} งวด`);
+            reasons.push(`ห่างงวดล่าสุด ${h.drawsAgo} งวด (ลุ้นคืนชีพ)`);
+        }
+
+        if (reasons.length === 0) {
+            reasons.push('ผ่านเงื่อนไขพื้นฐานครบถ้วน');
+        }
+
+        return {
+            pair,
+            reversePair: rev,
+            sumPoint,
+            score: Math.round(score * 10) / 10,
+            collisionCount,
+            isFocused,
+            inPair,
+            inStair,
+            exactCount: h.exactCount,
+            reverseExactCount: rev !== pair ? revStat.exactCount : 0,
+            drawsAgo: h.drawsAgo,
+            tags,
+            reasonText: reasons.join(' · ')
+        };
+    });
+
+    ranked.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        if (b.collisionCount !== a.collisionCount) return b.collisionCount - a.collisionCount;
+        return a.pair.localeCompare(b.pair);
+    });
+
+    // สกัด "จุดน่าสนใจ" 4 มุมมองหลัก
+    const topCollision = [...ranked]
+        .filter(x => x.inPair && x.inStair)
+        .slice(0, 6);
+    const collisionFallback = topCollision.length > 0 ? topCollision : ranked.slice(0, 5);
+
+    const hotHistory = [...ranked]
+        .filter(x => x.exactCount > 0 || x.reverseExactCount > 0)
+        .sort((a, b) => (b.exactCount * 2 + b.reverseExactCount) - (a.exactCount * 2 + a.reverseExactCount) || b.score - a.score)
+        .slice(0, 5);
+
+    const focusPicks = ranked.filter(x => x.isFocused).slice(0, 5);
+
+    const comebackOrContrarian = [...ranked]
+        .filter(x => x.drawsAgo !== null && x.drawsAgo >= 12)
+        .sort((a, b) => (b.drawsAgo || 0) - (a.drawsAgo || 0) || b.score - a.score)
+        .slice(0, 5);
+
+    return {
+        generatedAt: new Date().toLocaleString('th-TH'),
+        totalDrawsAnalyzed: totalDraws,
+        totalUniquePassed: ranked.length,
+        inputsSummary: {
+            tens: baseTens.join(''),
+            units: baseUnits.join(''),
+            stair: stairDigits.join(''),
+            allowedSumPoints: allowedSumPoints.join(', '),
+            focusDigits: Array.from(focusDigitsSet).join(', ')
+        },
+        highlights: {
+            topCollision: collisionFallback,
+            hotHistory,
+            focusPicks,
+            comebackOrContrarian
+        },
+        ranked
+    };
+}
+
+function renderPairRationalRanking(ctx) {
+    const panel = document.getElementById('pairRationalRankingPanel');
+    const body = document.getElementById('pairRationalRankingBody');
+    const grid = document.getElementById('pairHighlightsGrid');
+    const meta = document.getElementById('pairRankingMeta');
+    const badge = document.getElementById('pairRankingCountBadge');
+    if (!panel || !body || !grid) return;
+
+    const report = buildPairRationalRanking(ctx);
+    lastPairRankingReport = report;
+
+    if (report.ranked.length === 0) {
+        panel.classList.add('hidden');
+        return;
+    }
+
+    panel.classList.remove('hidden');
+    if (meta) {
+        meta.textContent = `วิเคราะห์จากเลขผ่าน ${report.totalUniquePassed} คู่ เทียบสถิติ 2 ตัวล่างย้อนหลัง ${report.totalDrawsAnalyzed} งวด`;
+    }
+    if (badge) {
+        badge.textContent = `${report.ranked.length} คู่`;
+    }
+
+    const fmtList = (arr, formatter) => arr.length ? arr.map(formatter).join(' ') : '<span class="text-slate-400 italic">ไม่มีรายการเด่นในหมวดนี้</span>';
+
+    grid.innerHTML = `
+        <div class="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 space-y-1.5">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-fire"></i> จุดชนเด่น (ประกบ & วิน / คะแนนสูง)
+            </div>
+            <div class="font-mono text-sm font-bold text-white flex flex-wrap gap-1">
+                ${fmtList(report.highlights.topCollision, item => `<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black">${item.pair}</span>`)}
+            </div>
+            <p class="text-[11px] text-amber-100/85">เลขที่ชนข้ามชุดหรือได้คะแนนเหตุผลสูงสุด</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40 space-y-1.5">
+            <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-chart-line"></i> จุดน่าสนใจสายสถิติย้อนหลัง
+            </div>
+            <div class="font-mono text-sm font-bold text-white flex flex-wrap gap-1">
+                ${fmtList(report.highlights.hotHistory, item => `<span class="px-2 py-0.5 rounded bg-emerald-400 text-slate-950 font-bold">${item.pair}<span class="text-[10px] ml-0.5">(${item.exactCount}x)</span></span>`)}
+            </div>
+            <p class="text-[11px] text-emerald-100/85">เลขคู่หรือตัวกลับที่มีประวัติออกจริงในตารางสถิติ</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-400/40 space-y-1.5">
+            <div class="font-bold text-sky-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-star"></i> จุดเน้นตามตัวเลขที่ปักไว้
+            </div>
+            <div class="font-mono text-sm font-bold text-white flex flex-wrap gap-1">
+                ${fmtList(report.highlights.focusPicks, item => `<span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-bold">${item.pair}</span>`)}
+            </div>
+            <p class="text-[11px] text-sky-100/85">เลขคู่ที่ตรงกับเลขชุดเน้นที่ระบุไว้</p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-purple-500/15 border border-purple-400/40 space-y-1.5">
+            <div class="font-bold text-purple-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-hourglass-half"></i> จุดรอคืนชีพ (ห่างงวดหลายงวด)
+            </div>
+            <div class="font-mono text-sm font-bold text-white flex flex-wrap gap-1">
+                ${fmtList(report.highlights.comebackOrContrarian, item => `<span class="px-2 py-0.5 rounded bg-purple-300 text-slate-950 font-bold">${item.pair}<span class="text-[10px] ml-0.5">(${item.drawsAgo}ง)</span></span>`)}
+            </div>
+            <p class="text-[11px] text-purple-100/85">เลขที่เว้นช่วงห่างงวดล่าสุด ≥ 12 งวดแต่มากับชุดผ่าน</p>
+        </div>
+    `;
+
+    body.innerHTML = report.ranked.map((row, idx) => {
+        const isTop3 = idx < 3;
+        const rowBg = isTop3 ? 'bg-amber-400/10' : (idx % 2 === 0 ? 'bg-slate-950/50' : 'bg-slate-900/40');
+        const numBadge = row.isFocused
+            ? 'bg-amber-500 text-slate-950 font-black ring-2 ring-amber-300'
+            : (isTop3 ? 'bg-amber-400 text-slate-950 font-black' : 'bg-blue-600 text-white font-bold');
+        return `
+            <tr class="${rowBg} hover:bg-blue-900/30 transition">
+                <td class="py-2 px-2.5 text-center text-slate-300 font-bold">${idx + 1}</td>
+                <td class="py-2 px-2.5">
+                    <span class="inline-block px-2 py-0.5 rounded text-xs ${numBadge}">${row.pair}</span>
+                </td>
+                <td class="py-2 px-2.5 text-center text-sky-300 font-bold">${row.sumPoint}</td>
+                <td class="py-2 px-2.5 text-center text-amber-300 font-extrabold">${row.score}</td>
+                <td class="py-2 px-2.5 font-sans text-xs text-slate-200">${row.reasonText}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+function getExportBaseName(suffix) {
+    const input = document.getElementById('backupFileNameInput');
+    const raw = input && input.value.trim() ? input.value.trim() : 'pair_2down_ranking';
+    const cleanBase = raw.replace(/\.json$/i, '').replace(/[^a-zA-Z0-9_-ก-๙]/g, '_');
+    const stamp = new Date().toISOString().slice(0, 10);
+    return `${cleanBase}_${suffix}_${stamp}`;
+}
+
+function triggerFileDownload(content, filename, mimeType) {
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+}
+
+function formatPairRankingTextReport(report) {
+    const lines = [
+        '============================================================',
+        'สรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล (เชอร์รี่ ซอย 2)',
+        `สร้างเมื่อ: ${report.generatedAt} | เทียบสถิติ: ${report.totalDrawsAnalyzed} งวด | เลขผ่าน: ${report.totalUniquePassed} คู่`,
+        '============================================================',
+        '',
+        '[จุดชนเด่น / คะแนนสูงสุด]: ' + (report.highlights.topCollision.map(x => `${x.pair}(${x.score})`).join(', ') || '-'),
+        '[น่าสนใจสายสถิติย้อนหลัง]: ' + (report.highlights.hotHistory.map(x => `${x.pair}[ตรง ${x.exactCount}, กลับ ${x.reverseExactCount}]`).join(', ') || '-'),
+        '[จุดเน้น]: ' + (report.highlights.focusPicks.map(x => x.pair).join(', ') || '-'),
+        '[รอคืนชีพ ≥12 งวด]: ' + (report.highlights.comebackOrContrarian.map(x => `${x.pair}[${x.drawsAgo}งวด]`).join(', ') || '-'),
+        '',
+        '--- ลำดับคะแนนและเหตุผล ---'
+    ];
+
+    report.ranked.forEach((r, i) => {
+        lines.push(`${i + 1}. เลข ${r.pair} | แต้ม ${r.sumPoint} | คะแนน ${r.score} | เหตุผล: ${r.reasonText}`);
+    });
+
+    return lines.join('\n');
+}
+
+function ensurePairRankingReport() {
+    if (!lastPairRankingReport && typeof autoProcess === 'function') {
+        autoProcess();
+    }
+    if (!lastPairRankingReport || lastPairRankingReport.ranked.length === 0) {
+        showToast('ยังไม่มีข้อมูลเลขคู่ 2 ตัวล่างสำหรับ Export');
+        return null;
+    }
+    return lastPairRankingReport;
+}
+
+function exportPairRankingTxt() {
+    const report = ensurePairRankingReport();
+    if (!report) return;
+    const text = formatPairRankingTextReport(report);
+    const filename = `${getExportBaseName('ranking_2down')}.txt`;
+    triggerFileDownload(text, filename, 'text/plain;charset=utf-8');
+    showToast(`ส่งออกไฟล์ ${filename} เรียบร้อย!`);
+}
+
+function exportPairRankingCsv() {
+    const report = ensurePairRankingReport();
+    if (!report) return;
+    const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
+    const headers = ['อันดับ', 'เลขคู่_2ตัวล่าง', 'ตัวกลับ', 'แต้มผลรวม', 'คะแนนเหตุผล', 'จำนวนจุดชน', 'ออกตรง_งวด', 'ตัวกลับออก_งวด', 'ห่างงวดล่าสุด', 'เหตุผลและจุดชน'];
+    const rows = report.ranked.map((r, idx) => [
+        idx + 1,
+        r.pair,
+        r.reversePair,
+        r.sumPoint,
+        r.score,
+        r.collisionCount,
+        r.exactCount,
+        r.reverseExactCount,
+        r.drawsAgo === null ? '' : r.drawsAgo,
+        r.reasonText
+    ].map(escapeCsv).join(','));
+
+    const csvContent = '\uFEFF' + [headers.map(escapeCsv).join(','), ...rows].join('\n');
+    const filename = `${getExportBaseName('ranking_2down')}.csv`;
+    triggerFileDownload(csvContent, filename, 'text/csv;charset=utf-8');
+    showToast(`ส่งออกไฟล์ ${filename} เรียบร้อย!`);
+}
+
+function exportPairRankingJson() {
+    const report = ensurePairRankingReport();
+    if (!report) return;
+    const filename = `${getExportBaseName('ranking_2down')}.json`;
+    triggerFileDownload(JSON.stringify(report, null, 2), filename, 'application/json;charset=utf-8');
+    showToast(`ส่งออกไฟล์ ${filename} เรียบร้อย!`);
+}
+
+async function copyPairRankingReport() {
+    const report = ensurePairRankingReport();
+    if (!report) return;
+    const text = formatPairRankingTextReport(report);
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+        }
+        showToast('คัดลอกสรุปและอันดับเลขคู่ 2 ตัวล่างแล้ว!');
+    } catch (e) {
+        showToast('คัดลอกสรุปไม่สำเร็จ');
+    }
 }
 
     </script>
