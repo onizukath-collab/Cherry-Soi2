@@ -4,12 +4,13 @@
     "units": "90123",
     "stairInput": "45678",
     "excludeInput": "",
-    "sumPointsInput": "",
+    "sumPointsInput": "3578",
     "focusPairsInput": "",
     "excelMainInputs": [
       "2370",
       "235678",
-      "เด่น 678"
+      "เด่น 678",
+      "014689 บรรลือ"
     ],
     "filterInputs": [
       "26780",
@@ -22,7 +23,7 @@
       "37890",
       "14689",
       "145690",
-      "2370"
+      "014689"
     ],
     "filterLogic": "AND"
   },
@@ -32,12 +33,13 @@
       "units": "90123",
       "stairInput": "45678",
       "excludeInput": "",
-      "sumPointsInput": "",
+      "sumPointsInput": "3578",
       "focusPairsInput": "",
       "excelMainInputs": [
         "2370",
         "235678",
-        "เด่น 678"
+        "เด่น 678",
+        "014689 บรรลือ"
       ],
       "filterInputs": [
         "26780",
@@ -50,7 +52,7 @@
         "37890",
         "14689",
         "145690",
-        "2370"
+        "014689"
       ],
       "filterLogic": "AND"
     },
@@ -59,12 +61,13 @@
       "units": "1346",
       "stairInput": "257890",
       "excludeInput": "",
-      "sumPointsInput": "7, 8, 3",
-      "focusPairsInput": "2370",
+      "sumPointsInput": "7, 8, 3 5",
+      "focusPairsInput": "",
       "excelMainInputs": [
         "2370",
         "235678",
-        "เด่น 678"
+        "เด่น 678",
+        "014689 บรรลือ"
       ],
       "filterInputs": [
         "26780",
@@ -77,7 +80,7 @@
         "37890",
         "14689",
         "145690",
-        "2370"
+        "014689"
       ],
       "filterLogic": "AND"
     }
@@ -95,7 +98,7 @@
         "37890",
         "14689",
         "145690",
-        "2370"
+        "014689"
       ],
       "filterLogic": "AND"
     }
@@ -231,7 +234,7 @@
       "columns": []
     }
   },
-  "exportedAt": "2/12/2569 16:25:44",
+  "exportedAt": "2/12/2569 19:54:36",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -516,12 +519,13 @@
         "units": "90123",
         "stairInput": "45678",
         "excludeInput": "",
-        "sumPointsInput": "",
+        "sumPointsInput": "3578",
         "focusPairsInput": "",
         "excelMainInputs": [
           "2370",
           "235678",
-          "เด่น 678"
+          "เด่น 678",
+          "014689 บรรลือ"
         ],
         "filterInputs": [
           "26780",
@@ -534,7 +538,7 @@
           "37890",
           "14689",
           "145690",
-          "2370"
+          "014689"
         ],
         "filterLogic": "AND"
       },
@@ -543,12 +547,13 @@
         "units": "1346",
         "stairInput": "257890",
         "excludeInput": "",
-        "sumPointsInput": "7, 8, 3",
-        "focusPairsInput": "2370",
+        "sumPointsInput": "7, 8, 3 5",
+        "focusPairsInput": "",
         "excelMainInputs": [
           "2370",
           "235678",
-          "เด่น 678"
+          "เด่น 678",
+          "014689 บรรลือ"
         ],
         "filterInputs": [
           "26780",
@@ -561,7 +566,7 @@
           "37890",
           "14689",
           "145690",
-          "2370"
+          "014689"
         ],
         "filterLogic": "AND"
       }
