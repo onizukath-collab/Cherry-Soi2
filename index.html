@@ -1798,6 +1798,84 @@
             showToast('บันทึกรวมเลขเด่นเอกเซลเรียบร้อย (แยกส่วนจากผลจับคู่)');
         }
 
+
+        const SECTION2_PERSISTENT_KEY = 'number_pair_section2_persistent_v1';
+
+        function captureSection2State() {
+            const filterInputs = [];
+            document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
+            const focusEl = document.getElementById('focusPairsInput');
+            return {
+                excludeInput: document.getElementById('excludeInput') ? document.getElementById('excludeInput').value : '',
+                sumPointsInput: document.getElementById('sumPointsInput') ? document.getElementById('sumPointsInput').value : '',
+                focusPairsInput: focusEl ? focusEl.value : '',
+                filterInputs
+            };
+        }
+
+        function saveSection2Persistent(overrideState = null) {
+            try {
+                const payload = overrideState || captureSection2State();
+                localStorage.setItem(SECTION2_PERSISTENT_KEY, JSON.stringify(payload));
+                const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
+                if (active) {
+                    const store = readPeriodDataStore();
+                    store[active] = store[active] || {};
+                    store[active].section2Persistent = payload;
+                    localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
+                }
+                return payload;
+            } catch (e) {
+                console.warn('บันทึกส่วนข้อ 2 ไม่สำเร็จ:', e);
+                return null;
+            }
+        }
+
+        function readSection2Persistent(folderName = null) {
+            const active = folderName || localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
+            if (active) {
+                try {
+                    const store = readPeriodDataStore();
+                    if (store[active] && store[active].section2Persistent && typeof store[active].section2Persistent === 'object') {
+                        return store[active].section2Persistent;
+                    }
+                } catch (e) {}
+            }
+            try {
+                const raw = localStorage.getItem(SECTION2_PERSISTENT_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') return parsed;
+                }
+            } catch (e) {}
+            return null;
+        }
+
+        function applySection2State(sec2) {
+            if (!sec2 || typeof sec2 !== 'object') return;
+            const excludeEl = document.getElementById('excludeInput');
+            const sumEl = document.getElementById('sumPointsInput');
+            const focusEl = document.getElementById('focusPairsInput');
+            if (excludeEl && Object.prototype.hasOwnProperty.call(sec2, 'excludeInput')) {
+                excludeEl.value = sec2.excludeInput == null ? '' : String(sec2.excludeInput);
+            }
+            if (sumEl && Object.prototype.hasOwnProperty.call(sec2, 'sumPointsInput')) {
+                sumEl.value = sec2.sumPointsInput == null ? '' : String(sec2.sumPointsInput);
+            }
+            if (focusEl && Object.prototype.hasOwnProperty.call(sec2, 'focusPairsInput')) {
+                focusEl.value = sec2.focusPairsInput == null ? '' : String(sec2.focusPairsInput);
+            }
+            const container = document.getElementById('filterInputsList');
+            if (container && Array.isArray(sec2.filterInputs)) {
+                container.innerHTML = '';
+                if (sec2.filterInputs.length > 0) {
+                    sec2.filterInputs.forEach(val => addFilterRow(val == null ? '' : String(val)));
+                } else {
+                    addFilterRow('');
+                }
+            }
+        }
+
         function getCurrentFormState() {
             let filterInputs = []; document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
             let excelMainInputs = []; document.querySelectorAll('.excel-main-input').forEach(i => excelMainInputs.push(i.value));
@@ -1813,18 +1891,14 @@
         }
 
         function setFormState(data) {
+            const preservedSec2 = readSection2Persistent() || captureSection2State();
             document.getElementById('tens').value = data.tens || '';
             document.getElementById('units').value = data.units || '';
             document.getElementById('stairInput').value = data.stairInput || '67890';
-            document.getElementById('excludeInput').value = data.excludeInput || '';
-            document.getElementById('sumPointsInput').value = data.sumPointsInput || '';
-            const focusEl = document.getElementById('focusPairsInput');
-            if (focusEl) focusEl.value = data.focusPairsInput || '';
             document.getElementById('filterLogic').value = 'AND';
             loadStandaloneExcelData();
-            const container = document.getElementById('filterInputsList'); if(!container) return; container.innerHTML = '';
-            if (data.filterInputs && data.filterInputs.length > 0) data.filterInputs.forEach(val => addFilterRow(val));
-            else { addFilterRow('24680'); addFilterRow('13579'); }
+            applySection2State(preservedSec2);
+            saveSection2Persistent(preservedSec2);
         }
 
         function saveToLocalStorage() {
@@ -1837,8 +1911,10 @@
                     store[active] = store[active] || {};
                     store[active].mainData = state;
                     store[active].filterPresets = getStoredFilterPresets();
+                    store[active].section2Persistent = captureSection2State();
                     localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
                 }
+                localStorage.setItem(SECTION2_PERSISTENT_KEY, JSON.stringify(captureSection2State()));
                 return true;
             } catch (error) {
                 console.error('บันทึกข้อมูลหน้าหลักไม่สำเร็จ:', error);
@@ -1852,9 +1928,17 @@
         function initDefaultForm() {
             document.getElementById('tens').value = '6789'; document.getElementById('units').value = '56789';
             document.getElementById('stairInput').value = '67890';
-            const focusEl = document.getElementById('focusPairsInput');
-            if (focusEl) focusEl.value = '';
-            loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
+            loadStandaloneExcelData();
+            const sec2 = readSection2Persistent();
+            if (sec2) {
+                applySection2State(sec2);
+            } else {
+                const focusEl = document.getElementById('focusPairsInput');
+                if (focusEl) focusEl.value = '';
+                const container = document.getElementById('filterInputsList');
+                if (container) { container.innerHTML = ''; addFilterRow('24680'); addFilterRow('13579'); }
+                saveSection2Persistent();
+            }
         }
         function clearAllData() { if (confirm('ล้างข้อมูลทั้งหมด?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 
@@ -3405,9 +3489,13 @@ function loadPresetsToSelect() {
 
 function loadSelectedPreset() {
     const name = document.getElementById('presetSelect').value;
+    const lockedSec2 = captureSection2State();
+    saveSection2Persistent(lockedSec2);
 
     if (!name) {
         loadSavedData();
+        applySection2State(lockedSec2);
+        saveSection2Persistent(lockedSec2);
         autoProcess();
         return;
     }
@@ -3418,25 +3506,9 @@ function loadSelectedPreset() {
     const presetData = presets[name];
 
     if (presetData && typeof presetData === 'object') {
-        const currentSpecialFields = {
-            stairInput: document.getElementById('stairInput').value,
-            excludeInput: document.getElementById('excludeInput').value,
-            sumPointsInput: document.getElementById('sumPointsInput').value,
-            focusPairsInput: document.getElementById('focusPairsInput') ? document.getElementById('focusPairsInput').value : ''
-        };
-
         setFormState(presetData);
-
-        ['stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(key => {
-            const field = document.getElementById(key);
-            if (!field) return;
-            if (Object.prototype.hasOwnProperty.call(presetData, key)) {
-                field.value = presetData[key] == null ? '' : String(presetData[key]);
-            } else {
-                field.value = currentSpecialFields[key];
-            }
-        });
-
+        applySection2State(lockedSec2);
+        saveSection2Persistent(lockedSec2);
         autoProcess();
         showToast('โหลดสูตร "' + name + '"');
     }
@@ -5058,5 +5130,31 @@ async function copyPairRankingReport() {
     <i class="fa-solid fa-microphone text-base"></i>
 </button>
 
+<script>
+
+        document.addEventListener('DOMContentLoaded', () => {
+            ['excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.addEventListener('input', () => saveSection2Persistent());
+                    el.addEventListener('change', () => saveSection2Persistent());
+                }
+            });
+            const filterList = document.getElementById('filterInputsList');
+            if (filterList) {
+                filterList.addEventListener('input', (e) => {
+                    if (e.target && e.target.classList.contains('filter-input')) {
+                        saveSection2Persistent();
+                    }
+                });
+                filterList.addEventListener('change', (e) => {
+                    if (e.target && e.target.classList.contains('filter-input')) {
+                        saveSection2Persistent();
+                    }
+                });
+            }
+        });
+
+</script>
 </body>
 </html>
