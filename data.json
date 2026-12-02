@@ -1,14 +1,15 @@
 {
   "mainData": {
-    "tens": "45678",
-    "units": "90123",
-    "stairInput": "90123",
+    "tens": "257890",
+    "units": "1346",
+    "stairInput": "257890",
     "excludeInput": "",
     "sumPointsInput": "",
     "focusPairsInput": "",
     "excelMainInputs": [
       "2370",
-      "235678"
+      "235678",
+      "เด่น 678"
     ],
     "filterInputs": [
       "26780",
@@ -35,6 +36,32 @@
       "excelMainInputs": [
         "2370",
         "235678"
+      ],
+      "filterInputs": [
+        "26780",
+        "234780",
+        "257890",
+        "456780",
+        "56790",
+        "345789",
+        "235678",
+        "37890",
+        "14689",
+        "145690"
+      ],
+      "filterLogic": "AND"
+    },
+    "17/12/69:257890 ปีกกา": {
+      "tens": "257890",
+      "units": "1346",
+      "stairInput": "257890",
+      "excludeInput": "",
+      "sumPointsInput": "",
+      "focusPairsInput": "",
+      "excelMainInputs": [
+        "2370",
+        "235678",
+        "เด่น 678"
       ],
       "filterInputs": [
         "26780",
@@ -199,7 +226,7 @@
       "columns": []
     }
   },
-  "exportedAt": "2/12/2569 06:12:07",
+  "exportedAt": "2/12/2569 08:16:24",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -489,6 +516,32 @@
         "excelMainInputs": [
           "2370",
           "235678"
+        ],
+        "filterInputs": [
+          "26780",
+          "234780",
+          "257890",
+          "456780",
+          "56790",
+          "345789",
+          "235678",
+          "37890",
+          "14689",
+          "145690"
+        ],
+        "filterLogic": "AND"
+      },
+      "17/12/69:257890 ปีกกา": {
+        "tens": "257890",
+        "units": "1346",
+        "stairInput": "257890",
+        "excludeInput": "",
+        "sumPointsInput": "",
+        "focusPairsInput": "",
+        "excelMainInputs": [
+          "2370",
+          "235678",
+          "เด่น 678"
         ],
         "filterInputs": [
           "26780",
