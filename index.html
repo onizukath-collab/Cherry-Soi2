@@ -657,9 +657,9 @@
         const PERIOD_FOLDERS_RECOVERY_KEY = 'number_pair_period_folders_recovery_v1';
         const ACTIVE_PERIOD_FOLDER_KEY = 'number_pair_active_period_folder_v1';
         const FILTER_PRESETS_KEY = 'number_pair_app_filter_presets_v57';
+        const EXCEL_SHEETS_KEY = 'number_pair_app_excel_multi_sheets_v57';
         const PERIOD_DATA_KEY = 'number_pair_period_data_v1';
         const SHARED_HISTORY_KEY = 'number_pair_shared_announcement_history_v1';
-        const EXCEL_SHEETS_KEY = 'number_pair_app_excel_multi_sheets_v57';
 
         let activeSheetId = 'sheet_1';
         let excelSheetsData = {};
@@ -1734,28 +1734,38 @@
             return rows;
         }
 
-        function persistStandaloneExcelData(folderName = null) {
+        function persistStandaloneExcelData() {
             const rows = getStandaloneExcelRows();
-            const targetFolder = getFolderKeyOrNull(folderName);
-            if (!targetFolder) return;
-            const store = readPeriodDataStore();
-            store[targetFolder] = store[targetFolder] || {};
-            store[targetFolder].excelStandaloneRows = rows;
             try {
-                localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
+                localStorage.setItem(EXCEL_STANDALONE_KEY, JSON.stringify(rows));
             } catch (e) {}
+            const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
+            if (active) {
+                const store = readPeriodDataStore();
+                store[active] = store[active] || {};
+                store[active].excelStandaloneRows = rows;
+                try {
+                    localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
+                } catch (e) {}
+            }
         }
 
         function loadStandaloneExcelData(folderName = null) {
             const container = document.getElementById('excelMainInputsList');
             if (!container) return;
             let rows = null;
-            const targetFolder = getFolderKeyOrNull(folderName);
-            if (targetFolder) {
+            const active = folderName || localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
+            if (active) {
                 const store = readPeriodDataStore();
-                if (store[targetFolder] && Array.isArray(store[targetFolder].excelStandaloneRows)) {
-                    rows = store[targetFolder].excelStandaloneRows;
+                if (store[active] && Array.isArray(store[active].excelStandaloneRows)) {
+                    rows = store[active].excelStandaloneRows;
                 }
+            }
+            if (!rows) {
+                try {
+                    const parsed = JSON.parse(localStorage.getItem(EXCEL_STANDALONE_KEY) || 'null');
+                    if (Array.isArray(parsed)) rows = parsed;
+                } catch (e) {}
             }
             container.innerHTML = '';
             if (rows && rows.length > 0) rows.forEach(val => addExcelMainRow(val));
@@ -1785,86 +1795,7 @@
 
         function saveExcelMainRows() {
             persistStandaloneExcelData();
-            showToast('บันทึกรวมเลขเด่นเอกเซลเฉพาะแฟ้มนี้เรียบร้อย');
-        }
-
-
-        const SECTION2_PERSISTENT_KEY = 'number_pair_section2_persistent_v1';
-
-        function getFolderKeyOrNull(folderName = null) {
-            if (folderName) return String(folderName);
-            const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
-            return active ? String(active) : null;
-        }
-
-        function captureSection2State() {
-            const filterInputs = [];
-            document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
-            const focusEl = document.getElementById('focusPairsInput');
-            return {
-                excludeInput: document.getElementById('excludeInput') ? document.getElementById('excludeInput').value : '',
-                sumPointsInput: document.getElementById('sumPointsInput') ? document.getElementById('sumPointsInput').value : '',
-                focusPairsInput: focusEl ? focusEl.value : '',
-                filterInputs
-            };
-        }
-
-        function saveSection2Persistent(overrideState = null, folderName = null) {
-            try {
-                const payload = overrideState || captureSection2State();
-                const targetFolder = getFolderKeyOrNull(folderName);
-                if (!targetFolder) return null;
-                const store = readPeriodDataStore();
-                store[targetFolder] = store[targetFolder] || {};
-                store[targetFolder].section2Persistent = {
-                    excludeInput: payload.excludeInput == null ? '' : String(payload.excludeInput),
-                    sumPointsInput: payload.sumPointsInput == null ? '' : String(payload.sumPointsInput),
-                    focusPairsInput: payload.focusPairsInput == null ? '' : String(payload.focusPairsInput),
-                    filterInputs: Array.isArray(payload.filterInputs) ? payload.filterInputs.map(v => v == null ? '' : String(v)) : ['']
-                };
-                localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
-                return store[targetFolder].section2Persistent;
-            } catch (e) {
-                console.warn('บันทึกส่วนข้อ 2 ของแฟ้มไม่สำเร็จ:', e);
-                return null;
-            }
-        }
-
-        function readSection2Persistent(folderName = null) {
-            const targetFolder = getFolderKeyOrNull(folderName);
-            if (!targetFolder) return null;
-            try {
-                const store = readPeriodDataStore();
-                if (store[targetFolder] && store[targetFolder].section2Persistent && typeof store[targetFolder].section2Persistent === 'object') {
-                    return store[targetFolder].section2Persistent;
-                }
-            } catch (e) {}
-            return null;
-        }
-
-        function applySection2State(sec2) {
-            if (!sec2 || typeof sec2 !== 'object') return;
-            const excludeEl = document.getElementById('excludeInput');
-            const sumEl = document.getElementById('sumPointsInput');
-            const focusEl = document.getElementById('focusPairsInput');
-            if (excludeEl && Object.prototype.hasOwnProperty.call(sec2, 'excludeInput')) {
-                excludeEl.value = sec2.excludeInput == null ? '' : String(sec2.excludeInput);
-            }
-            if (sumEl && Object.prototype.hasOwnProperty.call(sec2, 'sumPointsInput')) {
-                sumEl.value = sec2.sumPointsInput == null ? '' : String(sec2.sumPointsInput);
-            }
-            if (focusEl && Object.prototype.hasOwnProperty.call(sec2, 'focusPairsInput')) {
-                focusEl.value = sec2.focusPairsInput == null ? '' : String(sec2.focusPairsInput);
-            }
-            const container = document.getElementById('filterInputsList');
-            if (container && Array.isArray(sec2.filterInputs)) {
-                container.innerHTML = '';
-                if (sec2.filterInputs.length > 0) {
-                    sec2.filterInputs.forEach(val => addFilterRow(val == null ? '' : String(val)));
-                } else {
-                    addFilterRow('');
-                }
-            }
+            showToast('บันทึกรวมเลขเด่นเอกเซลเรียบร้อย (แยกส่วนจากผลจับคู่)');
         }
 
         function getCurrentFormState() {
@@ -1881,76 +1812,51 @@
             };
         }
 
-        function setFormState(data, folderName = null) {
-            const targetFolder = getFolderKeyOrNull(folderName);
-            const preservedSec2 = readSection2Persistent(targetFolder) || captureSection2State();
+        function setFormState(data) {
             document.getElementById('tens').value = data.tens || '';
             document.getElementById('units').value = data.units || '';
             document.getElementById('stairInput').value = data.stairInput || '67890';
+            document.getElementById('excludeInput').value = data.excludeInput || '';
+            document.getElementById('sumPointsInput').value = data.sumPointsInput || '';
+            const focusEl = document.getElementById('focusPairsInput');
+            if (focusEl) focusEl.value = data.focusPairsInput || '';
             document.getElementById('filterLogic').value = 'AND';
-            loadStandaloneExcelData(targetFolder);
-            applySection2State(preservedSec2);
-            saveSection2Persistent(preservedSec2, targetFolder);
+            loadStandaloneExcelData();
+            const container = document.getElementById('filterInputsList'); if(!container) return; container.innerHTML = '';
+            if (data.filterInputs && data.filterInputs.length > 0) data.filterInputs.forEach(val => addFilterRow(val));
+            else { addFilterRow('24680'); addFilterRow('13579'); }
         }
 
         function saveToLocalStorage() {
             try {
                 const state = getCurrentFormState();
-                const sec2 = captureSection2State();
-                const active = getFolderKeyOrNull();
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
                 if (active) {
                     const store = readPeriodDataStore();
                     store[active] = store[active] || {};
                     store[active].mainData = state;
                     store[active].filterPresets = getStoredFilterPresets();
-                    store[active].section2Persistent = sec2;
                     localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
                 }
                 return true;
             } catch (error) {
-                console.error('บันทึกข้อมูลแฟ้มไม่สำเร็จ:', error);
+                console.error('บันทึกข้อมูลหน้าหลักไม่สำเร็จ:', error);
                 return false;
             }
         }
         function loadSavedData() {
-            const active = getFolderKeyOrNull();
-            if (active) {
-                const store = readPeriodDataStore();
-                const folderData = store[active] && store[active].mainData;
-                if (folderData && typeof folderData === 'object' && Object.keys(folderData).length > 0) {
-                    setFormState(folderData, active);
-                    return;
-                }
-            }
-            initDefaultForm();
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) { try { setFormState(JSON.parse(saved)); } catch(e) { initDefaultForm(); } } else initDefaultForm();
         }
         function initDefaultForm() {
-            const active = getFolderKeyOrNull();
             document.getElementById('tens').value = '6789'; document.getElementById('units').value = '56789';
             document.getElementById('stairInput').value = '67890';
-            loadStandaloneExcelData(active);
-            const sec2 = readSection2Persistent(active);
-            if (sec2) {
-                applySection2State(sec2);
-            } else {
-                const focusEl = document.getElementById('focusPairsInput');
-                if (focusEl) focusEl.value = '';
-                const container = document.getElementById('filterInputsList');
-                if (container) { container.innerHTML = ''; addFilterRow('24680'); addFilterRow('13579'); }
-                saveSection2Persistent(null, active);
-            }
+            const focusEl = document.getElementById('focusPairsInput');
+            if (focusEl) focusEl.value = '';
+            loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
         }
-        function clearAllData() {
-            if (confirm('ล้างข้อมูลของแฟ้มนี้ทั้งหมด?')) {
-                const active = getFolderKeyOrNull();
-                if (active) {
-                    const store = readPeriodDataStore();
-                    delete store[active];
-                    localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
-                }
-                location.reload();
-            }
-        }
+        function clearAllData() { if (confirm('ล้างข้อมูลทั้งหมด?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 
         function getStoredPresets() {
     try {
@@ -2028,9 +1934,13 @@
     const content = document.getElementById('presetPairSummaryContent');
     if (!meta || !content) return;
     
-    const activeFolder = getActivePeriodFolder();
     const allFolders = getStoredFolders();
-    let presets = { ...((allFolders && allFolders[activeFolder]) || {}) };
+    let presets = {};
+    Object.values(allFolders).forEach(folderPresets => {
+        if (folderPresets && typeof folderPresets === 'object') {
+            presets = { ...presets, ...folderPresets };
+        }
+    });
 
     const activePresetName = document.getElementById('presetSelect').value;
     if (activePresetName && presets[activePresetName]) {
@@ -2039,8 +1949,8 @@
 
     const names = Object.keys(presets);
     if (!names.length) {
-        meta.textContent = `แฟ้ม "${activeFolder}" ยังไม่มีสูตรที่บันทึกไว้`;
-        content.innerHTML = '<p class="text-slate-500">บันทึกสูตรในแฟ้มนี้ แล้วจึงจะแสดงผลเปรียบเทียบ</p>';
+        meta.textContent = 'ยังไม่มีสูตรที่บันทึกไว้';
+        content.innerHTML = '<p class="text-slate-500">บันทึกสูตรอย่างน้อย 1 สูตร แล้วจึงจะแสดงผลเปรียบเทียบ</p>';
         return;
     }
 
@@ -2051,10 +1961,10 @@
     });
     
     const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-    meta.textContent = `แฟ้ม "${activeFolder}" · ${names.length} สูตร · พบคู่ที่ผ่านอย่างน้อย 1 สูตร ${ranked.length} คู่`;
+    meta.textContent = `นำมารวมทุกแฟ้ม ${names.length} สูตร · พบคู่ที่ผ่านอย่างน้อย 1 สูตร ${ranked.length} คู่`;
     
     if (!ranked.length) {
-        content.innerHTML = '<p class="text-slate-500">ยังไม่พบคู่ที่ผ่านเงื่อนไขจากสูตรในแฟ้มนี้</p>';
+        content.innerHTML = '<p class="text-slate-500">ยังไม่พบคู่ที่ผ่านเงื่อนไขจากสูตรที่บันทึกไว้</p>';
         return;
     }
 
@@ -2074,10 +1984,13 @@
 
         function getStoredFilterPresets() {
             try {
-                const active = getFolderKeyOrNull();
+                const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
                 const scoped = readPeriodDataStore();
                 if (active && scoped[active] && scoped[active].filterPresets) return scoped[active].filterPresets;
-                return {};
+                const raw = localStorage.getItem(FILTER_PRESETS_KEY);
+                if (!raw) return {};
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
             } catch (error) {
                 console.warn('อ่านชุดคัดกรองที่บันทึกไว้ไม่สำเร็จ:', error);
                 return {};
@@ -2088,7 +2001,8 @@
             let name = document.getElementById('filterPresetNameInput').value.trim() || select.value; if (!name) return;
             let filterInputs = []; document.querySelectorAll('.filter-input').forEach(i => filterInputs.push(i.value));
             const presets = getStoredFilterPresets(); presets[name] = { filterInputs, filterLogic: 'AND' };
-            const active = getFolderKeyOrNull();
+            localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
+            const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
             if (active) { const store = readPeriodDataStore(); store[active] = store[active] || {}; store[active].filterPresets = presets; localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store)); }
             loadFilterPresetsToSelect(); select.value = name;
         }
@@ -2111,7 +2025,8 @@
             const name = document.getElementById('filterPresetSelect').value; if (!name) return;
             if (confirm(`ลบชุดคัดกรอง "${name}"?`)) {
                 const presets = getStoredFilterPresets(); delete presets[name];
-                const active = getFolderKeyOrNull();
+                localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
+                const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY);
                 if (active) { const store = readPeriodDataStore(); store[active] = store[active] || {}; store[active].filterPresets = presets; localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store)); }
                 loadFilterPresetsToSelect();
             }
@@ -2159,9 +2074,6 @@
             collectAndSaveDOMFormulas();
             return {
                 mainData: getCurrentFormState(),
-                periodFolders: getStoredFolders(),
-                activePeriodFolder: getActivePeriodFolder(),
-                periodDataStore: readPeriodDataStore(),
                 presets: getStoredPresets(),
                 filterPresets: getStoredFilterPresets(),
                 excelSheetsData: excelSheetsData,
@@ -2174,11 +2086,19 @@
     if (bundle.periodFolders) {
         localStorage.setItem(PERIOD_FOLDERS_KEY, JSON.stringify(bundle.periodFolders));
     }
-    if (bundle.periodDataStore && typeof bundle.periodDataStore === 'object') {
-        localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(bundle.periodDataStore));
-    }
     if (bundle.activePeriodFolder) {
         localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, bundle.activePeriodFolder);
+    }
+    if (bundle.mainData) {
+        setFormState(bundle.mainData);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle.mainData));
+    }
+    if (bundle.presets) {
+        localStorage.setItem(PRESETS_KEY, JSON.stringify(bundle.presets));
+    }
+    if (bundle.filterPresets) {
+        localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(bundle.filterPresets));
+        loadFilterPresetsToSelect();
     }
     if (bundle.excelSheetsData) {
         excelSheetsData = bundle.excelSheetsData;
@@ -2189,7 +2109,8 @@
     
     refreshPeriodFolderSelect();
     loadPresetsToSelect();
-    applyPeriodData(getActivePeriodFolder());
+    autoProcess();
+    renderPresetPairCollisionSummary();
     return true;
 }
 
@@ -2841,7 +2762,7 @@ function parseAndApplyMainTargetVoice(text) {
                 addExcelMainRow(excelDigits);
             }
             persistStandaloneExcelData();
-            if (typeof showToast === 'function') showToast(`✅ เอกเซล: บันทึกเลขเด่น ${excelDigits} (เฉพาะแฟ้มนี้)`);
+            if (typeof showToast === 'function') showToast(`✅ เอกเซล: บันทึกเลขเด่น ${excelDigits} (ข้อมูลแยก)`);
         }
         return;
     }
@@ -3232,7 +3153,11 @@ function initPeriodFolders() {
     const active = getActivePeriodFolder();
     const store = readPeriodDataStore();
     if (!store[active]) {
-        store[active] = { mainData: null, filterPresets: {}, section2Persistent: null, excelStandaloneRows: [''] };
+        let legacyMain = {};
+        try { legacyMain = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+        let legacyFilters = {};
+        try { legacyFilters = JSON.parse(localStorage.getItem(FILTER_PRESETS_KEY) || '{}'); } catch (e) {}
+        store[active] = { mainData: legacyMain, filterPresets: legacyFilters };
         localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
     }
     refreshPeriodFolderSelect();
@@ -3271,13 +3196,9 @@ function captureActivePeriodData() {
     const active = localStorage.getItem(ACTIVE_PERIOD_FOLDER_KEY) || getActivePeriodFolder();
     const store = readPeriodDataStore();
     try {
-        const prev = store[active] && typeof store[active] === 'object' ? store[active] : {};
         store[active] = {
-            ...prev,
             mainData: getCurrentFormState(),
-            filterPresets: getStoredFilterPresets(),
-            section2Persistent: captureSection2State(),
-            excelStandaloneRows: getStandaloneExcelRows()
+            filterPresets: getStoredFilterPresets()
         };
         localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
         return true;
@@ -3291,15 +3212,11 @@ function captureActivePeriodData() {
 function applyPeriodData(folderName) {
     const store = readPeriodDataStore();
     const data = store[folderName];
-    if (data && data.mainData && Object.keys(data.mainData).length) {
-        setFormState(data.mainData, folderName);
-    } else {
-        setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: [''] }, folderName);
-    }
-    if (data && data.section2Persistent && typeof data.section2Persistent === 'object') {
-        applySection2State(data.section2Persistent);
-    }
+    if (data && data.mainData && Object.keys(data.mainData).length) setFormState(data.mainData);
+    else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: ['24680', '13579'] });
     loadStandaloneExcelData(folderName);
+    const presets = data && data.filterPresets && typeof data.filterPresets === 'object' ? data.filterPresets : {};
+    localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
     loadFilterPresetsToSelect();
     saveToLocalStorage();
     autoProcess();
@@ -3327,12 +3244,7 @@ function createPeriodFolder() {
     if (!saveStoredFolders(folders)) return;
 
     const periodData = readPeriodDataStore();
-    periodData[name] = {
-        mainData: null,
-        filterPresets: {},
-        section2Persistent: { excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: [''] },
-        excelStandaloneRows: ['']
-    };
+    periodData[name] = { mainData: null, filterPresets: {} };
     localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(periodData));
     localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, name);
     applyPeriodData(name);
@@ -3492,29 +3404,41 @@ function loadPresetsToSelect() {
 }
 
 function loadSelectedPreset() {
-    const folderName = getActivePeriodFolder();
     const name = document.getElementById('presetSelect').value;
-    const lockedSec2 = readSection2Persistent(folderName) || captureSection2State();
-    saveSection2Persistent(lockedSec2, folderName);
 
     if (!name) {
         loadSavedData();
-        applySection2State(lockedSec2);
-        saveSection2Persistent(lockedSec2, folderName);
         autoProcess();
         return;
     }
 
     const folders = getStoredFolders();
+    const folderName = getActivePeriodFolder();
     const presets = folders[folderName] || {};
     const presetData = presets[name];
 
     if (presetData && typeof presetData === 'object') {
-        setFormState(presetData, folderName);
-        applySection2State(lockedSec2);
-        saveSection2Persistent(lockedSec2, folderName);
+        const currentSpecialFields = {
+            stairInput: document.getElementById('stairInput').value,
+            excludeInput: document.getElementById('excludeInput').value,
+            sumPointsInput: document.getElementById('sumPointsInput').value,
+            focusPairsInput: document.getElementById('focusPairsInput') ? document.getElementById('focusPairsInput').value : ''
+        };
+
+        setFormState(presetData);
+
+        ['stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(key => {
+            const field = document.getElementById(key);
+            if (!field) return;
+            if (Object.prototype.hasOwnProperty.call(presetData, key)) {
+                field.value = presetData[key] == null ? '' : String(presetData[key]);
+            } else {
+                field.value = currentSpecialFields[key];
+            }
+        });
+
         autoProcess();
-        showToast('โหลดสูตร "' + name + '" ในแฟ้ม "' + folderName + '"');
+        showToast('โหลดสูตร "' + name + '"');
     }
 }
 
@@ -4598,18 +4522,541 @@ async function copyPairRankingReport() {
         <!-- Share / Download Actions -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <button onclick="shareImageToFacebook()" class="py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
-                <i class="fa-solid fa-share-nodes"></i> แชร์ภาพไปที่ Facebook
+                <i class="fa-solid fa-share-nodes"></i> แชร์ภาพไปยัง Facebook Story
             </button>
-            <button onclick="downloadShareImage()" class="py-3 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
+            <button onclick="downloadShareImage()" class="py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-lg transition flex items-center justify-center gap-2">
                 <i class="fa-solid fa-download"></i> ดาวน์โหลดภาพ PNG
             </button>
+            <button onclick="copyFormattedShareText()" class="sm:col-span-2 py-2 bg-slate-700 hover:bg-slate-600 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-copy"></i> คัดลอกข้อความ (ทางเลือก)
+            </button>
         </div>
-
-        <button onclick="copyFormattedShareText()" class="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-indigo-200 rounded-xl text-xs font-medium border border-slate-700 transition flex items-center justify-center gap-2">
-            <i class="fa-solid fa-copy"></i> คัดลอกข้อความเพื่อไปวางโพสต์เอง
-        </button>
-
+        <p class="text-[10px] text-slate-400 leading-relaxed">หมายเหตุ: ระบบจะเปิดเมนูแชร์ของอุปกรณ์ หากรองรับ คุณต้องเลือก Facebook แล้วเลือก Story และกดยืนยันโพสต์เอง การเผยแพร่โดยอัตโนมัติทำไม่ได้จากหน้าเว็บ</p>
     </div>
 </div>
+
+<button id="toggleVoiceReplyBtn" type="button" onclick="toggleVoiceReply()"
+  class="fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition">
+  <i id="voiceReplyIcon" class="fa-solid fa-volume-high"></i>
+  <span id="voiceReplyLabel">พูดกลับ: เปิด</span>
+</button>
+
+<script>
+(function () {
+  if (window.__pdg83VoiceInteractiveInstalled) return;
+  window.__pdg83VoiceInteractiveInstalled = true;
+
+  if (typeof window.isVoiceReplyEnabled === 'undefined') {
+    window.isVoiceReplyEnabled = true;
+  }
+
+  let cachedThaiVoice = null;
+  let savedReplyBeforeMic = null;
+  let micMuteTimer = null;
+
+  const THAI_DIGITS = {
+    '0': 'ศูนย์', '1': 'หนึ่ง', '2': 'สอง', '3': 'สาม', '4': 'สี่',
+    '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
+  };
+
+  function loadThaiVoice() {
+    if (!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    cachedThaiVoice =
+      voices.find(v => /th[-_]?TH/i.test(v.lang)) ||
+      voices.find(v => /^th/i.test(v.lang)) ||
+      null;
+    return cachedThaiVoice;
+  }
+
+  if ('speechSynthesis' in window) {
+    loadThaiVoice();
+    window.speechSynthesis.onvoiceschanged = loadThaiVoice;
+  }
+
+  function toPerDigitSpeech(input) {
+    const clean = String(input || '')
+      .replace(/ศูนย์/g, '0').replace(/หนึ่ง/g, '1').replace(/สอง/g, '2')
+      .replace(/สาม/g, '3').replace(/สี่/g, '4').replace(/ห้า/g, '5')
+      .replace(/หก/g, '6').replace(/เจ็ด/g, '7').replace(/แปด/g, '8')
+      .replace(/เก้า/g, '9')
+      .replace(/[^0-9]/g, '');
+    if (!clean) return '';
+    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
+  }
+
+  const THAI_MONTH_NUM_SPEECH = {
+    '1': 'เดือนหนึ่ง', '01': 'เดือนหนึ่ง',
+    '2': 'เดือนสอง', '02': 'เดือนสอง',
+    '3': 'เดือนสาม', '03': 'เดือนสาม',
+    '4': 'เดือนสี่', '04': 'เดือนสี่',
+    '5': 'เดือนห้า', '05': 'เดือนห้า',
+    '6': 'เดือนหก', '06': 'เดือนหก',
+    '7': 'เดือนเจ็ด', '07': 'เดือนเจ็ด',
+    '8': 'เดือนแปด', '08': 'เดือนแปด',
+    '9': 'เดือนเก้า', '09': 'เดือนเก้า',
+    '10': 'เดือนสิบ',
+    '11': 'เดือนสิบเอ็ด',
+    '12': 'เดือนสิบสอง'
+  };
+
+  function toThaiDaySpeech(dayNum) {
+    const n = parseInt(dayNum, 10);
+    if (n === 1) return 'หนึ่ง';
+    if (n >= 2 && n <= 9) return THAI_DIGITS[String(n)];
+    if (n === 10) return 'สิบ';
+    if (n >= 11 && n <= 19) {
+      const rem = n % 10;
+      return rem === 1 ? 'สิบเอ็ด' : 'สิบ' + THAI_DIGITS[String(rem)];
+    }
+    if (n === 20) return 'ยี่สิบ';
+    if (n >= 21 && n <= 29) {
+      const rem = n % 10;
+      return 'ยี่สิบ' + (rem === 1 ? 'เอ็ด' : THAI_DIGITS[String(rem)]);
+    }
+    if (n === 30) return 'สามสิบ';
+    if (n === 31) return 'สามสิบเอ็ด';
+    return toPerDigitSpeech(String(dayNum));
+  }
+
+  function formatSlashDateForSpeech(text) {
+    return String(text || '').replace(
+      /(?:งวด\s*)?\b(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{2,4})\b/g,
+      function (_, dayRaw, monthRaw, yearRaw) {
+        const dayNum = String(parseInt(dayRaw, 10));
+        const monthNum = String(parseInt(monthRaw, 10));
+        const monthLabel = THAI_MONTH_NUM_SPEECH[monthNum] || ('เดือน' + toPerDigitSpeech(monthRaw));
+        const yearDigits = yearRaw.slice(-2).split('').map(d => THAI_DIGITS[d] || d).join('');
+        const daySpeech = toThaiDaySpeech(dayNum);
+        return `งวดวันที่ ${daySpeech} ${monthLabel} ปี${yearDigits}`;
+      }
+    );
+  }
+
+  function isDigitHeavySpeech(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return false;
+    if (/^(?:บันทึก\s*)?(?:หลักสิบ|หลักหน่วย|วิน|เลขดับ|แต้มผลรวมหลัก|เอกเซล|เพิ่มชุดตัวเลข)\s*:?\s*[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า,\s]+$/i.test(raw)) {
+      return true;
+    }
+    const digitTokens = (raw.match(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g) || []).length;
+    const cleanLen = raw.replace(/[^0-9ก-๙a-zA-Z]/g, '').length;
+    return cleanLen > 0 && digitTokens / cleanLen >= 0.45;
+  }
+
+  function forcePerDigitInText(text) {
+    const withDates = formatSlashDateForSpeech(text);
+    return withDates.replace(/[0-9]+/g, m => toPerDigitSpeech(m));
+  }
+
+  window.formatThaiNumberSpeech = toPerDigitSpeech;
+
+  window.updateVoiceReplyButtonUI = function () {
+    const btn = document.getElementById('toggleVoiceReplyBtn');
+    const icon = document.getElementById('voiceReplyIcon');
+    const label = document.getElementById('voiceReplyLabel');
+    if (!btn || !icon || !label) return;
+    if (window.isVoiceReplyEnabled) {
+      btn.className = 'fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white flex items-center gap-1 transition';
+      icon.className = 'fa-solid fa-volume-high';
+      label.textContent = 'พูดกลับ: เปิด';
+    } else {
+      btn.className = 'fixed bottom-5 right-14 z-50 px-3 py-1.5 rounded-full shadow-lg text-xs font-bold bg-slate-700 hover:bg-slate-800 text-slate-200 flex items-center gap-1 transition';
+      icon.className = 'fa-solid fa-volume-xmark';
+      label.textContent = 'พูดกลับ: ปิด';
+    }
+  };
+
+  window.speakThaiReply = function (text, force = false) {
+    const rawStr = String(text || '').trim();
+    const cleanText = forcePerDigitInText(rawStr);
+    if (!cleanText) return;
+    if (!force && !window.isVoiceReplyEnabled) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.resume();
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(cleanText);
+      utter.lang = 'th-TH';
+      utter.rate = isDigitHeavySpeech(rawStr) ? 1.02 : 1.02;
+      const voice = cachedThaiVoice || loadThaiVoice();
+      if (voice) utter.voice = voice;
+      window.speechSynthesis.speak(utter);
+    } catch (e) {
+      console.warn('speakThaiReply error:', e);
+    }
+  };
+
+  window.toggleVoiceReply = function () {
+    window.isVoiceReplyEnabled = !window.isVoiceReplyEnabled;
+    window.updateVoiceReplyButtonUI();
+    if (window.isVoiceReplyEnabled) {
+      window.speakThaiReply('เปิดเสียงพูดตอบโต้แล้วค่ะ', true);
+    } else if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+  };
+
+  window.readCurrentPDG83Summary = function () {
+    const pairCount = document.getElementById('statPairPassed')?.textContent?.trim() || '0';
+    const stairCount = document.getElementById('statStairPassed')?.textContent?.trim() || '0';
+    const firstDigits = document.getElementById('extractedFirstDigitsDisplay')?.textContent?.trim() || '';
+    const msg = `ชุดประกบผ่าน ${pairCount} ชุด ชุดวินผ่าน ${stairCount} ชุด` +
+      (firstDigits && !firstDigits.includes('รอคำนวณ') ? ` เลขตัวแรกสรุปคือ ${window.formatThaiNumberSpeech(firstDigits)}` : '');
+    window.speakThaiReply(msg, true);
+  };
+
+  window.handleVoiceCommandText = function (rawTranscript) {
+    const text = String(rawTranscript || '').trim();
+    if (!text) return false;
+    const compact = text.replace(/\s+/g, '');
+
+    if (/สร้างแฟ้ม/.test(compact) && !/สร้างแฟ้มใหม่/.test(compact)) {
+      window.speakThaiReply('ยกเลิกคำสั่งสร้างแฟ้มค่ะ', true);
+      return true;
+    }
+
+    if (/ลบแต้ม|ล้างแต้ม|เอาแต้มออก/.test(compact)) {
+      const sumInput = document.getElementById('sumPointsInput');
+      if (sumInput) {
+        sumInput.value = '';
+        sumInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ลบแต้มผลรวมหลักเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/ลบเลขดับ|ล้างเลขดับ/.test(compact)) {
+      const exInput = document.getElementById('excludeInput');
+      if (exInput) {
+        exInput.value = '';
+        exInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ลบชุดเลขดับเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/ลบหลักสิบ|ล้างหลักสิบ|ลบสิบ/.test(compact)) {
+      const tensEl = document.getElementById('tens');
+      if (tensEl) {
+        tensEl.value = '';
+        tensEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ลบหลักสิบเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/ลบหลักหน่วย|ล้างหลักหน่วย|ลบหน่วย/.test(compact)) {
+      const unitsEl = document.getElementById('units');
+      if (unitsEl) {
+        unitsEl.value = '';
+        unitsEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ลบหลักหน่วยเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/ลบวิน|ล้างวิน|ลบบันได/.test(compact)) {
+      const stairEl = document.getElementById('stairInput');
+      if (stairEl) {
+        stairEl.value = '';
+        stairEl.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ลบชุดวินเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/ล้างทั้งหมด|ลบทุกอย่าง/.test(compact)) {
+      ['tens', 'units', 'stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      document.querySelectorAll('.filter-input').forEach(inp => { inp.value = ''; });
+      if (typeof autoProcess === 'function') autoProcess();
+      window.speakThaiReply('ล้างตัวเลขทั้งหมดเรียบร้อยค่ะ', true);
+      return true;
+    }
+
+    if (/อ่านผล|สรุปผล/.test(compact)) {
+      window.readCurrentPDG83Summary();
+      return true;
+    }
+
+    const onlyNumberOrThaiDigit = compact.replace(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g, '');
+    if (onlyNumberOrThaiDigit.length === 0 && compact.length > 0) {
+      window.speakThaiReply(toPerDigitSpeech(compact), true);
+      return true;
+    }
+
+    return false;
+  };
+
+  function muteWhileListening() {
+    if (savedReplyBeforeMic === null) {
+      savedReplyBeforeMic = Boolean(window.isVoiceReplyEnabled);
+    }
+    window.isVoiceReplyEnabled = false;
+    if (typeof window.updateVoiceReplyButtonUI === 'function') {
+      window.updateVoiceReplyButtonUI();
+    }
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+    }
+    clearTimeout(micMuteTimer);
+    micMuteTimer = setTimeout(unmuteAfterListening, 3500);
+  }
+
+  function unmuteAfterListening() {
+    clearTimeout(micMuteTimer);
+    const shouldEnable = savedReplyBeforeMic !== null ? savedReplyBeforeMic : true;
+    savedReplyBeforeMic = null;
+    window.isVoiceReplyEnabled = shouldEnable;
+    if (typeof window.updateVoiceReplyButtonUI === 'function') {
+      window.updateVoiceReplyButtonUI();
+    }
+  }
+
+  const OrigRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof OrigRec === 'function' && !OrigRec.__pdg83WrappedV2) {
+    const WrappedRec = function () {
+      const rec = new OrigRec();
+      const s = rec.start.bind(rec);
+      const t = rec.stop.bind(rec);
+      const a = rec.abort.bind(rec);
+
+      rec.start = function () {
+        muteWhileListening();
+        return s.apply(this, arguments);
+      };
+      rec.stop = function () {
+        setTimeout(unmuteAfterListening, 150);
+        return t.apply(this, arguments);
+      };
+      rec.abort = function () {
+        unmuteAfterListening();
+        return a.apply(this, arguments);
+      };
+
+      rec.addEventListener('result', function () {
+        setTimeout(unmuteAfterListening, 150);
+      });
+      rec.addEventListener('speechend', function () {
+        setTimeout(unmuteAfterListening, 150);
+      });
+      rec.addEventListener('end', function () {
+        unmuteAfterListening();
+      });
+      rec.addEventListener('error', function () {
+        unmuteAfterListening();
+      });
+
+      return rec;
+    };
+    WrappedRec.prototype = OrigRec.prototype;
+    WrappedRec.__pdg83WrappedV2 = true;
+    window.SpeechRecognition = WrappedRec;
+    window.webkitSpeechRecognition = WrappedRec;
+  }
+
+  const origParseMain = window.parseAndApplyMainTargetVoice;
+  if (typeof origParseMain === 'function') {
+    window.parseAndApplyMainTargetVoice = function (text) {
+      if (window.handleVoiceCommandText(text)) return;
+      return origParseMain.apply(this, arguments);
+    };
+  }
+
+  const origToast = window.showToast;
+  if (typeof origToast === 'function' && !origToast.__pdg83SilentListeningToast) {
+    window.showToast = function (msg) {
+      origToast.apply(this, arguments);
+      const plain = String(msg || '').replace(/^[✅❌🎙️✨]\s*/u, '').trim();
+      if (!plain) return;
+
+      if (/กำลังฟังคำสั่ง|เช่น\s*สร้างแฟ้ม/i.test(plain)) {
+        return;
+      }
+
+      if (typeof window.speakThaiReply === 'function') {
+        window.speakThaiReply(plain, false);
+      }
+    };
+    window.showToast.__pdg83SilentListeningToast = true;
+  }
+
+  function hasCherryKeyword(text) {
+    const clean = String(text || '').toLowerCase().replace(/\s+/g, '');
+    return /(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)/.test(clean);
+  }
+
+  function removeCherryKeyword(text) {
+    return String(text || '')
+      .replace(/(เชอรี่|เชอร์รี่|เชอรี|เชอรรี่|cherry)\s*(ค่ะ|คะ|ค่ะ)?/gi, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  window.openMainMicByCherry = function () {
+    setTimeout(function () {
+      try {
+        if (typeof window.toggleMainTargetVoiceRecognition === 'function') {
+          window.toggleMainTargetVoiceRecognition();
+          return;
+        }
+        const micBtn = document.getElementById('mainVoiceCommandBtn');
+        if (micBtn) {
+          micBtn.click();
+        }
+      } catch (err) {
+        console.warn('openMainMicByCherry failed:', err);
+      }
+    }, 850);
+  };
+
+  function processCherryTranscript(rawTranscript) {
+    const raw = String(rawTranscript || '').trim();
+    if (!raw || !hasCherryKeyword(raw)) return { matched: false };
+
+    const restCmd = removeCherryKeyword(raw);
+    if (!restCmd) {
+      window.speakThaiReply('ค่ะ', true);
+      window.openMainMicByCherry();
+      return { matched: true, handled: true };
+    }
+
+    if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
+      const done = window.__pdg83BaseHandleVoiceCmd(restCmd);
+      if (done) return { matched: true, handled: true };
+    }
+    if (typeof window.__pdg83BaseParseMain === 'function') {
+      window.__pdg83BaseParseMain(restCmd);
+      return { matched: true, handled: true };
+    }
+    return { matched: true, handled: false, restCmd };
+  }
+
+  if (typeof window.handleVoiceCommandText === 'function' && !window.__pdg83BaseHandleVoiceCmd) {
+    window.__pdg83BaseHandleVoiceCmd = window.handleVoiceCommandText;
+  }
+
+  window.handleVoiceCommandText = function (rawTranscript) {
+    const res = processCherryTranscript(rawTranscript);
+    if (res.matched) {
+      if (res.handled) return true;
+      if (typeof window.__pdg83BaseHandleVoiceCmd === 'function') {
+        return window.__pdg83BaseHandleVoiceCmd(res.restCmd);
+      }
+    }
+    return typeof window.__pdg83BaseHandleVoiceCmd === 'function'
+      ? window.__pdg83BaseHandleVoiceCmd.apply(this, arguments)
+      : false;
+  };
+
+  if (typeof window.parseAndApplyMainTargetVoice === 'function' && !window.__pdg83BaseParseMain) {
+    window.__pdg83BaseParseMain = window.parseAndApplyMainTargetVoice;
+  }
+
+  if (typeof window.__pdg83BaseParseMain === 'function') {
+    window.parseAndApplyMainTargetVoice = function (text) {
+      const res = processCherryTranscript(text);
+      if (res.matched) {
+        if (res.handled) return;
+        return window.__pdg83BaseParseMain(res.restCmd);
+      }
+      if (window.handleVoiceCommandText(text)) return;
+      return window.__pdg83BaseParseMain.apply(this, arguments);
+    };
+  }
+
+  const RecForCherry = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof RecForCherry === 'function' && !window.__pdg83CherryResultHooked) {
+    window.__pdg83CherryResultHooked = true;
+    const origAddEventListener = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function (type, listener, options) {
+      if (
+        type === 'result' &&
+        typeof listener === 'function' &&
+        (this instanceof SpeechRecognition || (window.webkitSpeechRecognition && this instanceof window.webkitSpeechRecognition))
+      ) {
+        const wrappedListener = function (ev) {
+          try {
+            const results = ev && ev.results;
+            if (results && results.length > 0) {
+              const lastRes = results[results.length - 1];
+              if (lastRes && lastRes.isFinal) {
+                const spoken = String(lastRes[0].transcript || '').trim();
+                if (hasCherryKeyword(spoken)) {
+                  const res = processCherryTranscript(spoken);
+                  if (res.matched && res.handled) return;
+                }
+              }
+            }
+          } catch (e) {}
+          return listener.apply(this, arguments);
+        };
+        return origAddEventListener.call(this, type, wrappedListener, options);
+      }
+      return origAddEventListener.call(this, type, listener, options);
+    };
+  }
+
+  (function initCherryWelcomeGreeting() {
+    let hasGreeted = false;
+    const greetingText = 'สวัสดีค่ะ เชอร์รี่ยินดีรับใช้ค่ะ';
+
+    function playWelcomeGreeting() {
+      if (hasGreeted) return;
+      if (typeof window.speakThaiReply !== 'function') return;
+      hasGreeted = true;
+      window.speakThaiReply(greetingText, true);
+      window.removeEventListener('pointerdown', playWelcomeGreeting, true);
+      window.removeEventListener('touchstart', playWelcomeGreeting, true);
+      window.removeEventListener('click', playWelcomeGreeting, true);
+    }
+
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        if (!hasGreeted && 'speechSynthesis' in window) {
+          try {
+            window.speechSynthesis.resume();
+            const testUtter = new SpeechSynthesisUtterance(greetingText);
+            testUtter.lang = 'th-TH';
+            testUtter.rate = 0.96;
+            testUtter.onstart = function () {
+              hasGreeted = true;
+              window.removeEventListener('pointerdown', playWelcomeGreeting, true);
+              window.removeEventListener('touchstart', playWelcomeGreeting, true);
+              window.removeEventListener('click', playWelcomeGreeting, true);
+            };
+            window.speechSynthesis.speak(testUtter);
+          } catch (e) {}
+        }
+      }, 600);
+    });
+
+    window.addEventListener('pointerdown', playWelcomeGreeting, true);
+    window.addEventListener('touchstart', playWelcomeGreeting, true);
+    window.addEventListener('click', playWelcomeGreeting, true);
+  })();
+  window.updateVoiceReplyButtonUI = function () {
+    const btn = document.getElementById('toggleVoiceReplyBtn');
+    if (btn) {
+      btn.style.display = 'none';
+    }
+  };
+  window.updateVoiceReplyButtonUI();
+})();
+</script>
+
+<!-- ปุ่มไมโครโฟนลอยมุมขวาล่าง สะดวก ไม่เกะกะหน้าจอ -->
+<button id="mainVoiceCommandBtn" type="button" onclick="if (typeof toggleMainTargetVoiceRecognition === 'function') toggleMainTargetVoiceRecognition();" class="fixed bottom-5 right-5 z-50 bg-indigo-600 hover:bg-indigo-700 text-white w-5 h-7 rounded-full shadow-xl flex items-center justify-center transition transform hover:scale-105 active:scale-95" title="กดพูดคำสั่งเสียง" aria-label="สั่งงานด้วยเสียง">
+    <i class="fa-solid fa-microphone text-base"></i>
+</button>
+
 </body>
 </html>
