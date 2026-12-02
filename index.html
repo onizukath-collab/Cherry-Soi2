@@ -2689,7 +2689,8 @@ function parseAndApplyMainTargetVoice(text) {
 
     const mainCommands = [
         { pattern: /เลข\s*ดับ/i, type: 'exclude', label: 'เลขดับ' },
-        { pattern: /แต้ม/i, type: 'sum', label: 'แต้ม' }
+        { pattern: /แต้ม/i, type: 'sum', label: 'แต้ม' },
+        { pattern: /ชุด\s*เน้น/i, type: 'focus', label: 'ชุดเน้น' }
     ];
     const matchedCommand = mainCommands.find(command => command.pattern.test(cleaned));
     if (matchedCommand) {
@@ -2717,6 +2718,15 @@ function parseAndApplyMainTargetVoice(text) {
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
             showToast(`✅ แต้มผลรวมหลัก: ${commandDigits}`);
+        } else if (matchedCommand.type === 'focus') {
+            const field = document.getElementById('focusPairsInput');
+            if (!field) return;
+            const pairs = spokenValue.match(/\d{2}/g);
+            const formattedFocus = pairs && pairs.length > 0 ? pairs.join(', ') : commandDigits;
+            field.value = formattedFocus;
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            field.dispatchEvent(new Event('change', { bubbles: true }));
+            showToast(`✅ ชุดเน้น: ${formattedFocus}`);
         }
         return;
     }
