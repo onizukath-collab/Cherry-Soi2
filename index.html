@@ -317,7 +317,6 @@
                         <div id="summaryStairArea" class="p-2 bg-blue-800 rounded-xl border border-blue-200 text-[10px] sm:text-xs font-mono font-semibold text-blue-900 flex flex-wrap gap-1 max-h-24 overflow-y-auto break-all"></div>
                     </div>
                 </div>
-            </div>
 
                 <!-- กล่องสรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล (จุดชน & จุดน่าสนใจ) + Export -->
                 <div id="pairRationalRankingPanel" class="mt-4 p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-blue-700/60 shadow-md space-y-3">
@@ -367,6 +366,7 @@
                         </div>
                     </div>
                 </div>
+            </div>
         </div>
  
                   
@@ -2389,14 +2389,29 @@
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            loadPresetsToSelect();
-            loadFilterPresetsToSelect();
-            loadSavedData();
-            initExcelSheetsEngine();
-            autoProcess();
+        function runAppBootSequence() {
+            try {
+                if (typeof initPeriodFolders === 'function') initPeriodFolders();
+                loadPresetsToSelect();
+                loadFilterPresetsToSelect();
+                loadSavedData();
+                initExcelSheetsEngine();
+                autoProcess();
+            } catch (e) {
+                console.error('Boot sequence warning:', e);
+                try { autoProcess(); } catch (_) {}
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', () => {
+                runAppBootSequence();
+                setTimeout(autoLoadJsonFromGitHub, 500);
+            });
+        } else {
+            runAppBootSequence();
             setTimeout(autoLoadJsonFromGitHub, 500);
-        });
+        }
 
 let recognition = null;
 let isListening = false;
