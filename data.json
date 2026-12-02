@@ -4,7 +4,7 @@
     "units": "1346",
     "stairInput": "257890",
     "excludeInput": "",
-    "sumPointsInput": "",
+    "sumPointsInput": "734568",
     "focusPairsInput": "",
     "excelMainInputs": [
       "2370",
@@ -68,7 +68,7 @@
       "units": "1346",
       "stairInput": "257890",
       "excludeInput": "",
-      "sumPointsInput": "",
+      "sumPointsInput": "734568",
       "focusPairsInput": "",
       "excelMainInputs": [
         "2370",
@@ -245,7 +245,7 @@
       "columns": []
     }
   },
-  "exportedAt": "2/12/2569 22:56:55",
+  "exportedAt": "2/12/2569 23:44:58",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -562,7 +562,7 @@
         "units": "1346",
         "stairInput": "257890",
         "excludeInput": "",
-        "sumPointsInput": "",
+        "sumPointsInput": "734568",
         "focusPairsInput": "",
         "excelMainInputs": [
           "2370",
