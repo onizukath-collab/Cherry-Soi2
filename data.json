@@ -1,15 +1,15 @@
 {
   "mainData": {
-    "tens": "257890",
-    "units": "1346",
-    "stairInput": "257890",
+    "tens": "45678",
+    "units": "90123",
+    "stairInput": "45678",
     "excludeInput": "",
     "sumPointsInput": "3782456",
     "focusPairsInput": "014",
     "excelMainInputs": [
       "3789 ชอ",
-      "78901 เลขติดแม่สระบุรี",
-      "2457890 กำลังวัน"
+      "2457890 กำลังวัน",
+      "4567 แม่สระยุรี"
     ],
     "filterInputs": [
       "26780",
@@ -35,11 +35,11 @@
       "stairInput": "45678",
       "excludeInput": "",
       "sumPointsInput": "3782456",
-      "focusPairsInput": "0147",
+      "focusPairsInput": "014",
       "excelMainInputs": [
         "3789 ชอ",
-        "78901 เลขติดแม่สระบุรี",
-        "2457890 กำลังวัน"
+        "2457890 กำลังวัน",
+        "4567 แม่สระยุรี"
       ],
       "filterInputs": [
         "26780",
@@ -239,7 +239,7 @@
       "columns": []
     }
   },
-  "exportedAt": "3/12/2569 10:17:41",
+  "exportedAt": "3/12/2569 14:59:15",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -525,11 +525,11 @@
         "stairInput": "45678",
         "excludeInput": "",
         "sumPointsInput": "3782456",
-        "focusPairsInput": "0147",
+        "focusPairsInput": "014",
         "excelMainInputs": [
           "3789 ชอ",
-          "78901 เลขติดแม่สระบุรี",
-          "2457890 กำลังวัน"
+          "2457890 กำลังวัน",
+          "4567 แม่สระยุรี"
         ],
         "filterInputs": [
           "26780",
