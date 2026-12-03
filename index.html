@@ -290,7 +290,7 @@
                             <label class="block text-xs font-medium text-amber-800 mb-1">
                                 <i class="fa-solid fa-star text-amber-600"></i> ชุดเน้น (ไฮไลต์สีส้มทองเข้ม):
                             </label>
-                            <input type="text" id="focusPairsInput" oninput="debounceAutoProcess()" placeholder="เช่น 67, 89, 25 หรือ 67 89" 
+                            <input type="text" id="focusPairsInput" oninput="debounceAutoProcess()" placeholder="เช่น 678, 890, 256 หรือ 678 890" 
                                 class="w-full px-3 py-1.5 border border-amber-300 bg-amber-50/60 rounded-xl focus:ring-2 focus:ring-amber-600 outline-none text-sm font-semibold text-amber-950">
                         </div>
 
@@ -4791,7 +4791,7 @@ async function copyPairRankingReport() {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
-      utter.rate = isDigitHeavySpeech(rawStr) ? 0.7 : 0.7;
+      utter.rate = isDigitHeavySpeech(rawStr) ? 1.7 : 1.7;
       const voice = cachedThaiVoice || loadThaiVoice();
       if (voice) utter.voice = voice;
       window.speechSynthesis.speak(utter);
