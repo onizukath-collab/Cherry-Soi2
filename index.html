@@ -2904,8 +2904,8 @@ function parseAndApplyMainTargetVoice(text) {
         } else if (matchedCommand.type === 'focus') {
             const field = document.getElementById('focusPairsInput');
             if (!field) return;
-            const pairs = spokenValue.match(/\d{2}/g);
-            const formattedFocus = pairs && pairs.length > 0 ? pairs.join(', ') : commandDigits;
+            const groups = spokenValue.match(/\d+/g);
+            const formattedFocus = groups && groups.length > 0 ? groups.join(', ') : commandDigits;
             field.value = formattedFocus;
             field.dispatchEvent(new Event('input', { bubbles: true }));
             field.dispatchEvent(new Event('change', { bubbles: true }));
@@ -4675,9 +4675,11 @@ async function copyPairRankingReport() {
   function loadThaiVoice() {
     if (!('speechSynthesis' in window)) return null;
     const voices = window.speechSynthesis.getVoices() || [];
+    const thaiVoices = voices.filter(v => /^th/i.test(v.lang));
     cachedThaiVoice =
-      voices.find(v => /th[-_]?TH/i.test(v.lang)) ||
-      voices.find(v => /^th/i.test(v.lang)) ||
+      thaiVoices.find(v => /natural|google|premwadee|niwat/i.test(v.name)) ||
+      thaiVoices.find(v => /th[-_]?TH/i.test(v.lang)) ||
+      thaiVoices[0] ||
       null;
     return cachedThaiVoice;
   }
@@ -4695,7 +4697,7 @@ async function copyPairRankingReport() {
       .replace(/เก้า/g, '9')
       .replace(/[^0-9]/g, '');
     if (!clean) return '';
-    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' , ');
+    return clean.split('').map(d => THAI_DIGITS[d] || d).join(' ');
   }
 
   const THAI_MONTH_NUM_SPEECH = {
@@ -4791,7 +4793,8 @@ async function copyPairRankingReport() {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(cleanText);
       utter.lang = 'th-TH';
-      utter.rate = isDigitHeavySpeech(rawStr) ? 1.7 : 1.7;
+      utter.rate = isDigitHeavySpeech(rawStr) ? 1.15 : 1.05;
+      utter.pitch = 1.0;
       const voice = cachedThaiVoice || loadThaiVoice();
       if (voice) utter.voice = voice;
       window.speechSynthesis.speak(utter);
