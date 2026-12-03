@@ -5,7 +5,7 @@
     "stairInput": "257890",
     "excludeInput": "",
     "sumPointsInput": "3782456",
-    "focusPairsInput": "014",
+    "focusPairsInput": "0147",
     "excelMainInputs": [
       "3789 ชอ",
       "78901 เลขติดแม่สระบุรี",
@@ -61,7 +61,7 @@
       "stairInput": "257890",
       "excludeInput": "",
       "sumPointsInput": "3782456",
-      "focusPairsInput": "014",
+      "focusPairsInput": "0147",
       "excelMainInputs": [
         "3789 ชอ",
         "78901 เลขติดแม่สระบุรี",
@@ -236,7 +236,7 @@
       "columns": []
     }
   },
-  "exportedAt": "3/12/2569 08:28:52",
+  "exportedAt": "3/12/2569 09:35:19",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -548,7 +548,7 @@
         "stairInput": "257890",
         "excludeInput": "",
         "sumPointsInput": "3782456",
-        "focusPairsInput": "014",
+        "focusPairsInput": "0147",
         "excelMainInputs": [
           "3789 ชอ",
           "78901 เลขติดแม่สระบุรี",
