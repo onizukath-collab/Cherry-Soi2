@@ -1,8 +1,8 @@
 {
   "mainData": {
-    "tens": "45678",
-    "units": "90123",
-    "stairInput": "45678",
+    "tens": "1346",
+    "units": "025789",
+    "stairInput": "025789",
     "excludeInput": "",
     "sumPointsInput": "3782456",
     "focusPairsInput": "140",
@@ -61,9 +61,9 @@
       "filterLogic": "AND"
     },
     "17/12/69:257890 ปีกกา": {
-      "tens": "257890",
-      "units": "1346",
-      "stairInput": "257890",
+      "tens": "1346",
+      "units": "025789",
+      "stairInput": "025789",
       "excludeInput": "",
       "sumPointsInput": "3782456",
       "focusPairsInput": "140",
@@ -272,7 +272,7 @@
       "columns": []
     }
   },
-  "exportedAt": "3/12/2569 21:48:53",
+  "exportedAt": "4/12/2569 06:05:19",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -583,9 +583,9 @@
         "filterLogic": "AND"
       },
       "17/12/69:257890 ปีกกา": {
-        "tens": "257890",
-        "units": "1346",
-        "stairInput": "257890",
+        "tens": "1346",
+        "units": "025789",
+        "stairInput": "025789",
         "excludeInput": "",
         "sumPointsInput": "3782456",
         "focusPairsInput": "140",
