@@ -1,11 +1,11 @@
 {
   "mainData": {
-    "tens": "257890",
-    "units": "1346",
-    "stairInput": "257890",
-    "excludeInput": "15",
+    "tens": "45678",
+    "units": "90123",
+    "stairInput": "45678",
+    "excludeInput": "",
     "sumPointsInput": "3782456",
-    "focusPairsInput": "014",
+    "focusPairsInput": "140",
     "excelMainInputs": [
       "3789 ชอ",
       "2457890 กำลังวัน",
@@ -36,7 +36,7 @@
       "stairInput": "45678",
       "excludeInput": "",
       "sumPointsInput": "3782456",
-      "focusPairsInput": "014",
+      "focusPairsInput": "140",
       "excelMainInputs": [
         "3789 ชอ",
         "2457890 กำลังวัน",
@@ -55,7 +55,8 @@
         "014689",
         "34578",
         "12580",
-        "2457890"
+        "2457890",
+        "1450"
       ],
       "filterLogic": "AND"
     },
@@ -63,9 +64,9 @@
       "tens": "257890",
       "units": "1346",
       "stairInput": "257890",
-      "excludeInput": "15",
+      "excludeInput": "",
       "sumPointsInput": "3782456",
-      "focusPairsInput": "014",
+      "focusPairsInput": "140",
       "excelMainInputs": [
         "3789 ชอ",
         "2457890 กำลังวัน",
@@ -271,7 +272,7 @@
       "columns": []
     }
   },
-  "exportedAt": "3/12/2569 21:40:44",
+  "exportedAt": "3/12/2569 21:48:53",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -557,7 +558,7 @@
         "stairInput": "45678",
         "excludeInput": "",
         "sumPointsInput": "3782456",
-        "focusPairsInput": "014",
+        "focusPairsInput": "140",
         "excelMainInputs": [
           "3789 ชอ",
           "2457890 กำลังวัน",
@@ -576,7 +577,8 @@
           "014689",
           "34578",
           "12580",
-          "2457890"
+          "2457890",
+          "1450"
         ],
         "filterLogic": "AND"
       },
@@ -584,9 +586,9 @@
         "tens": "257890",
         "units": "1346",
         "stairInput": "257890",
-        "excludeInput": "15",
+        "excludeInput": "",
         "sumPointsInput": "3782456",
-        "focusPairsInput": "014",
+        "focusPairsInput": "140",
         "excelMainInputs": [
           "3789 ชอ",
           "2457890 กำลังวัน",
