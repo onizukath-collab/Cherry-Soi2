@@ -1827,6 +1827,22 @@
             else { addFilterRow('24680'); addFilterRow('13579'); }
         }
 
+        function getSection2State() {
+            const focusEl = document.getElementById('focusPairsInput');
+            return {
+                excludeInput: document.getElementById('excludeInput') ? document.getElementById('excludeInput').value : '',
+                sumPointsInput: document.getElementById('sumPointsInput') ? document.getElementById('sumPointsInput').value : '',
+                focusPairsInput: focusEl ? focusEl.value : ''
+            };
+        }
+
+        function setSection2State(sec2) {
+            const s = sec2 || {};
+            if (document.getElementById('excludeInput')) document.getElementById('excludeInput').value = s.excludeInput || '';
+            if (document.getElementById('sumPointsInput')) document.getElementById('sumPointsInput').value = s.sumPointsInput || '';
+            if (document.getElementById('focusPairsInput')) document.getElementById('focusPairsInput').value = s.focusPairsInput || '';
+        }
+
         function saveToLocalStorage() {
             try {
                 const state = getCurrentFormState();
@@ -1836,6 +1852,8 @@
                     const store = readPeriodDataStore();
                     store[active] = store[active] || {};
                     store[active].mainData = state;
+                    store[active].section2Data = getSection2State();
+                    store[active].excelStandaloneRows = getStandaloneExcelRows();
                     store[active].filterPresets = getStoredFilterPresets();
                     localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
                 }
@@ -3197,7 +3215,10 @@ function captureActivePeriodData() {
     const store = readPeriodDataStore();
     try {
         store[active] = {
+            ...(store[active] || {}),
             mainData: getCurrentFormState(),
+            section2Data: getSection2State(),
+            excelStandaloneRows: getStandaloneExcelRows(),
             filterPresets: getStoredFilterPresets()
         };
         localStorage.setItem(PERIOD_DATA_KEY, JSON.stringify(store));
@@ -3214,6 +3235,17 @@ function applyPeriodData(folderName) {
     const data = store[folderName];
     if (data && data.mainData && Object.keys(data.mainData).length) setFormState(data.mainData);
     else setFormState({ tens: '6789', units: '56789', stairInput: '67890', excludeInput: '', sumPointsInput: '', focusPairsInput: '', filterInputs: ['24680', '13579'] });
+    if (data && data.section2Data) {
+        setSection2State(data.section2Data);
+    } else if (data && data.mainData) {
+        setSection2State({
+            excludeInput: data.mainData.excludeInput || '',
+            sumPointsInput: data.mainData.sumPointsInput || '',
+            focusPairsInput: data.mainData.focusPairsInput || ''
+        });
+    } else {
+        setSection2State({ excludeInput: '', sumPointsInput: '', focusPairsInput: '' });
+    }
     loadStandaloneExcelData(folderName);
     const presets = data && data.filterPresets && typeof data.filterPresets === 'object' ? data.filterPresets : {};
     localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(presets));
@@ -3418,27 +3450,23 @@ function loadSelectedPreset() {
     const presetData = presets[name];
 
     if (presetData && typeof presetData === 'object') {
-        const currentSpecialFields = {
-            stairInput: document.getElementById('stairInput').value,
-            excludeInput: document.getElementById('excludeInput').value,
-            sumPointsInput: document.getElementById('sumPointsInput').value,
-            focusPairsInput: document.getElementById('focusPairsInput') ? document.getElementById('focusPairsInput').value : ''
-        };
+        const currentSection2 = getSection2State();
+        const currentStair = document.getElementById('stairInput').value;
 
         setFormState(presetData);
 
-        ['stairInput', 'excludeInput', 'sumPointsInput', 'focusPairsInput'].forEach(key => {
-            const field = document.getElementById(key);
-            if (!field) return;
-            if (Object.prototype.hasOwnProperty.call(presetData, key)) {
-                field.value = presetData[key] == null ? '' : String(presetData[key]);
-            } else {
-                field.value = currentSpecialFields[key];
-            }
-        });
+        const stairField = document.getElementById('stairInput');
+        if (stairField) {
+            stairField.value = Object.prototype.hasOwnProperty.call(presetData, 'stairInput')
+                ? (presetData.stairInput == null ? '' : String(presetData.stairInput))
+                : currentStair;
+        }
+
+        // คงค่ากล่องที่ 2 (เลขดับ, แต้มผลรวม, ชุดเน้น) ของแฟ้มปัจจุบันไว้ ไม่ให้สูตรอื่นมาทับ
+        setSection2State(currentSection2);
 
         autoProcess();
-        showToast('โหลดสูตร "' + name + '"');
+        showToast('โหลดสูตร "' + name + '" (คงค่ากล่องที่ 2 ของแฟ้ม)');
     }
 }
 
