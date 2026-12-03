@@ -19,6 +19,73 @@
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap');
         body { font-family: 'Kanit', sans-serif; }
+    
+        /* Scoped CSS for กำลังวัน */
+        #pageDailyPower .dp-container {
+            max-width: 900px;
+            width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px;
+            border-radius: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            color: #222;
+        }
+        #pageDailyPower .dp-section {
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 2px dashed #ddd;
+        }
+        #pageDailyPower .dp-section:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+        #pageDailyPower .dp-section-title {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #111;
+        }
+        #pageDailyPower .dp-days-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 24px 32px;
+        }
+        #pageDailyPower .dp-day-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #pageDailyPower .dp-day-name {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        #pageDailyPower .dp-cross-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 36px);
+            grid-template-rows: repeat(3, 36px);
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+        #pageDailyPower .dp-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #pageDailyPower .dp-box {
+            border: 1.5px solid #222;
+            background-color: #fff;
+        }
+        #pageDailyPower .dp-tc { border-bottom: none; }
+        #pageDailyPower .dp-bc { border-top: none; }
+        #pageDailyPower .dp-ml { border-right: none; }
+        #pageDailyPower .dp-mr { border-left: none; }
+        #pageDailyPower .dp-outside { color: #444; }
+
     </style>
 </head>
 <body class="bg-blue-900 min-h-screen py-6 px-3 sm:px-6">
@@ -43,6 +110,9 @@
             </button>
             <button id="tabCustomEngineBtn" onclick="switchPageTab('customEngine')" class="flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition">
                 <i class="fa-solid fa-file-excel text-emerald-600"></i> ⚡ สถิติ & สูตร Excel
+            </button>
+            <button id="tabDailyPowerBtn" onclick="switchPageTab('dailyPower')" class="shrink-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition whitespace-nowrap">
+                <i class="fa-solid fa-calendar-day text-orange-500"></i> 📅 กำลังวัน
             </button>
             <button id="tabFormulaAnalysisBtn" type="button" onclick="openBestBottomSumModal()" class="shrink-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-700 hover:text-slate-900 bg-amber-300 hover:bg-amber-400 transition whitespace-nowrap">
                 <i class="fa-solid fa-wand-magic-sparkles"></i> ระบบวิเคราะห์สูตร
@@ -510,6 +580,13 @@
             </div>
         </div>
 
+        <!-- ========================================== -->
+        <!-- TAB 3: กำลังวัน -->
+        <!-- ========================================== -->
+        <div id="pageDailyPower" class="space-y-4 hidden">
+            <div class="dp-container" id="dailyPowerApp"></div>
+        </div>
+
     </div>
 
     <!-- MODALS & TOAST -->
@@ -764,15 +841,23 @@
         function switchPageTab(tab) {
             document.getElementById('pageMain').classList.add('hidden');
             document.getElementById('pageCustomEngine').classList.add('hidden');
-            document.getElementById('tabMainBtn').className = "flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 text-slate-600 transition";
-            document.getElementById('tabCustomEngineBtn').className = "flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 text-slate-600 transition";
+            const dpPage = document.getElementById('pageDailyPower');
+            if (dpPage) dpPage.classList.add('hidden');
+
+            document.getElementById('tabMainBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
+            document.getElementById('tabCustomEngineBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
+            const dpBtn = document.getElementById('tabDailyPowerBtn');
+            if (dpBtn) dpBtn.className = "shrink-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition whitespace-nowrap";
 
             if (tab === 'main') {
                 document.getElementById('pageMain').classList.remove('hidden');
-                document.getElementById('tabMainBtn').className = "flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 bg-white text-[#1877F2] shadow-sm transition";
+                document.getElementById('tabMainBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-[#1877F2] shadow-sm transition";
             } else if (tab === 'customEngine') {
                 document.getElementById('pageCustomEngine').classList.remove('hidden');
-                document.getElementById('tabCustomEngineBtn').className = "flex-1 py-3 px-4 rounded-xl font-bold text-xs sm:text-base flex items-center justify-center gap-2 bg-white text-emerald-700 shadow-sm transition";
+                document.getElementById('tabCustomEngineBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-emerald-700 shadow-sm transition";
+            } else if (tab === 'dailyPower' && dpPage) {
+                dpPage.classList.remove('hidden');
+                if (dpBtn) dpBtn.className = "shrink-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-orange-600 shadow-sm transition whitespace-nowrap";
             }
         }
 
@@ -5086,5 +5171,88 @@ async function copyPairRankingReport() {
     <i class="fa-solid fa-microphone text-base"></i>
 </button>
 
+
+<script>
+(function () {
+    const chartData = [
+      {
+        title: "ประจำวัน",
+        days: [
+          { name: "วันอาทิตย์", tc: 8, ml: 3, mc: 5, mr: 2, bc: 6 },
+          { name: "วันจันทร์", tl: 2, tc: 9, ml: 4, mc: 6, mr: 5, bc: 7, br: 0 },
+          { name: "วันอังคาร", tc: 3, tr: 0, ml: 5, mc: 7, mr: 4, bc: 8, br: 1 },
+          { name: "วันพุธ", tc: 4, tr: 1, ml: 5, mc: 9, mr: 8, bl: 1, bc: 2, br: 5 },
+          { name: "วันพฤหัส", tc: 5, tr: 2, ml: 7, mc: 0, mr: 9, bc: 3, br: 1 },
+          { name: "วันศุกร์", tl: 8, tc: 6, ml: 4, mc: 1, mr: 3, bc: 7, br: 0 },
+          { name: "วันเสาร์", tc: 8, tr: 7, ml: 5, mc: 2, mr: 4, bc: 1, br: 6 }
+        ]
+      },
+      {
+        title: "ข้างขึ้น (เดือนเต็ม)",
+        days: [
+          { name: "วันอาทิตย์", tl: 1, tc: 8, tr: 7, ml: 4, mc: 5, mr: 2, bc: 0 },
+          { name: "วันจันทร์", tl: 2, tc: 9, tr: 5, ml: 2, mc: 6, mr: 5, bl: 8, bc: 1 },
+          { name: "วันอังคาร", tl: 5, tc: 9, tr: 3, ml: 4, mc: 7, mr: 2, bl: 6, bc: 0 },
+          { name: "วันพุธ", tl: 4, tc: 5, tr: 5, ml: 4, mc: 8, mr: 7, bc: 0, br: 1 },
+          { name: "วันพฤหัส", tl: 5, tc: 9, tr: 2, ml: 8, mc: 0, mr: 5, bc: 7, br: 4 },
+          { name: "วันศุกร์", tl: 6, tc: 9, tr: 2, ml: 5, mc: 0, mr: 6, bl: 3, bc: 7 },
+          { name: "วันเสาร์", tl: 7, tc: 0, tr: 8, ml: 3, mc: 7, mr: 6, bc: 1, br: 4 }
+        ]
+      },
+      {
+        title: "ข้างแรม (เดือนดับ)",
+        days: [
+          { name: "วันอาทิตย์", tl: 1, tc: 8, ml: 3, mc: 5, mr: 2, bc: 6, br: 9 },
+          { name: "วันจันทร์", tl: 2, tc: 9, ml: 4, mc: 6, mr: 5, bc: 7, br: 0 },
+          { name: "วันอังคาร", tl: 5, tc: 0, ml: 5, mc: 7, mr: 4, bc: 8, br: 1 },
+          { name: "วันพุธ", tl: 4, tc: 1, ml: 6, mc: 9, mr: 3, bl: 2, bc: 5 },
+          { name: "วันพฤหัส", tl: 5, tc: 2, ml: 7, mc: 0, mr: 1, bc: 5 },
+          { name: "วันศุกร์", tl: 8, tc: 6, ml: 4, mc: 1, mr: 3, bl: 4, bc: 7 },
+          { name: "วันเสาร์", tl: 8, tc: 7, ml: 3, mc: 4, mr: 4, bc: 1, br: 6 }
+        ]
+      }
+    ];
+
+    const val = (num) => (num !== undefined ? num : '');
+    const app = document.getElementById('dailyPowerApp');
+    if (!app) return;
+
+    chartData.forEach(section => {
+      const secEl = document.createElement('div');
+      secEl.className = 'dp-section';
+
+      const titleEl = document.createElement('div');
+      titleEl.className = 'dp-section-title';
+      titleEl.textContent = section.title;
+      secEl.appendChild(titleEl);
+
+      const gridContainer = document.createElement('div');
+      gridContainer.className = 'dp-days-grid';
+
+      section.days.forEach(day => {
+        const card = document.createElement('div');
+        card.className = 'dp-day-card';
+        card.innerHTML = `
+          <div class="dp-day-name">${day.name}</div>
+          <div class="dp-cross-grid">
+            <div class="dp-cell dp-outside">${val(day.tl)}</div>
+            <div class="dp-cell dp-box dp-tc">${val(day.tc)}</div>
+            <div class="dp-cell dp-outside">${val(day.tr)}</div>
+            <div class="dp-cell dp-box dp-ml">${val(day.ml)}</div>
+            <div class="dp-cell dp-box dp-mc">${val(day.mc)}</div>
+            <div class="dp-cell dp-box dp-mr">${val(day.mr)}</div>
+            <div class="dp-cell dp-outside">${val(day.bl)}</div>
+            <div class="dp-cell dp-box dp-bc">${val(day.bc)}</div>
+            <div class="dp-cell dp-outside">${val(day.br)}</div>
+          </div>
+        `;
+        gridContainer.appendChild(card);
+      });
+
+      secEl.appendChild(gridContainer);
+      app.appendChild(secEl);
+    });
+})();
+</script>
 </body>
 </html>
