@@ -1,14 +1,14 @@
 {
   "mainData": {
-    "tens": "26780",
-    "units": "13459",
-    "stairInput": "26780",
+    "tens": "23780",
+    "units": "14569",
+    "stairInput": "20378",
     "excludeInput": "",
-    "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9",
+    "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
     "sumPointTop": "3, 7, 8",
     "sumPointMid": "2, 4, 5, 6",
-    "sumPointLow": "9",
-    "focusPairsInput": "20",
+    "sumPointLow": "9 01",
+    "focusPairsInput": "34567",
     "excelMainInputs": [
       "3789 ชอ",
       "2457890 กำลังวัน",
@@ -327,13 +327,13 @@
     "หน้าโชว์ 14569": {
       "tens": "23780",
       "units": "14569",
-      "stairInput": "23780",
+      "stairInput": "20378",
       "excludeInput": "",
-      "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9",
+      "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
       "sumPointTop": "3, 7, 8",
       "sumPointMid": "2, 4, 5, 6",
-      "sumPointLow": "9",
-      "focusPairsInput": "20",
+      "sumPointLow": "9 01",
+      "focusPairsInput": "34567",
       "excelMainInputs": [
         "3789 ชอ",
         "2457890 กำลังวัน",
@@ -375,7 +375,9 @@
         "13402",
         "46890",
         "01234",
-        "23780"
+        "23780",
+        "1230",
+        "34578"
       ],
       "filterLogic": "AND"
     }
@@ -608,7 +610,7 @@
       "columns": []
     }
   },
-  "exportedAt": "11/12/2569 21:21:05",
+  "exportedAt": "12/12/2569 06:54:25",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -1158,13 +1160,13 @@
       "หน้าโชว์ 14569": {
         "tens": "23780",
         "units": "14569",
-        "stairInput": "23780",
+        "stairInput": "20378",
         "excludeInput": "",
-        "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9",
+        "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
         "sumPointTop": "3, 7, 8",
         "sumPointMid": "2, 4, 5, 6",
-        "sumPointLow": "9",
-        "focusPairsInput": "20",
+        "sumPointLow": "9 01",
+        "focusPairsInput": "34567",
         "excelMainInputs": [
           "3789 ชอ",
           "2457890 กำลังวัน",
@@ -1206,7 +1208,9 @@
           "13402",
           "46890",
           "01234",
-          "23780"
+          "23780",
+          "1230",
+          "34578"
         ],
         "filterLogic": "AND"
       }
