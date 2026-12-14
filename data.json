@@ -1,14 +1,14 @@
 {
   "mainData": {
-    "tens": "26780",
-    "units": "13459",
+    "tens": "13459",
+    "units": "26780",
     "stairInput": "26780",
-    "excludeInput": "",
+    "excludeInput": "13",
     "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
     "sumPointTop": "3, 7, 8",
     "sumPointMid": "2, 4, 5, 6",
     "sumPointLow": "9 01",
-    "focusPairsInput": "",
+    "focusPairsInput": "245",
     "excelMainInputs": [
       "3789 ชอ",
       "2457890 กำลังวัน",
@@ -140,15 +140,15 @@
       "filterLogic": "AND"
     },
     "17/12/69:เลขหลุดซ้ำ": {
-      "tens": "26780",
-      "units": "13459",
+      "tens": "13459",
+      "units": "26780",
       "stairInput": "26780",
-      "excludeInput": "",
+      "excludeInput": "13",
       "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
       "sumPointTop": "3, 7, 8",
       "sumPointMid": "2, 4, 5, 6",
       "sumPointLow": "9 01",
-      "focusPairsInput": "",
+      "focusPairsInput": "245",
       "excelMainInputs": [
         "3789 ชอ",
         "2457890 กำลังวัน",
@@ -655,7 +655,7 @@
       "columns": []
     }
   },
-  "exportedAt": "14/12/2569 21:00:06",
+  "exportedAt": "14/12/2569 21:28:01",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -1033,15 +1033,15 @@
         "filterLogic": "AND"
       },
       "17/12/69:เลขหลุดซ้ำ": {
-        "tens": "26780",
-        "units": "13459",
+        "tens": "13459",
+        "units": "26780",
         "stairInput": "26780",
-        "excludeInput": "",
+        "excludeInput": "13",
         "sumPointsInput": "3, 7, 8, 2, 4, 5, 6, 9, 0, 1",
         "sumPointTop": "3, 7, 8",
         "sumPointMid": "2, 4, 5, 6",
         "sumPointLow": "9 01",
-        "focusPairsInput": "",
+        "focusPairsInput": "245",
         "excelMainInputs": [
           "3789 ชอ",
           "2457890 กำลังวัน",
