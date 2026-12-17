@@ -1,14 +1,14 @@
 {
   "mainData": {
-    "tens": "13450",
-    "units": "26789",
-    "stairInput": "13450",
-    "excludeInput": "679",
+    "tens": "67890",
+    "units": "12345",
+    "stairInput": "67890",
+    "excludeInput": "",
     "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
     "sumPointTop": "4, 6, 7, 9",
     "sumPointMid": "0",
     "sumPointLow": "1, 2, 3, 8",
-    "focusPairsInput": "340",
+    "focusPairsInput": "70",
     "excelMainInputs": [
       ""
     ],
@@ -21,7 +21,8 @@
       "123790",
       "",
       "2340",
-      "340"
+      "340",
+      "3490"
     ],
     "filterLogic": "AND"
   },
@@ -30,12 +31,12 @@
       "tens": "67890",
       "units": "12345",
       "stairInput": "67890",
-      "excludeInput": "679",
+      "excludeInput": "",
       "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
       "sumPointTop": "4, 6, 7, 9",
       "sumPointMid": "0",
       "sumPointLow": "1, 2, 3, 8",
-      "focusPairsInput": "340",
+      "focusPairsInput": "70",
       "excelMainInputs": [
         ""
       ],
@@ -48,7 +49,8 @@
         "123790",
         "",
         "2340",
-        "340"
+        "340",
+        "3490"
       ],
       "filterLogic": "AND"
     },
@@ -131,7 +133,8 @@
         "123790",
         "",
         "2340",
-        "340"
+        "340",
+        "3490"
       ],
       "filterLogic": "AND"
     }
@@ -267,7 +270,7 @@
       "columns": []
     }
   },
-  "exportedAt": "17/12/2569 19:32:13",
+  "exportedAt": "17/12/2569 19:41:56",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -914,12 +917,12 @@
         "tens": "67890",
         "units": "12345",
         "stairInput": "67890",
-        "excludeInput": "679",
+        "excludeInput": "",
         "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
         "sumPointTop": "4, 6, 7, 9",
         "sumPointMid": "0",
         "sumPointLow": "1, 2, 3, 8",
-        "focusPairsInput": "340",
+        "focusPairsInput": "70",
         "excelMainInputs": [
           ""
         ],
@@ -932,7 +935,8 @@
           "123790",
           "",
           "2340",
-          "340"
+          "340",
+          "3490"
         ],
         "filterLogic": "AND"
       },
