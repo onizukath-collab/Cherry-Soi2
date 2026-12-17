@@ -1,19 +1,26 @@
 {
   "mainData": {
-    "tens": "67890",
-    "units": "12345",
-    "stairInput": "67890",
+    "tens": "789",
+    "units": "340",
+    "stairInput": "",
     "excludeInput": "",
-    "sumPointsInput": "",
-    "sumPointTop": "",
-    "sumPointMid": "",
-    "sumPointLow": "",
+    "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+    "sumPointTop": "4, 6, 7, 9",
+    "sumPointMid": "0",
+    "sumPointLow": "1, 2, 3, 8",
     "focusPairsInput": "",
     "excelMainInputs": [
       ""
     ],
     "filterInputs": [
-      ""
+      "45680",
+      "45689",
+      "13450",
+      "25789",
+      "13479",
+      "123790",
+      "",
+      "2340"
     ],
     "filterLogic": "AND"
   },
@@ -23,21 +30,83 @@
       "units": "12345",
       "stairInput": "67890",
       "excludeInput": "",
-      "sumPointsInput": "",
-      "sumPointTop": "",
-      "sumPointMid": "",
-      "sumPointLow": "",
+      "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+      "sumPointTop": "4, 6, 7, 9",
+      "sumPointMid": "0",
+      "sumPointLow": "1, 2, 3, 8",
       "focusPairsInput": "",
       "excelMainInputs": [
         ""
       ],
       "filterInputs": [
+        "45680",
+        "45689",
+        "13450",
+        "25789",
+        "13479",
+        "123790",
+        "",
+        "2340"
+      ],
+      "filterLogic": "AND"
+    },
+    "ประกบ 789:340": {
+      "tens": "789",
+      "units": "340",
+      "stairInput": "",
+      "excludeInput": "",
+      "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+      "sumPointTop": "4, 6, 7, 9",
+      "sumPointMid": "0",
+      "sumPointLow": "1, 2, 3, 8",
+      "focusPairsInput": "",
+      "excelMainInputs": [
         ""
+      ],
+      "filterInputs": [
+        "45680",
+        "45689",
+        "13450",
+        "25789",
+        "13479",
+        "123790",
+        "",
+        "2340"
       ],
       "filterLogic": "AND"
     }
   },
-  "filterPresets": {},
+  "filterPresets": {
+    "เลขเด่น": {
+      "filterInputs": [
+        "034568",
+        "5697280",
+        "45680",
+        "45689",
+        "3490",
+        "13450",
+        "25789",
+        "13479",
+        "23490",
+        "123790",
+        "2340"
+      ],
+      "filterLogic": "AND"
+    },
+    "ปีกกา": {
+      "filterInputs": [
+        "45680",
+        "45689",
+        "13450",
+        "25789",
+        "13479",
+        "123790",
+        "",
+        "2340"
+      ],
+      "filterLogic": "AND"
+    }
+  },
   "excelSheetsData": {
     "sheet_1": {
       "name": "ตารางสูตรที่ 1",
@@ -169,7 +238,7 @@
       "columns": []
     }
   },
-  "exportedAt": "17/12/2569 16:04:20",
+  "exportedAt": "17/12/2569 19:17:35",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -817,16 +886,48 @@
         "units": "12345",
         "stairInput": "67890",
         "excludeInput": "",
-        "sumPointsInput": "",
-        "sumPointTop": "",
-        "sumPointMid": "",
-        "sumPointLow": "",
+        "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+        "sumPointTop": "4, 6, 7, 9",
+        "sumPointMid": "0",
+        "sumPointLow": "1, 2, 3, 8",
         "focusPairsInput": "",
         "excelMainInputs": [
           ""
         ],
         "filterInputs": [
+          "45680",
+          "45689",
+          "13450",
+          "25789",
+          "13479",
+          "123790",
+          "",
+          "2340"
+        ],
+        "filterLogic": "AND"
+      },
+      "ประกบ 789:340": {
+        "tens": "789",
+        "units": "340",
+        "stairInput": "",
+        "excludeInput": "",
+        "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+        "sumPointTop": "4, 6, 7, 9",
+        "sumPointMid": "0",
+        "sumPointLow": "1, 2, 3, 8",
+        "focusPairsInput": "",
+        "excelMainInputs": [
           ""
+        ],
+        "filterInputs": [
+          "45680",
+          "45689",
+          "13450",
+          "25789",
+          "13479",
+          "123790",
+          "",
+          "2340"
         ],
         "filterLogic": "AND"
       }
