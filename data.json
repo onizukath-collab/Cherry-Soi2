@@ -1,14 +1,14 @@
 {
   "mainData": {
-    "tens": "789",
-    "units": "340",
-    "stairInput": "",
-    "excludeInput": "",
+    "tens": "13450",
+    "units": "26789",
+    "stairInput": "13450",
+    "excludeInput": "679",
     "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
     "sumPointTop": "4, 6, 7, 9",
     "sumPointMid": "0",
     "sumPointLow": "1, 2, 3, 8",
-    "focusPairsInput": "",
+    "focusPairsInput": "340",
     "excelMainInputs": [
       ""
     ],
@@ -16,11 +16,12 @@
       "45680",
       "45689",
       "13450",
-      "25789",
+      "13460",
       "13479",
       "123790",
       "",
-      "2340"
+      "2340",
+      "340"
     ],
     "filterLogic": "AND"
   },
@@ -29,12 +30,12 @@
       "tens": "67890",
       "units": "12345",
       "stairInput": "67890",
-      "excludeInput": "",
+      "excludeInput": "679",
       "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
       "sumPointTop": "4, 6, 7, 9",
       "sumPointMid": "0",
       "sumPointLow": "1, 2, 3, 8",
-      "focusPairsInput": "",
+      "focusPairsInput": "340",
       "excelMainInputs": [
         ""
       ],
@@ -42,11 +43,12 @@
         "45680",
         "45689",
         "13450",
-        "25789",
+        "13460",
         "13479",
         "123790",
         "",
-        "2340"
+        "2340",
+        "340"
       ],
       "filterLogic": "AND"
     },
@@ -74,6 +76,32 @@
         "2340"
       ],
       "filterLogic": "AND"
+    },
+    "ปีกกา 13450": {
+      "tens": "13450",
+      "units": "26789",
+      "stairInput": "13450",
+      "excludeInput": "679",
+      "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+      "sumPointTop": "4, 6, 7, 9",
+      "sumPointMid": "0",
+      "sumPointLow": "1, 2, 3, 8",
+      "focusPairsInput": "340",
+      "excelMainInputs": [
+        ""
+      ],
+      "filterInputs": [
+        "45680",
+        "45689",
+        "13450",
+        "13460",
+        "13479",
+        "123790",
+        "",
+        "2340",
+        "340"
+      ],
+      "filterLogic": "AND"
     }
   },
   "filterPresets": {
@@ -85,7 +113,7 @@
         "45689",
         "3490",
         "13450",
-        "25789",
+        "13460",
         "13479",
         "23490",
         "123790",
@@ -98,11 +126,12 @@
         "45680",
         "45689",
         "13450",
-        "25789",
+        "13460",
         "13479",
         "123790",
         "",
-        "2340"
+        "2340",
+        "340"
       ],
       "filterLogic": "AND"
     }
@@ -238,7 +267,7 @@
       "columns": []
     }
   },
-  "exportedAt": "17/12/2569 19:17:35",
+  "exportedAt": "17/12/2569 19:32:13",
   "periodFolders": {
     "สูตรเดิม (ยังไม่จัดงวด)": {
       "16/11/69 ชุดตัดไม่น่ามา": {
@@ -885,12 +914,12 @@
         "tens": "67890",
         "units": "12345",
         "stairInput": "67890",
-        "excludeInput": "",
+        "excludeInput": "679",
         "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
         "sumPointTop": "4, 6, 7, 9",
         "sumPointMid": "0",
         "sumPointLow": "1, 2, 3, 8",
-        "focusPairsInput": "",
+        "focusPairsInput": "340",
         "excelMainInputs": [
           ""
         ],
@@ -898,11 +927,12 @@
           "45680",
           "45689",
           "13450",
-          "25789",
+          "13460",
           "13479",
           "123790",
           "",
-          "2340"
+          "2340",
+          "340"
         ],
         "filterLogic": "AND"
       },
@@ -928,6 +958,32 @@
           "123790",
           "",
           "2340"
+        ],
+        "filterLogic": "AND"
+      },
+      "ปีกกา 13450": {
+        "tens": "13450",
+        "units": "26789",
+        "stairInput": "13450",
+        "excludeInput": "679",
+        "sumPointsInput": "4, 6, 7, 9, 0, 1, 2, 3, 8",
+        "sumPointTop": "4, 6, 7, 9",
+        "sumPointMid": "0",
+        "sumPointLow": "1, 2, 3, 8",
+        "focusPairsInput": "340",
+        "excelMainInputs": [
+          ""
+        ],
+        "filterInputs": [
+          "45680",
+          "45689",
+          "13450",
+          "13460",
+          "13479",
+          "123790",
+          "",
+          "2340",
+          "340"
         ],
         "filterLogic": "AND"
       }
