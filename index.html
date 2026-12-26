@@ -217,6 +217,16 @@
         </button>     
 </div>
 
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <img id="appIconPreview" src="./icon-192.png" alt="ไอคอนแอป" class="w-10 h-10 rounded-xl border border-slate-200 object-cover">
+                    <label class="px-3 py-1.5 bg-sky-600 text-white font-bold rounded-lg cursor-pointer">
+                        <i class="fa-solid fa-image"></i> เปลี่ยนไอคอน
+                        <input type="file" accept="image/*" onchange="changeAppIcon(event)" class="hidden">
+                    </label>
+                    <button type="button" onclick="resetAppIcon()" class="px-3 py-1.5 bg-slate-200 text-slate-700 font-bold rounded-lg">ไอคอนเดิม</button>
+                    <button type="button" onclick="clearGitHubToken()" class="px-3 py-1.5 bg-rose-100 text-rose-700 font-bold rounded-lg">ลบ Token</button>
+                </div>
+
                 <!-- แถบเครื่องมือดาวน์โหลด/โหลดไฟล์สำรองข้อมูล (Offline Backup File) -->
                 <div class="flex flex-nowrap items-stretch gap-2 pt-1 text-xs w-full min-w-0">
                     <input type="text" id="backupFileNameInput" placeholder="ชื่อไฟล์" value="lottery_backup" class="bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs text-slate-800 outline-none flex-1 min-w-0 w-0 font-semibold">
@@ -406,6 +416,7 @@
             </div>
                 <!-- กล่องสรุป & จัดอันดับเลขคู่ 2 ตัวล่างแบบมีเหตุผล (จุดชน & จุดน่าสนใจ) + Export -->
                 <div id="pairRationalRankingPanel" class="mt-4 p-3 sm:p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 text-white border border-blue-700/60 shadow-md space-y-3 hidden">
+                    <p class="text-[11px] text-slate-300">หมายเหตุ: คะแนนนี้ใช้จัดลำดับตามเงื่อนไขที่ตั้งไว้เท่านั้น ผลสลากแต่ละงวดสุ่มอิสระ คะแนนสูงไม่ได้เพิ่มโอกาสถูก</p>
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b border-blue-800/80 pb-2.5">
                         <div>
                             <h4 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
@@ -744,6 +755,44 @@
 
     <script>
         const STORAGE_KEY = 'number_pair_app_main_data_v57';
+        // ต้องอ่านก่อนที่แอปจะเริ่มบันทึกอัตโนมัติ
+        const HAD_LOCAL_DATA = localStorage.getItem(STORAGE_KEY) !== null;
+        const REMOTE_SEEN_KEY = 'cherry_remote_seen_v1';
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // คำนวณเฉพาะตัวเลข + - * / % และวงเล็บ (ใช้แทน eval)
+        function safeMath(expr) {
+            const tokens = String(expr).match(/\d+(\.\d+)?|[-+*\/%()]|\S/g) || [];
+            let pos = 0;
+            const fail = () => { throw new Error('สูตรไม่ถูกต้อง'); };
+            function factor() {
+                const t = tokens[pos++];
+                if (t === '-') return -factor();
+                if (t === '+') return factor();
+                if (t === '(') { const v = sum(); if (tokens[pos++] !== ')') fail(); return v; }
+                if (t === undefined || !/^\d/.test(t)) fail();
+                return Number(t);
+            }
+            function term() {
+                let v = factor();
+                while (['*', '/', '%'].includes(tokens[pos])) {
+                    const op = tokens[pos++], r = factor();
+                    v = op === '*' ? v * r : op === '/' ? v / r : v % r;
+                }
+                return v;
+            }
+            function sum() {
+                let v = term();
+                while (tokens[pos] === '+' || tokens[pos] === '-') v = tokens[pos++] === '+' ? v + term() : v - term();
+                return v;
+            }
+            const result = sum();
+            if (pos !== tokens.length || !Number.isFinite(result)) fail();
+            return result;
+        }
         const PRESETS_KEY = 'number_pair_app_presets_v57';		
           // ระบบแฟ้มรวมสูตรประจำงวด
         const PERIOD_FOLDERS_KEY = 'number_pair_period_folders_v1';
@@ -933,6 +982,7 @@
         function initExcelSheetsEngine() {
             const saved = localStorage.getItem(EXCEL_SHEETS_KEY);
             if (saved) { try { excelSheetsData = JSON.parse(saved); } catch(e) {} }
+            if (excelSheetsData) excelSheetsData = Object.fromEntries(Object.entries(excelSheetsData).map(([id, sheet]) => [id.replace(/[^A-Za-z0-9_-]/g, '_'), sheet]));
             if (!excelSheetsData || Object.keys(excelSheetsData).length === 0) {
                 excelSheetsData = {
                     'sheet_1': {
@@ -978,7 +1028,7 @@
                 const isActive = id === activeSheetId;
                 const tabBtn = document.createElement('div');
                 tabBtn.className = `flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-bold cursor-pointer whitespace-nowrap ${isActive ? 'bg-emerald-600 text-white shadow-sm' : 'bg-slate-100 text-slate-600'}`;
-                tabBtn.innerHTML = `<span onclick="switchExcelSubTab('${id}')"><i class="fa-solid fa-table mr-1"></i>${sheet.name}</span><button type="button" title="เปลี่ยนชื่อสูตร" onclick="renameExcelSheetTab('${id}', event)" class="ml-1 text-[10px] opacity-80 hover:opacity-100"><i class="fa-solid fa-pen"></i></button>${Object.keys(excelSheetsData).length > 1 ? `<button onclick="deleteExcelSheetTab('${id}', event)" class="text-rose-300 hover:text-white ml-1 text-[10px]"><i class="fa-solid fa-xmark"></i></button>` : ''}`;
+                tabBtn.innerHTML = `<span onclick="switchExcelSubTab('${id}')"><i class="fa-solid fa-table mr-1"></i>${escapeHtml(sheet.name)}</span><button type="button" title="เปลี่ยนชื่อสูตร" onclick="renameExcelSheetTab('${id}', event)" class="ml-1 text-[10px] opacity-80 hover:opacity-100"><i class="fa-solid fa-pen"></i></button>${Object.keys(excelSheetsData).length > 1 ? `<button onclick="deleteExcelSheetTab('${id}', event)" class="text-rose-300 hover:text-white ml-1 text-[10px]"><i class="fa-solid fa-xmark"></i></button>` : ''}`;
                 container.appendChild(tabBtn);
             }
         }
@@ -1086,7 +1136,7 @@
             const getD = (idx) => d[idx - 1] || 0;
             let expr = formulaStr.toUpperCase().replace(/P(\d+)/g, (match, p1) => getD(parseInt(p1, 10)));
             try {
-                let baseSum = eval(expr); baseSum = Math.abs(parseInt(baseSum, 10)) % 10;
+                let baseSum = safeMath(expr); baseSum = Math.abs(parseInt(baseSum, 10)) % 10;
                 let seq = []; for (let i = 0; i < length; i++) seq.push((baseSum + i) % 10);
                 return seq.join('');
             } catch(e) { return '-----'; }
@@ -1105,7 +1155,7 @@
 
             let headHTML = `<th class="py-1.5 px-0.5 text-center text-[10px]" style="width: 35px;">งวด</th><th class="py-1.5 px-0.5 text-center bg-slate-900 text-[10px]" style="width: 48px;">2 ล่าง</th>`;
             sheet.columns.forEach((col, idx) => {
-                headHTML += `<th class="py-1 px-0.5 text-center" style="width: 58px;"><div class="flex flex-col gap-0.5"><div class="flex items-center justify-between px-0.5"><input type="text" id="col_name_${idx}" value="${col.name}" class="w-7 bg-slate-700 text-white text-center font-bold text-[10px] rounded px-0.5 outline-none"><button onclick="removeCustomFormulaColumn(${idx})" class="text-rose-400 text-[10px] px-0.5"><i class="fa-solid fa-xmark"></i></button></div><input type="text" id="col_formula_${idx}" value="${col.formula}" class="w-full bg-blue-700 text-amber-300 text-center font-mono font-semibold text-[13px] rounded px-0.5 py-0.5 outline-none"></div></th>`;
+                headHTML += `<th class="py-1 px-0.5 text-center" style="width: 58px;"><div class="flex flex-col gap-0.5"><div class="flex items-center justify-between px-0.5"><input type="text" id="col_name_${idx}" value="${escapeHtml(col.name)}" class="w-7 bg-slate-700 text-white text-center font-bold text-[10px] rounded px-0.5 outline-none"><button onclick="removeCustomFormulaColumn(${idx})" class="text-rose-400 text-[10px] px-0.5"><i class="fa-solid fa-xmark"></i></button></div><input type="text" id="col_formula_${idx}" value="${escapeHtml(col.formula)}" class="w-full bg-blue-700 text-amber-300 text-center font-mono font-semibold text-[13px] rounded px-0.5 py-0.5 outline-none"></div></th>`;
             });
             headHTML += `<th class="py-1.5 px-0.5 text-center bg-emerald-800 text-[10px]" style="width: 48px;">ตัวแรก</th><th class="py-1.5 px-0.5 text-center bg-rose-900 text-rose-100 text-[10px]" style="width: 55px;">เลขขาด</th>`;
             headRow.innerHTML = headHTML;
@@ -1279,26 +1329,6 @@
             showToast(`แก้ไขสูตรเป็น "${newVal}" และบันทึก`);
         }
 
-        function switchBestSumViewMode(mode) {
-            const sysView = document.getElementById('bestSumSysView');
-            const customView = document.getElementById('bestSumCustomView');
-            const sysBtn = document.getElementById('viewSysFormulasBtn');
-            const customBtn = document.getElementById('viewCustomFormulasBtn');
-
-            if (mode === 'system') {
-                sysView.classList.remove('hidden');
-                customView.classList.add('hidden');
-                sysBtn.className = "px-3.5 py-1.5 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs shadow transition";
-                customBtn.className = "px-3.5 py-1.5 bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 rounded-lg text-xs transition";
-            } else {
-                sysView.classList.add('hidden');
-                customView.classList.remove('hidden');
-                customBtn.className = "px-3.5 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-xs shadow transition";
-                sysBtn.className = "px-3.5 py-1.5 bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 rounded-lg text-xs transition";
-                processUserCustomFormulasAnalysis();
-            }
-        }
-
         function openBestBottomSumModal() {
             collectAndSaveDOMFormulas();
             const sheet = excelSheetsData[activeSheetId];
@@ -1436,7 +1466,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
                         <div class="flex items-center gap-2">
                             <span class="text-[11px] font-bold ${idx < 4 ? 'text-slate-900 bg-amber-400' : 'text-white bg-slate-600'} px-2 py-0.5 rounded shadow-sm">อันดับที่ ${idx + 1}</span>
-                            <span class="text-xs font-mono font-bold text-slate-800">สูตร: <strong class="text-[#1877F2] text-sm">${item.formula}</strong></span>
+                            <span class="text-xs font-mono font-bold text-slate-800">สูตร: <strong class="text-[#1877F2] text-sm">${escapeHtml(item.formula)}</strong></span>
                         </div>
                         <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">ความแม่นยำ: ${item.score.toFixed(1)}% (${item.hits}/${item.totalChecked} งวด)</span>
                     </div>
@@ -1611,7 +1641,7 @@
                     <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
                         <div class="flex items-center gap-2 flex-1 min-w-[200px]">
                             <span class="text-[11px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded shadow-sm shrink-0">สูตรสร้างเอง #${idx + 1}</span>
-                            <input type="text" id="editCustomFormulaInput_${item.formulaIdx}" value="${item.formula}" class="edit-custom-formula-input bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs font-mono font-bold text-emerald-800 w-36 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <input type="text" id="editCustomFormulaInput_${item.formulaIdx}" value="${escapeHtml(item.formula)}" class="edit-custom-formula-input bg-slate-50 border border-slate-300 rounded-lg px-2 py-1 text-xs font-mono font-bold text-emerald-800 w-36 focus:ring-2 focus:ring-emerald-500 outline-none">
                             <button onclick="updateSingleCustomFormula(${item.formulaIdx})" title="บันทึกการแก้ไขสูตรนี้" class="px-2 py-1 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg text-xs font-bold transition shrink-0">
                                 <i class="fa-solid fa-check"></i> บันทึก
                             </button>
@@ -1852,7 +1882,7 @@
             const index = container.children.length + 1;
             const rowId = `filter_input_${Date.now()}_${index}`;
             const div = document.createElement('div'); div.className = "flex items-center gap-1.5 min-w-0 w-full filter-row";
-            div.innerHTML = `<span class="shrink-0 text-xs text-slate-400 font-mono w-5 text-right">${index}.</span><input type="text" id="${rowId}" value="${value}" oninput="debounceAutoProcess()" placeholder="ชุดเลขเด่น ${index}" class="filter-input min-w-0 w-0 flex-1 px-2 py-1 border border-slate-200 rounded-lg text-xs font-medium"><button type="button" onclick="removeFilterRow(this)" aria-label="ลบชุดคัดกรอง" class="shrink-0 text-slate-500 hover:text-rose-600 p-1.5"><i class="fa-solid fa-xmark"></i></button>`;
+            div.innerHTML = `<span class="shrink-0 text-xs text-slate-400 font-mono w-5 text-right">${index}.</span><input type="text" id="${rowId}" value="${escapeHtml(value)}" oninput="debounceAutoProcess()" placeholder="ชุดเลขเด่น ${index}" class="filter-input min-w-0 w-0 flex-1 px-2 py-1 border border-slate-200 rounded-lg text-xs font-medium"><button type="button" onclick="removeFilterRow(this)" aria-label="ลบชุดคัดกรอง" class="shrink-0 text-slate-500 hover:text-rose-600 p-1.5"><i class="fa-solid fa-xmark"></i></button>`;
             container.appendChild(div); reindexFilterRows();
         }
 
@@ -1916,7 +1946,7 @@
             const index = container.children.length + 1;
             const rowId = `excel_main_input_${Date.now()}_${index}`;
             const div = document.createElement('div'); div.className = "flex items-center gap-1.5 min-w-0 w-full excel-main-row";
-            div.innerHTML = `<span class="shrink-0 text-xs text-slate-400 font-mono w-5 text-right">${index}.</span><input type="text" id="${rowId}" value="${value}" placeholder="เลขเด่นเอกเซล ${index}" class="excel-main-input min-w-0 w-0 flex-1 px-2 py-1 border border-emerald-200 bg-emerald-50/30 rounded-lg text-xs font-medium text-emerald-950 focus:ring-2 focus:ring-emerald-500 outline-none"><button type="button" onclick="removeExcelMainRow(this)" aria-label="ลบแถว" class="shrink-0 text-slate-500 hover:text-rose-600 p-1.5"><i class="fa-solid fa-xmark"></i></button>`;
+            div.innerHTML = `<span class="shrink-0 text-xs text-slate-400 font-mono w-5 text-right">${index}.</span><input type="text" id="${rowId}" value="${escapeHtml(value)}" placeholder="เลขเด่นเอกเซล ${index}" class="excel-main-input min-w-0 w-0 flex-1 px-2 py-1 border border-emerald-200 bg-emerald-50/30 rounded-lg text-xs font-medium text-emerald-950 focus:ring-2 focus:ring-emerald-500 outline-none"><button type="button" onclick="removeExcelMainRow(this)" aria-label="ลบแถว" class="shrink-0 text-slate-500 hover:text-rose-600 p-1.5"><i class="fa-solid fa-xmark"></i></button>`;
             container.appendChild(div); reindexExcelMainRows();
         }
 
@@ -2043,7 +2073,6 @@
             if (focusEl) focusEl.value = '';
             loadStandaloneExcelData(); addFilterRow('24680'); addFilterRow('13579');
         }
-        function clearAllData() { if (confirm('ล้างข้อมูลทั้งหมด?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); } }
 
         function getStoredPresets() {
     try {
@@ -2196,7 +2225,7 @@
         function loadFilterPresetsToSelect() {
             const select = document.getElementById('filterPresetSelect'); if(!select) return;
             const presets = getStoredFilterPresets(); select.innerHTML = '<option value="">-- เลือกชุดคัดกรองที่บันทึกไว้ --</option>';
-            for (let name in presets) select.innerHTML += `<option value="${name}">🔖 ${name}</option>`;
+            for (let name in presets) select.add(new Option('🔖 ' + name, name));
         }
         function loadFilterPreset() {
             const name = document.getElementById('filterPresetSelect').value; if (!name) return;
@@ -2259,47 +2288,55 @@
 
         function getAllBackupBundle() {
             collectAndSaveDOMFormulas();
+            captureActivePeriodData();
             return {
                 mainData: getCurrentFormState(),
                 presets: getStoredPresets(),
                 filterPresets: getStoredFilterPresets(),
                 excelSheetsData: excelSheetsData,
+                periodFolders: getStoredFolders(),
+                activePeriodFolder: getActivePeriodFolder(),
+                periodData: readPeriodDataStore(),
+                customFormulas: myCreatedCustomFormulas,
+                stepFormulas: myStepFormulas,
                 exportedAt: new Date().toLocaleString('th-TH')
             };
         }
 
+        // เขียนข้อมูลสำรองลงเครื่อง แล้วผู้เรียกต้องรีโหลดหน้า
         function applyBackupBundle(bundle) {
-    if (!bundle) return false;
-    if (bundle.periodFolders) {
-        localStorage.setItem(PERIOD_FOLDERS_KEY, JSON.stringify(bundle.periodFolders));
-    }
-    if (bundle.activePeriodFolder) {
-        localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, bundle.activePeriodFolder);
-    }
-    if (bundle.mainData) {
-        setFormState(bundle.mainData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(bundle.mainData));
-    }
-    if (bundle.presets) {
-        localStorage.setItem(PRESETS_KEY, JSON.stringify(bundle.presets));
-    }
-    if (bundle.filterPresets) {
-        localStorage.setItem(FILTER_PRESETS_KEY, JSON.stringify(bundle.filterPresets));
-        loadFilterPresetsToSelect();
-    }
-    if (bundle.excelSheetsData) {
-        excelSheetsData = bundle.excelSheetsData;
-        localStorage.setItem(EXCEL_SHEETS_KEY, JSON.stringify(bundle.excelSheetsData));
-        renderSubTabsBar();
-        loadActiveSheetContent();
-    }
-    
-    refreshPeriodFolderSelect();
-    loadPresetsToSelect();
-    autoProcess();
-    renderPresetPairCollisionSummary();
-    return true;
-}
+            if (!bundle || typeof bundle !== 'object' || !(bundle.mainData || bundle.periodData || bundle.excelSheetsData)) return false;
+            const put = (key, value) => localStorage.setItem(key, JSON.stringify(value));
+            if (bundle.periodFolders) put(PERIOD_FOLDERS_KEY, bundle.periodFolders);
+            if (bundle.activePeriodFolder) localStorage.setItem(ACTIVE_PERIOD_FOLDER_KEY, bundle.activePeriodFolder);
+            const active = getActivePeriodFolder();
+            if (bundle.presets && !bundle.periodFolders) put(PERIOD_FOLDERS_KEY, { ...getStoredFolders(), [active]: bundle.presets });
+            const store = bundle.periodData || readPeriodDataStore();
+            const main = bundle.mainData;
+            if (main) {
+                put(STORAGE_KEY, main);
+                put(EXCEL_STANDALONE_KEY, main.excelMainInputs || []);
+                if (!bundle.periodData) {
+                    const { excludeInput, sumPointsInput, sumPointTop, sumPointMid, sumPointLow, focusPairsInput } = main;
+                    store[active] = { ...(store[active] || {}), mainData: main,
+                        section2Data: { excludeInput, sumPointsInput, sumPointTop, sumPointMid, sumPointLow, focusPairsInput },
+                        excelStandaloneRows: main.excelMainInputs || [] };
+                }
+            }
+            if (bundle.filterPresets) {
+                put(FILTER_PRESETS_KEY, bundle.filterPresets);
+                if (!bundle.periodData) store[active] = { ...(store[active] || {}), filterPresets: bundle.filterPresets };
+            }
+            put(PERIOD_DATA_KEY, store);
+            if (bundle.excelSheetsData) {
+                put(EXCEL_SHEETS_KEY, bundle.excelSheetsData);
+                const first = Object.values(bundle.excelSheetsData)[0];
+                if (first && typeof first.history === 'string') localStorage.setItem(SHARED_HISTORY_KEY, first.history);
+            }
+            if (Array.isArray(bundle.customFormulas)) put(CUSTOM_USER_FORMULAS_KEY, bundle.customFormulas);
+            if (Array.isArray(bundle.stepFormulas)) put(STEP_USER_FORMULAS_KEY, bundle.stepFormulas);
+            return true;
+        }
 
         function exportAllDataToFile() {
             const bundle = getAllBackupBundle();
@@ -2329,8 +2366,10 @@
             reader.onload = function(e) {
                 try {
                     const bundle = JSON.parse(e.target.result);
+                    if (!confirm('ข้อมูลในไฟล์จะเขียนทับข้อมูลในเครื่อง ต้องการนำเข้าหรือไม่?')) return;
                     if (applyBackupBundle(bundle)) {
-                        showToast('นำเข้าข้อมูลจากไฟล์สำรองสำเร็จ!');
+                        alert('นำเข้าข้อมูลจากไฟล์สำรองสำเร็จ!');
+                        location.reload();
                     } else {
                         alert('รูปแบบไฟล์ไม่ถูกต้อง');
                     }
@@ -2568,17 +2607,37 @@
             openShareModal();
         }
 
+        function textSignature(text) {
+            let h = 2166136261;
+            for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 16777619);
+            return (h >>> 0).toString(36) + '-' + text.length;
+        }
+        function getSeenRemote() {
+            try { return JSON.parse(localStorage.getItem(REMOTE_SEEN_KEY) || '[]'); } catch (e) { return []; }
+        }
+        function markRemoteSeen(signature) {
+            localStorage.setItem(REMOTE_SEEN_KEY, JSON.stringify([signature, ...getSeenRemote().filter(x => x !== signature)].slice(0, 20)));
+        }
+
         async function autoLoadJsonFromGitHub() {
             try {
-                const jsonFileUrl = 'data.json?t=' + new Date().getTime();
-                const response = await fetch(jsonFileUrl);
+                const response = await fetch('data.json?t=' + Date.now(), { cache: 'no-store' });
                 if (!response.ok) return;
-                const remoteBundle = await response.json();
-                if (remoteBundle && remoteBundle.mainData) {
-                    applyBackupBundle(remoteBundle);
+                const text = await response.text();
+                const remoteBundle = JSON.parse(text);
+                const signature = textSignature(text);
+                // โหลดเฉพาะเมื่อ data.json เป็นชุดใหม่ และไม่ทับข้อมูลในเครื่องโดยไม่ถาม
+                if (!remoteBundle || !remoteBundle.mainData || getSeenRemote().includes(signature)) return;
+                if (HAD_LOCAL_DATA && !confirm('พบข้อมูลใหม่จาก GitHub (' + (remoteBundle.exportedAt || 'ไม่ทราบวันที่') + ')\n\nตกลง = ใช้ข้อมูลจาก GitHub ทับข้อมูลในเครื่อง\nยกเลิก = เก็บข้อมูลในเครื่องไว้')) {
+                    markRemoteSeen(signature);
+                    return;
+                }
+                if (applyBackupBundle(remoteBundle)) {
+                    markRemoteSeen(signature);
+                    location.reload();
                 }
             } catch (err) {
-                console.log('โหมดออฟไลน์: ใช้ข้อมูลในเครื่อง');
+                console.log('ไม่ได้โหลด data.json ใช้ข้อมูลในเครื่อง', err);
             }
         }
 
@@ -3046,33 +3105,6 @@ function parseAndApplyMainTargetVoice(text) {
     }
 }
 
-function saveEverythingToJson() {
-    try {
-        alert("กำลังประมวลผลข้อมูลเพื่อเซฟไฟล์...");
-        const fullDataBackup = {
-            exportTimestamp: new Date().toISOString(),
-            sheetsData: typeof excelSheetsData !== 'undefined' ? excelSheetsData : {},
-            localStorageBackup: { ...localStorage }
-        };
-        const jsonString = JSON.stringify(fullDataBackup, null, 2);
-        const blob = new Blob([jsonString], { type: "application/json;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const downloadAnchor = document.createElement('a');
-        downloadAnchor.href = url;
-        downloadAnchor.download = "Lottery_Backup.json";
-        document.body.appendChild(downloadAnchor);
-        downloadAnchor.click();
-        setTimeout(() => {
-            document.body.removeChild(downloadAnchor);
-            URL.revokeObjectURL(url);
-        }, 100);
-        alert("เซฟสำเร็จเรียบร้อย! ไปดูที่โฟลเดอร์ Download ได้เลยค่ะ");
-    } catch (err) {
-        alert("เกิดข้อผิดพลาด: " + err.message);
-        console.error(err);
-    }
-}
-
 const GITHUB_CONFIG = {
     owner: "onizukath-collab",
     repo: "Thai-LOT-Fomula-Down",
@@ -3081,55 +3113,47 @@ const GITHUB_CONFIG = {
 };
 
 async function saveDirectToGitHub() {
-    const appData = getAllBackupBundle();
-    appData.periodFolders = getStoredFolders();
-    appData.activePeriodFolder = getActivePeriodFolder();
-    
-    const jsonString = JSON.stringify(appData, null, 2);
+    const jsonString = JSON.stringify(getAllBackupBundle(), null, 2);
     const contentEncoded = btoa(unescape(encodeURIComponent(jsonString)));
 
-    const token = localStorage.getItem('github_token') || prompt("กรุณากรอก GitHub Personal Access Token (classic):");
+    const stored = localStorage.getItem('github_token');
+    const token = (stored || prompt("กรุณากรอก GitHub Personal Access Token:") || '').trim();
     if (!token) return;
-    localStorage.setItem('github_token', token);
 
     const url = `https://api.github.com/repos/${GITHUB_CONFIG.owner}/${GITHUB_CONFIG.repo}/contents/${GITHUB_CONFIG.filePath}`;
+    const headers = { "Authorization": `Bearer ${token}` };
+    const fail = async (res) => {
+        if (res.status === 401 || res.status === 403) {
+            localStorage.removeItem('github_token');
+            alert("Token ใช้ไม่ได้หรือไม่มีสิทธิ์ กดเซฟอีกครั้งเพื่อกรอกใหม่ (" + res.status + ")");
+            return;
+        }
+        const err = await res.json().catch(() => ({}));
+        alert("บันทึกไม่สำเร็จ: " + (err.message || res.status));
+    };
 
     try {
-        let sha = "";
-        const getRes = await fetch(url, {
-            headers: { "Authorization": `token ${token}` }
-        });
-        if (getRes.ok) {
-            const fileData = await getRes.json();
-            sha = fileData.sha;
-        }
+        const getRes = await fetch(`${url}?ref=${GITHUB_CONFIG.branch}`, { headers, cache: 'no-store' });
+        if (!getRes.ok && getRes.status !== 404) return fail(getRes);
+        const sha = getRes.ok ? (await getRes.json()).sha : undefined;
 
         const response = await fetch(url, {
             method: "PUT",
-            headers: {
-                "Authorization": `token ${token}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                message: "Auto backup data.json from Web App",
-                content: contentEncoded,
-                sha: sha ? sha : undefined,
-                branch: GITHUB_CONFIG.branch
-            })
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify({ message: "Auto backup data.json from Web App", content: contentEncoded, sha, branch: GITHUB_CONFIG.branch })
         });
+        if (!response.ok) return fail(response);
 
-        if (response.ok) {
-            showToast("บันทึกข้อมูลทั้งหมดลง GitHub สำเร็จ!");
-        } else {
-            const err = await response.json();
-            alert("บันทึกไม่สำเร็จ: " + (err.message || response.statusText));
-        }
+        localStorage.setItem('github_token', token);
+        markRemoteSeen(textSignature(jsonString));
+        showToast("บันทึกข้อมูลทั้งหมดลง GitHub สำเร็จ!");
     } catch (error) {
         alert("เกิดข้อผิดพลาดในการเชื่อมต่อ: " + error.message);
     }
 }
 
 function clearGitHubToken() {
+    if (!confirm("ลบรหัส Token ออกจากเครื่องนี้?")) return;
     localStorage.removeItem('github_token');
     localStorage.removeItem('gh_personal_token');
     alert("ลบรหัส Token จากเครื่องเรียบร้อยค่ะ");
@@ -4058,7 +4082,7 @@ function evalStepFormulaStr(formulaStr, d, steps = [0, 1, 2, 3, 4, 5]) {
         .toUpperCase()
         .replace(/P(\d+)/g, (match, p1) => getD(parseInt(p1, 10)));
     try {
-        let baseSum = Math.abs(parseInt(eval(expr), 10)) % 10;
+        let baseSum = Math.abs(parseInt(safeMath(expr), 10)) % 10;
         return steps.map(s => (baseSum + s) % 10).join('');
     } catch (e) { return '------'; }
 }
@@ -4171,7 +4195,7 @@ function processStepFormulasAnalysis() {
         div.className = "p-3 bg-white border border-slate-200 rounded-xl space-y-2 shadow-sm";
         div.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 border-b pb-1.5">
-                <span class="text-xs font-mono font-bold text-indigo-800">สูตร #${idx + 1}: ${item.formula}</span>
+                <span class="text-xs font-mono font-bold text-indigo-800">สูตร #${idx + 1}: ${escapeHtml(item.formula)}</span>
                 <div class="flex items-center gap-2">
                     <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">แม่นยำ: ${score.toFixed(1)}% (${hits}/${totalChecked})</span>
                     <button onclick="removeStepCustomFormula(${idx})" class="px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-600 rounded-lg text-xs"><i class="fa-solid fa-trash-can"></i></button>
@@ -5343,6 +5367,73 @@ async function copyPairRankingReport() {
       app.appendChild(secEl);
     });
 })();
+</script>
+<script>
+// เปลี่ยนไอคอนจากรูปในเครื่อง
+const ICON_KEY = 'cherry_custom_icon_v1';
+const ICON_CACHE = 'cherry-user-icons';
+
+async function storeIconInCache(dataUrl192, dataUrl512) {
+    if (!('caches' in window)) return;
+    const cache = await caches.open(ICON_CACHE);
+    for (const [name, url] of [['icon-192.png', dataUrl192], ['icon-512.png', dataUrl512]]) {
+        const blob = await (await fetch(url)).blob();
+        await cache.put(new URL(name, location.href).href, new Response(blob, { headers: { 'Content-Type': 'image/png' } }));
+    }
+}
+
+function showAppIcon(icon) {
+    document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach(link => {
+        if (!link.dataset.original) link.dataset.original = link.getAttribute('href');
+        link.href = icon ? (link.sizes.value === '192x192' ? icon.small : icon.large) : link.dataset.original;
+    });
+    const preview = document.getElementById('appIconPreview');
+    if (preview) preview.src = icon ? icon.small : './icon-192.png';
+}
+
+function resizeSquare(img, size) {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = size;
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    canvas.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/png');
+}
+
+function changeAppIcon(event) {
+    const file = event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = async () => {
+        const icon = { small: resizeSquare(img, 192), large: resizeSquare(img, 512) };
+        URL.revokeObjectURL(url);
+        try {
+            localStorage.setItem(ICON_KEY, JSON.stringify(icon));
+        } catch (e) {
+            alert('พื้นที่จัดเก็บไม่พอ ลองใช้รูปที่เรียบง่ายกว่านี้');
+            return;
+        }
+        showAppIcon(icon);
+        await storeIconInCache(icon.small, icon.large).catch(console.warn);
+        alert('เปลี่ยนไอคอนแล้ว\nถ้าติดตั้งแอปไว้บนหน้าจอโฮม ให้ลบทางลัดเดิมแล้วเพิ่มใหม่');
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); alert('เปิดรูปนี้ไม่ได้ กรุณาเลือกรูป JPG หรือ PNG'); };
+    img.src = url;
+}
+
+async function resetAppIcon() {
+    localStorage.removeItem(ICON_KEY);
+    if ('caches' in window) await caches.delete(ICON_CACHE);
+    showAppIcon(null);
+}
+
+try {
+    const savedIcon = JSON.parse(localStorage.getItem(ICON_KEY) || 'null');
+    if (savedIcon) { showAppIcon(savedIcon); storeIconInCache(savedIcon.small, savedIcon.large).catch(console.warn); }
+} catch (e) {}
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
 </script>
 </body>
 </html>
