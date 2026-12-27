@@ -5792,19 +5792,29 @@ function finderSendFilter(digits) {
 // ---- หน้าของ Claude: รวมสูตรที่ค้นได้ แล้วจัดคู่เลขที่ชนมากสุด 3 ระดับ ----
 const CLAUDE_FORMULAS_KEY = 'cherry_claude_formulas_v1';
 const CLAUDE_DEFAULT_FORMULAS = [
-    ['any', 'P1+P2'], ['any', 'P7+P12+P17+7'], ['any', 'P8+P8+P15+4'],
+    ['any', 'P1+P2'], ['any', 'P7+P12+P17+7'], ['any', 'P8+P8+P15+4'], ['any', 'P9+P12+P12+7'],
+    ['any', 'P1+P16+P20+1'], ['any', 'P2+P5+P14+1'], ['any', 'P3+P10+P19+7'],
+    ['any', 'P6+P11+P18+3'], ['any', 'P6+P14+P19+9'], ['any', 'P8+P11+P20+4'],
     ['sum', 'P3+P3+5'], ['sum', 'P3+P5+P14+6'], ['sum', 'P3+P7+P18+5'],
     ['three', 'P1+P5+P13+7'], ['three', 'P4+P4+P4+9'], ['three', 'P5+P8+P8+6']
 ].map(([mode, formula]) => ({ mode, formula, on: true }));
 const CLAUDE_MODE_NAMES = { any: 'เลขเด่น 5 ตัว', sum: 'แต้มรวม 7 แต้ม', three: '3 ตัวมา 1 ตัว' };
 const CLAUDE_MODES = ['any', 'sum', 'three'];
+const CLAUDE_COUNTS = { any: 10, sum: 3, three: 3 }; // จำนวนสูตรต่อแบบ
 let claudeLevelNumbers = [];
 
 function getClaudeFormulas() {
     try {
         const saved = JSON.parse(localStorage.getItem(CLAUDE_FORMULAS_KEY) || 'null');
         const valid = Array.isArray(saved) ? saved.filter(f => f && CLAUDE_MODES.includes(f.mode) && /^[P0-9+]+$/.test(f.formula)) : [];
-        if (valid.length) return valid.map(f => ({ mode: f.mode, formula: f.formula, on: f.on !== false }));
+        if (valid.length) {
+            const list = valid.map(f => ({ mode: f.mode, formula: f.formula, on: f.on !== false }));
+            // ข้อมูลที่บันทึกจากรุ่นก่อนมีสูตรน้อยกว่า ให้เติมจนครบ
+            for (const f of CLAUDE_DEFAULT_FORMULAS) {
+                if (list.filter(x => x.mode === f.mode).length < CLAUDE_COUNTS[f.mode] && !list.some(x => x.mode === f.mode && x.formula === f.formula)) list.push({ ...f });
+            }
+            return list;
+        }
     } catch (e) {}
     return CLAUDE_DEFAULT_FORMULAS.map(f => ({ ...f }));
 }
@@ -5912,7 +5922,7 @@ function renderClaudePage() {
                 <span class="block text-[11px] text-slate-600">ย้อนหลัง ${hits}/${pairs.length} · งวดถัดไป <b class="font-mono text-rose-600">${next}</b></span></span>
             </label>`;
         }).join('');
-        return `<div class="space-y-1.5"><div class="text-xs font-bold text-orange-900">${CLAUDE_MODE_NAMES[mode]} (เดาสุ่มเข้า ${Math.round(cfg.chance * 100)}%)</div>${rows}</div>`;
+        return `<div class="space-y-1.5"><div class="text-xs font-bold text-orange-900">${CLAUDE_MODE_NAMES[mode]} · ${formulas.filter(f => f.mode === mode).length} สูตร (เดาสุ่มเข้า ${Math.round(cfg.chance * 100)}%)</div>${rows}</div>`;
     }).join('');
 }
 
@@ -5941,14 +5951,15 @@ function claudeSearchSpace(pairs) {
     const combos = finderCombos(3);
     return { combos, bases: combos.map(combo => Uint8Array.from(pairs, p => combo.reduce((sum, k) => sum + p.prev[k], 0) % 10)) };
 }
-// 3 สูตรที่เข้ามากที่สุด ถ้าเท่ากันเลือกสูตรสั้นก่อน
-function claudeTopThree(hits, combos) {
+// สูตรที่เข้ามากที่สุดตามจำนวนที่ขอ ถ้าเท่ากันเลือกสูตรสั้นก่อน
+function claudeTopFormulas(hits, combos, count) {
     const best = [];
     for (let i = 0; i < hits.length; i++) {
+        if (best.length === count && hits[i] < best[count - 1][0]) continue;
         const item = [hits[i], combos[Math.floor(i / 10)].length, i];
         best.push(item);
         best.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
-        if (best.length > 3) best.pop();
+        if (best.length > count) best.pop();
     }
     return best.map(x => x[2]);
 }
@@ -5964,7 +5975,7 @@ async function claudeFindNewFormulas() {
         const results = pairs.map(p => [p.t, p.u]);
         saveClaudeFormulas(CLAUDE_MODES.flatMap(mode => {
             const hits = finderCount(bases, pairs, results, FINDER_MODES[mode].hit, 0, pairs.length);
-            return claudeTopThree(hits, combos).map(i => ({
+            return claudeTopFormulas(hits, combos, CLAUDE_COUNTS[mode]).map(i => ({
                 mode, on: true,
                 formula: combos[Math.floor(i / 10)].map(k => 'P' + (k + 1)).join('+') + (i % 10 ? '+' + i % 10 : '')
             }));
@@ -5991,7 +6002,7 @@ async function claudeForwardTest() {
         const won = [0, 0, 0], size = [0, 0, 0];
         const n = pairs.length - from;
         for (let i = from; i < pairs.length; i++) {
-            const starts = CLAUDE_MODES.flatMap(mode => claudeTopThree(hits[mode], combos).map(id => [mode, (bases[Math.floor(id / 10)][i] + id % 10) % 10]));
+            const starts = CLAUDE_MODES.flatMap(mode => claudeTopFormulas(hits[mode], combos, CLAUDE_COUNTS[mode]).map(id => [mode, (bases[Math.floor(id / 10)][i] + id % 10) % 10]));
             const { score, levels } = claudeRank(starts);
             levels.forEach((level, k) => {
                 size[k] += score.filter(v => v === level).length;
