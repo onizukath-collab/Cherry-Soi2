@@ -119,6 +119,8 @@
             </button>
         </div>
 
+        <button id="tabClaudeBtn" type="button" onclick="switchPageTab('claude')" class="w-full py-3 rounded-2xl font-bold text-sm sm:text-base bg-orange-100 text-orange-900 shadow-sm">🤖 หน้าของ Claude · คู่เลขชนมากสุด 3 ระดับ</button>
+
         <!-- ========================================== -->
         <!-- TAB 1: หน้าหลัก & จับคู่ตัวเลข -->
         <!-- ========================================== -->
@@ -592,6 +594,7 @@
                                     <option value="any">5 หลัก เข้าอย่างน้อย 1 ตัว</option>
                                     <option value="both">7 หลัก เข้าทั้ง 2 ตัว</option>
                                     <option value="sum">7 หลัก เข้าแต้มรวม</option>
+                                    <option value="three">3 ตัวมา 1 ตัว</option>
                                 </select>
                             </label>
                             <label class="font-semibold text-slate-700">จำนวน P ในสูตร
@@ -636,6 +639,38 @@
                         </div>
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- หน้าของ Claude -->
+        <!-- ========================================== -->
+        <div id="pageClaude" class="space-y-4 hidden">
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                <div>
+                    <h2 class="text-lg font-bold text-orange-900">🤖 หน้าของ Claude</h2>
+                    <p class="text-xs text-slate-600">รวมสูตรที่ Claude ค้นได้ แล้วนับว่าเลข 2 ตัวล่างแต่ละคู่ชนกี่สูตร</p>
+                </div>
+                <div id="claudeLastDraw" class="text-xs font-semibold text-slate-700"></div>
+                <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                    <input type="checkbox" id="claudeMainOnly" onchange="renderClaudePage()" class="w-5 h-5"> แสดงเฉพาะคู่ที่ผ่านหน้าหลักด้วย
+                </label>
+                <div id="claudeLevels" class="space-y-3"></div>
+                <p class="text-[11px] text-slate-600">อันดับมาจากจำนวนสูตรที่ชน ไม่ใช่โอกาสถูกจริง ผลสลากสุ่มอิสระ ทุกเลขมีโอกาส 1 ใน 100 เท่ากัน</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-800">สูตรที่ใช้ (แตะเพื่อเปิด/ปิด)</h3>
+                <div id="claudeFormulas" class="space-y-3"></div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="claudeRefreshBtn" onclick="claudeFindNewFormulas()" class="px-3 py-2 bg-orange-600 text-white rounded-lg text-xs font-bold disabled:opacity-60">ค้นสูตรใหม่จากสถิติล่าสุด</button>
+                    <button type="button" onclick="claudeResetFormulas()" class="px-3 py-2 bg-slate-200 text-slate-800 rounded-lg text-xs font-bold">กลับไปใช้ชุดแรก</button>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-800">ทดสอบแบบทายล่วงหน้า</h3>
+                <p class="text-xs text-slate-600">ทุกงวดใช้เฉพาะผลก่อนหน้าเลือกสูตรใหม่ แล้วดูว่าเลขที่ออกจริงอยู่ระดับไหน</p>
+                <button type="button" id="claudeTestBtn" onclick="claudeForwardTest()" class="px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold disabled:opacity-60">เริ่มทดสอบ</button>
+                <div id="claudeTestResult" class="text-xs text-slate-800"></div>
             </div>
         </div>
 
@@ -985,6 +1020,12 @@
             document.getElementById('pageCustomEngine').classList.add('hidden');
             const dpPage = document.getElementById('pageDailyPower');
             if (dpPage) dpPage.classList.add('hidden');
+            const claudePage = document.getElementById('pageClaude');
+            claudePage.classList.toggle('hidden', tab !== 'claude');
+            const claudeBtn = document.getElementById('tabClaudeBtn');
+            ['bg-orange-600', 'text-white'].forEach(c => claudeBtn.classList.toggle(c, tab === 'claude'));
+            ['bg-orange-100', 'text-orange-900'].forEach(c => claudeBtn.classList.toggle(c, tab !== 'claude'));
+            if (tab === 'claude') renderClaudePage();
 
             document.getElementById('tabMainBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
             document.getElementById('tabCustomEngineBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
@@ -2349,6 +2390,7 @@
                 periodData: readPeriodDataStore(),
                 customFormulas: myCreatedCustomFormulas,
                 stepFormulas: myStepFormulas,
+                claudeFormulas: getClaudeFormulas(),
                 exportedAt: new Date().toLocaleString('th-TH')
             };
         }
@@ -2384,6 +2426,7 @@
                 if (first && typeof first.history === 'string') localStorage.setItem(SHARED_HISTORY_KEY, first.history);
             }
             if (Array.isArray(bundle.customFormulas)) put(CUSTOM_USER_FORMULAS_KEY, bundle.customFormulas);
+            if (Array.isArray(bundle.claudeFormulas)) put(CLAUDE_FORMULAS_KEY, bundle.claudeFormulas);
             if (Array.isArray(bundle.stepFormulas)) put(STEP_USER_FORMULAS_KEY, bundle.stepFormulas);
             return true;
         }
@@ -5576,7 +5619,8 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').ca
 const FINDER_MODES = {
     any: { len: 5, chance: 0.75, hit: (r, t, u) => (t - r + 10) % 10 < 5 || (u - r + 10) % 10 < 5 },
     both: { len: 7, chance: 0.49, hit: (r, t, u) => (t - r + 10) % 10 < 7 && (u - r + 10) % 10 < 7 },
-    sum: { len: 7, chance: 0.7, hit: (r, t, u) => (t + u - r + 10) % 10 < 7 }
+    sum: { len: 7, chance: 0.7, hit: (r, t, u) => (t + u - r + 10) % 10 < 7 },
+    three: { len: 3, chance: 0.51, hit: (r, t, u) => (t - r + 10) % 10 < 3 || (u - r + 10) % 10 < 3 }
 };
 const FINDER_TEST_DRAWS = 12;
 
@@ -5666,7 +5710,7 @@ async function runFormulaFinder() {
             const score = byTotal
                 ? `ย้อนหลัง <b>${total(i)}/${n}</b> (${Math.round(total(i) / n * 100)}%)`
                 : `งวดเก่า <b>${train[i]}/${split}</b> · งวดทดสอบ <b>${test[i]}/${FINDER_TEST_DRAWS}</b>`;
-            const send = mode === 'any' ? `<button type="button" onclick="finderSendFilter('${next}')" class="px-2 py-1.5 bg-amber-500 text-slate-950 rounded-lg font-bold">ส่งเข้าคัดกรอง</button>` : '';
+            const send = mode === 'any' || mode === 'three' ? `<button type="button" onclick="finderSendFilter('${next}')" class="px-2 py-1.5 bg-amber-500 text-slate-950 rounded-lg font-bold">ส่งเข้าคัดกรอง</button>` : '';
             return `<div class="p-2 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
                 <div class="font-mono font-bold text-sm text-indigo-900">${rank + 1}. ${formula}</div>
                 <div class="text-slate-700">${score}</div>
@@ -5720,6 +5764,185 @@ function finderSendFilter(digits) {
     addFilterRow(digits);
     autoProcess();
     showToast('ส่งเข้าชุดคัดกรองหน้าหลักแล้ว');
+}
+</script>
+<script>
+// ---- หน้าของ Claude: รวมสูตรที่ค้นได้ แล้วจัดคู่เลขที่ชนมากสุด 3 ระดับ ----
+const CLAUDE_FORMULAS_KEY = 'cherry_claude_formulas_v1';
+const CLAUDE_DEFAULT_FORMULAS = [
+    ['any', 'P1+P2'], ['any', 'P7+P12+P17+7'], ['any', 'P8+P8+P15+4'],
+    ['sum', 'P3+P3+5'], ['sum', 'P3+P5+P14+6'], ['sum', 'P3+P7+P18+5'],
+    ['three', 'P1+P5+P13+7'], ['three', 'P4+P4+P4+9'], ['three', 'P5+P8+P8+6']
+].map(([mode, formula]) => ({ mode, formula, on: true }));
+const CLAUDE_MODE_NAMES = { any: 'เลขเด่น 5 ตัว', sum: 'แต้มรวม 7 แต้ม', three: '3 ตัวมา 1 ตัว' };
+const CLAUDE_MODES = ['any', 'sum', 'three'];
+let claudeLevelNumbers = [];
+
+function getClaudeFormulas() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(CLAUDE_FORMULAS_KEY) || 'null');
+        const valid = Array.isArray(saved) ? saved.filter(f => f && CLAUDE_MODES.includes(f.mode) && /^[P0-9+]+$/.test(f.formula)) : [];
+        if (valid.length) return valid.map(f => ({ mode: f.mode, formula: f.formula, on: f.on !== false }));
+    } catch (e) {}
+    return CLAUDE_DEFAULT_FORMULAS.map(f => ({ ...f }));
+}
+function saveClaudeFormulas(list) { localStorage.setItem(CLAUDE_FORMULAS_KEY, JSON.stringify(list)); }
+
+function claudeStart(formula, digits) { return Number(evalSingleFormulaStr(formula, digits, 1)); }
+
+// starts = [[mode, เลขเริ่ม], ...] คืนจำนวนสูตรที่ชนของเลข 00-99 และ 3 ระดับบนสุด
+function claudeRank(starts) {
+    const score = Array.from({ length: 100 }, (_, n) => starts.filter(([mode, r]) => FINDER_MODES[mode].hit(r, Math.floor(n / 10), n % 10)).length);
+    const levels = [...new Set(score)].filter(v => v > 0).sort((a, b) => b - a).slice(0, 3);
+    return { score, levels };
+}
+
+function renderClaudePage() {
+    const { pairs, last } = finderReadDraws();
+    const box = document.getElementById('claudeLevels');
+    const formulas = getClaudeFormulas();
+    const two = n => String(n).padStart(2, '0');
+    claudeLevelNumbers = [];
+    if (!last || last.length < 20) {
+        box.innerHTML = '<p class="text-sm text-rose-600">งวดล่าสุดต้องมีเลขครบ 20 หลัก</p>';
+    } else {
+        document.getElementById('claudeLastDraw').textContent = `คิดจากงวดล่าสุด: ${last.slice(0, 6).join('')} / ${last.slice(6, 8).join('')}`;
+        const active = formulas.filter(f => f.on);
+        const { score, levels } = claudeRank(active.map(f => [f.mode, claudeStart(f.formula, last)]));
+        const passed = document.getElementById('claudeMainOnly').checked ? new Set(getPassedShareNumbers()) : null;
+        const styles = ['bg-amber-100 border-amber-400', 'bg-sky-50 border-sky-300', 'bg-slate-50 border-slate-300'];
+        const names = ['ชนมากที่สุด', 'รองลงมา', 'ระดับสาม'];
+        box.innerHTML = levels.length ? levels.map((level, i) => {
+            const chips = [];
+            const numbers = [];
+            for (let a = 0; a <= 9; a++) for (let b = a; b <= 9; b++) {
+                const n = a * 10 + b, rev = b * 10 + a;
+                if (score[n] !== level) continue;
+                if (passed && !passed.has(two(n)) && !passed.has(two(rev))) continue;
+                numbers.push(two(n));
+                if (rev !== n) numbers.push(two(rev));
+                chips.push(`<span class="px-2 py-1 bg-white border border-slate-300 rounded-lg font-mono font-bold text-sm text-slate-900">${two(n)}${rev !== n ? '-' + two(rev) : ''}</span>`);
+            }
+            claudeLevelNumbers.push(numbers);
+            return `<div class="p-3 rounded-xl border-2 ${styles[i]} space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="text-sm font-bold text-slate-900">ระดับ ${i + 1}: ${names[i]}<div class="text-xs font-semibold text-slate-600">ชน ${level} จาก ${active.length} สูตร · ${numbers.length} เลข</div></div>
+                    <button type="button" onclick="copyClaudeLevel(${i})" class="shrink-0 px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-bold">คัดลอก</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5">${chips.join('') || '<span class="text-xs text-slate-500">ไม่มีคู่ที่ผ่านหน้าหลัก</span>'}</div>
+            </div>`;
+        }).join('') : '<p class="text-sm text-slate-600">เปิดอย่างน้อย 1 สูตร</p>';
+    }
+
+    document.getElementById('claudeFormulas').innerHTML = CLAUDE_MODES.map(mode => {
+        const cfg = FINDER_MODES[mode];
+        const rows = formulas.map((f, i) => {
+            if (f.mode !== mode) return '';
+            const hits = pairs.filter(p => cfg.hit(claudeStart(f.formula, p.prev), p.t, p.u)).length;
+            const next = last && last.length >= 20 ? evalSingleFormulaStr(f.formula, last, cfg.len) : '-';
+            return `<label class="flex items-center gap-2 p-2 rounded-lg border border-slate-200 ${f.on ? 'bg-orange-50' : 'bg-slate-50 opacity-60'}">
+                <input type="checkbox" ${f.on ? 'checked' : ''} onchange="toggleClaudeFormula(${i})" class="w-5 h-5 shrink-0">
+                <span class="flex-1 min-w-0"><span class="block font-mono font-bold text-sm text-slate-900">${f.formula}</span>
+                <span class="block text-[11px] text-slate-600">ย้อนหลัง ${hits}/${pairs.length} · งวดถัดไป <b class="font-mono text-rose-600">${next}</b></span></span>
+            </label>`;
+        }).join('');
+        return `<div class="space-y-1.5"><div class="text-xs font-bold text-orange-900">${CLAUDE_MODE_NAMES[mode]} (เดาสุ่มเข้า ${Math.round(cfg.chance * 100)}%)</div>${rows}</div>`;
+    }).join('');
+}
+
+function toggleClaudeFormula(index) {
+    const list = getClaudeFormulas();
+    list[index].on = !list[index].on;
+    saveClaudeFormulas(list);
+    renderClaudePage();
+}
+function claudeResetFormulas() {
+    localStorage.removeItem(CLAUDE_FORMULAS_KEY);
+    renderClaudePage();
+}
+async function copyClaudeLevel(index) {
+    const numbers = claudeLevelNumbers[index] || [];
+    if (!numbers.length) { showToast('ไม่มีเลขให้คัดลอก'); return; }
+    try {
+        await navigator.clipboard.writeText(numbers.join(' '));
+        showToast(`คัดลอก ${numbers.length} เลขแล้ว`);
+    } catch (e) {
+        prompt('คัดลอกเลขชุดนี้', numbers.join(' '));
+    }
+}
+
+function claudeSearchSpace(pairs) {
+    const combos = finderCombos(3);
+    return { combos, bases: combos.map(combo => Uint8Array.from(pairs, p => combo.reduce((sum, k) => sum + p.prev[k], 0) % 10)) };
+}
+// 3 สูตรที่เข้ามากที่สุด ถ้าเท่ากันเลือกสูตรสั้นก่อน
+function claudeTopThree(hits, combos) {
+    const best = [];
+    for (let i = 0; i < hits.length; i++) {
+        const item = [hits[i], combos[Math.floor(i / 10)].length, i];
+        best.push(item);
+        best.sort((a, b) => b[0] - a[0] || a[1] - b[1] || a[2] - b[2]);
+        if (best.length > 3) best.pop();
+    }
+    return best.map(x => x[2]);
+}
+
+async function claudeFindNewFormulas() {
+    const { pairs } = finderReadDraws();
+    if (pairs.length < 24) { showToast('ต้องมีสถิติอย่างน้อย 25 งวด'); return; }
+    const btn = document.getElementById('claudeRefreshBtn');
+    btn.disabled = true;
+    await new Promise(resolve => setTimeout(resolve, 30));
+    try {
+        const { combos, bases } = claudeSearchSpace(pairs);
+        const results = pairs.map(p => [p.t, p.u]);
+        saveClaudeFormulas(CLAUDE_MODES.flatMap(mode => {
+            const hits = finderCount(bases, pairs, results, FINDER_MODES[mode].hit, 0, pairs.length);
+            return claudeTopThree(hits, combos).map(i => ({
+                mode, on: true,
+                formula: combos[Math.floor(i / 10)].map(k => 'P' + (k + 1)).join('+') + (i % 10 ? '+' + i % 10 : '')
+            }));
+        }));
+        renderClaudePage();
+        showToast('เปลี่ยนเป็นสูตรที่ค้นใหม่แล้ว');
+    } finally { btn.disabled = false; }
+}
+
+async function claudeForwardTest() {
+    const box = document.getElementById('claudeTestResult');
+    const btn = document.getElementById('claudeTestBtn');
+    const { pairs } = finderReadDraws();
+    const from = 20;
+    if (pairs.length < from + 5) { box.textContent = 'ต้องมีสถิติอย่างน้อย 26 งวด'; return; }
+    btn.disabled = true;
+    box.textContent = 'กำลังทดสอบ...';
+    await new Promise(resolve => setTimeout(resolve, 30));
+    try {
+        const { combos, bases } = claudeSearchSpace(pairs);
+        const results = pairs.map(p => [p.t, p.u]);
+        const count = (mode, a, b) => finderCount(bases, pairs, results, FINDER_MODES[mode].hit, a, b);
+        const hits = Object.fromEntries(CLAUDE_MODES.map(mode => [mode, count(mode, 0, from)]));
+        const won = [0, 0, 0], size = [0, 0, 0];
+        const n = pairs.length - from;
+        for (let i = from; i < pairs.length; i++) {
+            const starts = CLAUDE_MODES.flatMap(mode => claudeTopThree(hits[mode], combos).map(id => [mode, (bases[Math.floor(id / 10)][i] + id % 10) % 10]));
+            const { score, levels } = claudeRank(starts);
+            levels.forEach((level, k) => {
+                size[k] += score.filter(v => v === level).length;
+                if (score[pairs[i].t * 10 + pairs[i].u] === level) won[k]++;
+            });
+            CLAUDE_MODES.forEach(mode => { const add = count(mode, i, i + 1); hits[mode].forEach((v, id) => { hits[mode][id] = v + add[id]; }); });
+            if (i % 5 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+        }
+        const sum = list => list.reduce((a, b) => a + b, 0);
+        const row = (name, w, z) => `<tr class="border-t border-slate-200"><td class="py-1.5 font-semibold">${name}</td><td class="text-center">${(z / n).toFixed(0)}</td><td class="text-center font-bold">${w}/${n}</td><td class="text-center">${(z / 100).toFixed(1)}/${n}</td></tr>`;
+        box.innerHTML = `<table class="w-full"><thead><tr class="text-slate-500"><th class="text-left py-1">ระดับ</th><th>เลขเฉลี่ย</th><th>ถูกจริง</th><th>หยิบสุ่ม</th></tr></thead><tbody>
+            ${[0, 1, 2].map(k => row('ระดับ ' + (k + 1), won[k], size[k])).join('')}${row('รวม 3 ระดับ', sum(won), sum(size))}</tbody></table>
+            <p class="mt-2 text-[11px] text-slate-600">"หยิบสุ่ม" คือจำนวนงวดที่คาดว่าจะถูก ถ้าเลือกเลขจำนวนเท่ากันแบบสุ่ม ถ้าสองช่องใกล้กัน แปลว่าสูตรยังไม่ได้เปรียบ</p>`;
+    } catch (error) {
+        console.error(error);
+        box.textContent = 'ทดสอบไม่สำเร็จ กรุณาลองใหม่';
+    } finally { btn.disabled = false; }
 }
 </script>
 </body>
