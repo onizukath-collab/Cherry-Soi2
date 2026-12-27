@@ -580,6 +580,38 @@
                 </div>
             </div>
 
+                    <!-- ค้นหาสูตร -->
+                    <div class="bg-white rounded-xl shadow-sm p-3 border border-indigo-200 space-y-3">
+                        <div>
+                            <h3 class="text-sm font-bold text-indigo-900"><i class="fa-solid fa-magnifying-glass-chart"></i> ค้นหาสูตร 2 ตัวล่าง</h3>
+                            <p class="text-[11px] text-slate-500">ลองทุกสูตร P1–P20 กับสถิติในช่องด้านบน แล้วเทียบกับการเดาสุ่ม</p>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                            <label class="font-semibold text-slate-700">แบบที่นับว่าเข้า
+                                <select id="finderMode" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2">
+                                    <option value="any">5 หลัก เข้าอย่างน้อย 1 ตัว</option>
+                                    <option value="both">7 หลัก เข้าทั้ง 2 ตัว</option>
+                                    <option value="sum">7 หลัก เข้าแต้มรวม</option>
+                                </select>
+                            </label>
+                            <label class="font-semibold text-slate-700">จำนวน P ในสูตร
+                                <select id="finderTerms" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2">
+                                    <option value="2">ไม่เกิน 2 ตัว</option>
+                                    <option value="3" selected>ไม่เกิน 3 ตัว</option>
+                                    <option value="4">ไม่เกิน 4 ตัว (ช้ากว่า)</option>
+                                </select>
+                            </label>
+                            <label class="font-semibold text-slate-700">เรียงตาม
+                                <select id="finderSort" class="mt-1 w-full bg-slate-50 border border-slate-300 rounded-lg px-2 py-2">
+                                    <option value="total">ตรงย้อนหลังมากที่สุด</option>
+                                    <option value="train">เลือกจากงวดเก่า แล้วทดสอบงวดใหม่</option>
+                                </select>
+                            </label>
+                        </div>
+                        <button type="button" id="finderRunBtn" onclick="runFormulaFinder()" class="w-full py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-bold disabled:opacity-60">ค้นหาสูตร</button>
+                        <div id="finderResult" class="space-y-2 text-xs"></div>
+                    </div>
+
                     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden space-y-2 p-2">
                         <div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1">
                             <div class="flex items-center gap-2">
@@ -640,7 +672,10 @@
                 <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                     <i class="fa-solid fa-trophy text-amber-500"></i> 🎯 ระบบวิเคราะห์ 20 สูตรแต้ม & สูตรสร้างเอง
                 </h3>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="viewTop3FormulasBtn" onclick="switchBestSumViewMode('top3')" class="px-3.5 py-1.5 bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 rounded-lg text-xs transition">
+                        ⭐ แต้มเด่น 3 สูตร
+                    </button>
                     <button id="viewSysFormulasBtn" onclick="switchBestSumViewMode('system')" class="px-3.5 py-1.5 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs shadow transition">
                         📊 20 สูตรหลักระบบ
                     </button>
@@ -652,6 +687,20 @@
                     </button>
                     <button onclick="closeBestBottomSumModal()" class="text-slate-400 text-lg hover:text-slate-600 ml-2"><i class="fa-solid fa-xmark"></i></button>
                 </div>
+            </div>
+
+            <!-- VIEW 0: แต้มเด่น 3 สูตร จัดอันดับชน 3 / 2 / 1 สูตร -->
+            <div id="bestSumTop3View" class="space-y-4 overflow-y-auto pr-1 flex-1 hidden">
+                <div class="bg-gradient-to-r from-rose-900 to-purple-950 text-white p-3.5 rounded-xl space-y-2 border border-rose-700 shadow-sm">
+                    <span class="block text-xs font-bold text-amber-300 border-b border-rose-800 pb-2">⭐ จัดอันดับแต้มเด่นงวดถัดไป:</span>
+                    <div id="top3RankDisplay" class="space-y-1.5"></div>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button onclick="sendTop3ToSumPoints(false)" class="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-slate-950 rounded-lg text-xs font-bold">🚀 ส่งชน 3 + 2 สูตร</button>
+                        <button onclick="sendTop3ToSumPoints(true)" class="px-3 py-1.5 bg-slate-200 hover:bg-white text-slate-900 rounded-lg text-xs font-bold">ส่งครบ 3 ช่อง</button>
+                    </div>
+                    <p class="text-[11px] text-rose-100">ส่งครบ 3 ช่องแล้วอาจครบทุกแต้ม 0–9 ซึ่งจะไม่ตัดเลขใดออก · ผลย้อนหลังไม่รับประกันงวดถัดไป</p>
+                </div>
+                <div id="top3FormulasResultList" class="space-y-3"></div>
             </div>
 
             <!-- VIEW 1: 20 สูตรหลักระบบ -->
@@ -1375,6 +1424,7 @@
 
             calculateIntersectionDigits();
             renderModalResults(7);
+            processTop3SumFormulas();
 
             document.getElementById('bestBottomSumModal').classList.remove('hidden');
         }
@@ -4043,18 +4093,24 @@ function persistStepFormulas() {
 
 function switchBestSumViewMode(mode) {
     const sysView = document.getElementById('bestSumSysView');
+    const top3View = document.getElementById('bestSumTop3View');
+    const top3Btn = document.getElementById('viewTop3FormulasBtn');
     const customView = document.getElementById('bestSumCustomView');
     const stepView = document.getElementById('bestSumStepView');
     const sysBtn = document.getElementById('viewSysFormulasBtn');
     const customBtn = document.getElementById('viewCustomFormulasBtn');
     const stepBtn = document.getElementById('viewStepFormulasBtn');
 
-    [sysView, customView, stepView].forEach(v => v && v.classList.add('hidden'));
-    [sysBtn, customBtn, stepBtn].forEach(b => {
+    [top3View, sysView, customView, stepView].forEach(v => v && v.classList.add('hidden'));
+    [top3Btn, sysBtn, customBtn, stepBtn].forEach(b => {
         if (b) b.className = "px-3.5 py-1.5 bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 rounded-lg text-xs transition";
     });
 
-    if (mode === 'system') {
+    if (mode === 'top3') {
+        top3View.classList.remove('hidden');
+        top3Btn.className = "px-3.5 py-1.5 bg-rose-600 text-white font-bold rounded-lg text-xs shadow transition";
+        processTop3SumFormulas();
+    } else if (mode === 'system') {
         sysView.classList.remove('hidden');
         sysBtn.className = "px-3.5 py-1.5 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs shadow transition";
     } else if (mode === 'custom') {
@@ -4066,6 +4122,86 @@ function switchBestSumViewMode(mode) {
         if (stepBtn) stepBtn.className = "px-3.5 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs shadow transition";
         processStepFormulasAnalysis();
     }
+}
+
+// ---- แต้มเด่น 3 สูตร: จัดอันดับตามจำนวนสูตรที่ชน ----
+const TOP3_SUM_FORMULAS = ['P3+P3+5', 'P3+P5+P14+6', 'P3+P7+P18+5'];
+let top3SumGroups = { top: [], mid: [], low: [] };
+
+function getTop3Groups(digits) {
+    const groups = [[], [], [], []]; // ตำแหน่ง = จำนวนสูตรที่ชน
+    const sets = TOP3_SUM_FORMULAS.map(f => evalSingleFormulaStr(f, digits, 7));
+    for (let d = 0; d <= 9; d++) groups[sets.filter(set => set.includes(String(d))).length].push(d);
+    return groups;
+}
+
+function processTop3SumFormulas() {
+    const display = document.getElementById('top3RankDisplay');
+    const list = document.getElementById('top3FormulasResultList');
+    if (!display || !list) return;
+
+    const draws = getSharedAnnouncementHistory().split('\n').map(l => l.replace(/[^0-9]/g, '')).filter(Boolean);
+    const last = draws[draws.length - 1] || '';
+    if (last.length < 20) {
+        top3SumGroups = { top: [], mid: [], low: [] };
+        display.innerHTML = '<p class="text-xs">งวดล่าสุดต้องมีเลขครบ 20 หลัก</p>';
+        list.innerHTML = '';
+        return;
+    }
+
+    const checked = [];
+    for (let i = 1; i < draws.length; i++) {
+        if (draws[i - 1].length < 20 || draws[i].length < 8) continue;
+        const bottom = draws[i].slice(6, 8);
+        checked.push({ draw: i + 1, bottom, sum: (Number(bottom[0]) + Number(bottom[1])) % 10, prev: draws[i - 1].split('').map(Number) });
+    }
+
+    const groups = getTop3Groups(last.split('').map(Number));
+    top3SumGroups = { top: groups[3], mid: groups[2], low: groups[1] };
+    const history = checked.map(c => getTop3Groups(c.prev).findIndex(g => g.includes(c.sum)));
+    const ranks = [
+        [3, 'แต้มเด่นสุด', 'bg-amber-400 text-slate-950'],
+        [2, 'แต้มรอง', 'bg-blue-500 text-white'],
+        [1, 'แต้มท้ายสุด', 'bg-indigo-700 text-indigo-100']
+    ];
+    display.innerHTML = ranks.map(([count, label, style], i) => `
+        <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 rounded text-[11px] font-bold ${style}">อันดับ ${i + 1} (ชน ${count} สูตร)</span>
+            <span class="font-mono font-black text-amber-200 text-base tracking-widest">${groups[count].join(' ') || '-'}</span>
+            <span class="text-[10px] text-rose-100">${label} · ย้อนหลังออกกลุ่มนี้ ${history.filter(h => h === count).length}/${checked.length} งวด</span>
+        </div>`).join('') + (groups[0].length ? `<div class="text-[11px] text-rose-100">ไม่ชนสูตรใด: ${groups[0].join(' ')}</div>` : '');
+
+    list.innerHTML = TOP3_SUM_FORMULAS.map((formula, idx) => {
+        const log = checked.map(c => { const res = evalSingleFormulaStr(formula, c.prev, 7); return { ...c, res, ok: res.includes(String(c.sum)) }; });
+        const hits = log.filter(x => x.ok).length;
+        const next = evalSingleFormulaStr(formula, last.split('').map(Number), 7);
+        const rows = log.slice(-10).reverse().map(x => `<tr class="text-center">
+            <td class="py-1 px-1 text-slate-500">งวดที่ ${x.draw}</td>
+            <td class="py-1 px-1 font-bold text-slate-800">${x.bottom} (แต้ม ${x.sum})</td>
+            <td class="py-1 px-1 font-mono text-blue-600">${x.res}</td>
+            <td class="py-1 px-1 font-bold ${x.ok ? 'text-emerald-600' : 'text-rose-500'}">${x.ok ? '✔ เข้า' : '✘ หลุด'}</td></tr>`).join('');
+        return `<div class="p-3 bg-white border border-slate-200 rounded-xl space-y-2 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold text-rose-800">สูตร #${idx + 1}: ${formula}</span>
+                <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">ย้อนหลัง ${hits}/${log.length} · เดาสุ่ม 70%</span>
+            </div>
+            <div class="flex items-center justify-between text-xs bg-rose-50 p-2 rounded-lg border border-rose-200">
+                <span class="font-semibold text-rose-950">📌 งวดถัดไป (7 แต้ม):</span>
+                <span class="font-mono font-black text-rose-600 tracking-widest text-sm">${next}</span>
+            </div>
+            <div class="bg-slate-50 rounded-lg border border-slate-200 max-h-28 overflow-y-auto"><table class="w-full text-[11px]"><tbody class="divide-y divide-slate-100">${rows}</tbody></table></div>
+        </div>`;
+    }).join('');
+}
+
+function sendTop3ToSumPoints(includeLow) {
+    const { top, mid, low } = top3SumGroups;
+    if (!top.length && !mid.length) { showToast('ยังไม่มีแต้มสำหรับส่ง'); return; }
+    applyRankedSumPointsToThreeInputs({ top, mid, low: includeLow ? low : [] });
+    autoProcess();
+    switchPageTab('main');
+    closeBestBottomSumModal();
+    showToast('ส่งแต้มเด่น 3 สูตรเข้าหน้าหลักแล้ว');
 }
 
 function evalStepFormulaStr(formulaStr, d, steps = [0, 1, 2, 3, 4, 5]) {
@@ -5434,6 +5570,157 @@ try {
 } catch (e) {}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(console.warn);
+</script>
+<script>
+// ค้นหาสูตร 2 ตัวล่าง: เทียบผลย้อนหลัง ผลงวดทดสอบ และค่าเดาสุ่ม
+const FINDER_MODES = {
+    any: { len: 5, chance: 0.75, hit: (r, t, u) => (t - r + 10) % 10 < 5 || (u - r + 10) % 10 < 5 },
+    both: { len: 7, chance: 0.49, hit: (r, t, u) => (t - r + 10) % 10 < 7 && (u - r + 10) % 10 < 7 },
+    sum: { len: 7, chance: 0.7, hit: (r, t, u) => (t + u - r + 10) % 10 < 7 }
+};
+const FINDER_TEST_DRAWS = 12;
+
+function finderReadDraws() {
+    const rows = document.getElementById('customHistoryInput').value.split('\n')
+        .map(line => line.replace(/[^0-9]/g, '').split('').map(Number)).filter(d => d.length);
+    const pairs = [];
+    for (let i = 1; i < rows.length; i++) {
+        if (rows[i - 1].length >= 20 && rows[i].length >= 8) pairs.push({ prev: rows[i - 1], t: rows[i][6], u: rows[i][7] });
+    }
+    return { pairs, last: rows[rows.length - 1] };
+}
+
+function finderCombos(maxTerms) {
+    const out = [];
+    (function add(start, combo) {
+        for (let p = start; p < 20; p++) {
+            const next = [...combo, p];
+            out.push(next);
+            if (next.length < maxTerms) add(p, next);
+        }
+    })(0, []);
+    return out;
+}
+
+// คะแนนของทุกสูตร: hits[สูตร * 10 + ค่าคงที่]
+function finderCount(bases, pairs, results, hit, from, to) {
+    const n = pairs.length;
+    const table = new Uint8Array(10 * n);
+    for (let r = 0; r < 10; r++) for (let i = 0; i < n; i++) table[r * n + i] = hit(r, results[i][0], results[i][1]) ? 1 : 0;
+    const hits = new Uint16Array(bases.length * 10);
+    bases.forEach((base, j) => {
+        for (let c = 0; c < 10; c++) {
+            let total = 0;
+            for (let i = from; i < to; i++) total += table[((base[i] + c) % 10) * n + i];
+            hits[j * 10 + c] = total;
+        }
+    });
+    return hits;
+}
+
+async function runFormulaFinder() {
+    const box = document.getElementById('finderResult');
+    const btn = document.getElementById('finderRunBtn');
+    const mode = document.getElementById('finderMode').value;
+    const byTotal = document.getElementById('finderSort').value === 'total';
+    const cfg = FINDER_MODES[mode];
+    const { pairs, last } = finderReadDraws();
+    const n = pairs.length;
+    if (n < 24 || last.length < 20) {
+        box.innerHTML = '<p class="text-rose-600">ต้องมีสถิติครบ 20 หลักอย่างน้อย 25 งวดติดกัน รวมงวดล่าสุด</p>';
+        return;
+    }
+    btn.disabled = true;
+    box.innerHTML = '<p class="text-slate-500">กำลังค้นหา...</p>';
+    const pause = () => new Promise(resolve => setTimeout(resolve, 15));
+    try {
+        await pause();
+        const split = n - FINDER_TEST_DRAWS;
+        const combos = finderCombos(Number(document.getElementById('finderTerms').value));
+        const bases = combos.map(combo => Uint8Array.from(pairs, p => combo.reduce((sum, k) => sum + p.prev[k], 0) % 10));
+        const results = pairs.map(p => [p.t, p.u]);
+        const train = finderCount(bases, pairs, results, cfg.hit, 0, split);
+        const test = finderCount(bases, pairs, results, cfg.hit, split, n);
+        const ids = Array.from(train, (_, i) => i);
+        const total = i => train[i] + test[i];
+        const terms = i => combos[Math.floor(i / 10)].length;
+        const byTrain = [...ids].sort((a, b) => train[b] - train[a] || terms(a) - terms(b) || a - b);
+        const ranked = byTotal ? [...ids].sort((a, b) => total(b) - total(a) || terms(a) - terms(b) || a - b) : byTrain;
+
+        // ค้นแบบเดียวกันกับผลที่สุ่มขึ้นมา
+        const randomBest = [];
+        for (let k = 0; k < 20; k++) {
+            const fake = pairs.map(() => [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)]);
+            randomBest.push(finderCount(bases, pairs, fake, cfg.hit, 0, n).reduce((a, b) => Math.max(a, b), 0));
+            if (k % 4 === 3) await pause();
+        }
+
+        const avg = (list, arr, size) => (list.reduce((sum, i) => sum + arr[i], 0) / list.length / size * 100).toFixed(0);
+        const top30 = byTrain.slice(0, 30);
+        const chance = Math.round(cfg.chance * 100);
+        const cards = ranked.slice(0, 10).map((i, rank) => {
+            const combo = combos[Math.floor(i / 10)], c = i % 10;
+            const formula = combo.map(k => 'P' + (k + 1)).join('+') + (c ? '+' + c : '');
+            const start = (combo.reduce((sum, k) => sum + last[k], 0) + c) % 10;
+            const next = Array.from({ length: cfg.len }, (_, k) => (start + k) % 10).join('');
+            const score = byTotal
+                ? `ย้อนหลัง <b>${total(i)}/${n}</b> (${Math.round(total(i) / n * 100)}%)`
+                : `งวดเก่า <b>${train[i]}/${split}</b> · งวดทดสอบ <b>${test[i]}/${FINDER_TEST_DRAWS}</b>`;
+            const send = mode === 'any' ? `<button type="button" onclick="finderSendFilter('${next}')" class="px-2 py-1.5 bg-amber-500 text-slate-950 rounded-lg font-bold">ส่งเข้าคัดกรอง</button>` : '';
+            return `<div class="p-2 rounded-lg border border-slate-200 bg-slate-50 space-y-1">
+                <div class="font-mono font-bold text-sm text-indigo-900">${rank + 1}. ${formula}</div>
+                <div class="text-slate-700">${score}</div>
+                <div class="text-slate-700">งวดถัดไป: <span class="font-mono font-bold text-rose-600 text-sm tracking-widest">${next}</span></div>
+                <div class="flex flex-wrap gap-2"><button type="button" onclick="finderAddFormula('${formula}','${mode}')" class="px-2 py-1.5 bg-emerald-600 text-white rounded-lg font-bold">เพิ่มสูตร</button>${send}</div>
+            </div>`;
+        }).join('');
+
+        box.innerHTML = `<div class="p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-slate-800 space-y-1">
+                <div class="font-bold">ลอง ${ids.length.toLocaleString()} สูตร กับ ${n} งวด</div>
+                <div>เดาสุ่มเข้าเฉลี่ย: <b>${chance}%</b></div>
+                <div>สูตรดีที่สุด: <b>${ids.reduce((best, i) => Math.max(best, total(i)), 0)}/${n}</b> · ถ้าผลเป็นเลขสุ่มล้วน: <b>${Math.min(...randomBest)}–${Math.max(...randomBest)}/${n}</b></div>
+                <div>30 สูตรที่ดีสุดของงวดเก่า: <b>${avg(top30, train, split)}%</b> → ${FINDER_TEST_DRAWS} งวดทดสอบ: <b>${avg(top30, test, FINDER_TEST_DRAWS)}%</b></div>
+                <div class="text-[11px] text-slate-600">ถ้าสูตรดีที่สุดไม่ชนะช่วงของเลขสุ่ม แปลว่าความแม่นอาจเป็นเรื่องบังเอิญ ใช้คัดเลขได้ แต่ไม่ได้เพิ่มโอกาสถูก</div>
+            </div>${cards}`;
+    } catch (error) {
+        console.error(error);
+        box.innerHTML = '<p class="text-rose-600">ค้นหาไม่สำเร็จ กรุณาลองใหม่</p>';
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+function finderAddFormula(formula, mode) {
+    if (mode === 'sum') {
+        if (myCreatedCustomFormulas.includes(formula)) { showToast('มีสูตรนี้อยู่แล้ว'); return; }
+        myCreatedCustomFormulas.push(formula);
+        persistCustomUserFormulas();
+        processUserCustomFormulasAnalysis();
+        showToast('เพิ่มในสูตรสร้างเองแล้ว');
+        return;
+    }
+    // เก็บในหน้าแยก ไม่แตะตารางเดิม
+    const len = FINDER_MODES[mode].len, id = 'sheet_finder_' + len;
+    collectAndSaveDOMFormulas();
+    if (!excelSheetsData[id]) {
+        excelSheetsData[id] = { name: `สูตรค้นหา ${len} หลัก`, history: getSharedAnnouncementHistory(), outputLength: len, columns: [] };
+    }
+    const columns = excelSheetsData[id].columns;
+    if (columns.some(col => col.formula === formula)) { showToast('มีสูตรนี้อยู่แล้ว'); return; }
+    columns.push({ name: `ส${columns.length + 1}`, formula });
+    activeSheetId = id;
+    saveExcelSheetsData();
+    renderSubTabsBar();
+    loadActiveSheetContent();
+    showToast(`เพิ่มในหน้า สูตรค้นหา ${len} หลัก แล้ว`);
+}
+
+function finderSendFilter(digits) {
+    if ([...document.querySelectorAll('.filter-input')].some(input => input.value === digits)) { showToast('มีชุดนี้อยู่แล้ว'); return; }
+    addFilterRow(digits);
+    autoProcess();
+    showToast('ส่งเข้าชุดคัดกรองหน้าหลักแล้ว');
+}
 </script>
 </body>
 </html>
