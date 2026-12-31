@@ -8,7 +8,7 @@
     "sumPointTop": "7, 8, 9",
     "sumPointMid": "0, 1, 3, 5, 6",
     "sumPointLow": "2, 4",
-    "focusPairsInput": "",
+    "focusPairsInput": "0, 7",
     "excelMainInputs": [
       "1689 พี่น้อง ร4+น4+1 =1689",
       "134678 กลว",
@@ -24,7 +24,8 @@
       "13479",
       "123790",
       "",
-      "123470"
+      "123470",
+      "1689"
     ],
     "filterLogic": "AND"
   },
@@ -69,7 +70,7 @@
       "sumPointTop": "7, 8, 9",
       "sumPointMid": "0, 1, 3, 5, 6",
       "sumPointLow": "2, 4",
-      "focusPairsInput": "",
+      "focusPairsInput": "0, 7",
       "excelMainInputs": [
         "1689 พี่น้อง ร4+น4+1 =1689",
         "134678 กลว",
@@ -85,7 +86,8 @@
         "13479",
         "123790",
         "",
-        "123470"
+        "123470",
+        "1689"
       ],
       "filterLogic": "AND"
     }
@@ -197,7 +199,8 @@
         "13479",
         "123790",
         "",
-        "123470"
+        "123470",
+        "1689"
       ],
       "filterLogic": "AND"
     }
@@ -1015,7 +1018,7 @@
         "sumPointTop": "7, 8, 9",
         "sumPointMid": "0, 1, 3, 5, 6",
         "sumPointLow": "2, 4",
-        "focusPairsInput": "",
+        "focusPairsInput": "0, 7",
         "excelMainInputs": [
           "1689 พี่น้อง ร4+น4+1 =1689",
           "134678 กลว",
@@ -1031,7 +1034,8 @@
           "13479",
           "123790",
           "",
-          "123470"
+          "123470",
+          "1689"
         ],
         "filterLogic": "AND"
       }
@@ -1842,7 +1846,7 @@
         "sumPointTop": "7, 8, 9",
         "sumPointMid": "0, 1, 3, 5, 6",
         "sumPointLow": "2, 4",
-        "focusPairsInput": "",
+        "focusPairsInput": "0, 7",
         "excelMainInputs": [
           "1689 พี่น้อง ร4+น4+1 =1689",
           "134678 กลว",
@@ -1858,7 +1862,8 @@
           "13479",
           "123790",
           "",
-          "123470"
+          "123470",
+          "1689"
         ],
         "filterLogic": "AND"
       },
@@ -1969,7 +1974,8 @@
             "13479",
             "123790",
             "",
-            "123470"
+            "123470",
+            "1689"
           ],
           "filterLogic": "AND"
         }
@@ -1980,7 +1986,7 @@
         "sumPointTop": "7, 8, 9",
         "sumPointMid": "0, 1, 3, 5, 6",
         "sumPointLow": "2, 4",
-        "focusPairsInput": ""
+        "focusPairsInput": "0, 7"
       },
       "excelStandaloneRows": [
         "1689 พี่น้อง ร4+น4+1 =1689",
@@ -2119,5 +2125,5 @@
     "units": "5689",
     "win": "123470"
   },
-  "exportedAt": "31/12/2569 14:39:30"
+  "exportedAt": "31/12/2569 14:48:28"
 }
