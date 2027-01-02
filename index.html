@@ -120,6 +120,7 @@
         </div>
 
         <button id="tabClaudeBtn" type="button" onclick="switchPageTab('claude')" class="w-full py-3 rounded-2xl font-bold text-sm sm:text-base bg-orange-100 text-orange-900 shadow-sm">🤖 หน้าของ Claude · คู่เลขชนมากสุด 3 ระดับ</button>
+        <button id="tabSheetBtn" type="button" onclick="switchPageTab('sheet')" class="w-full py-3 rounded-2xl font-bold text-sm sm:text-base bg-emerald-100 text-emerald-900 shadow-sm">📊 สูตรล่างไทย · ตารางคำนวณ 13 ชีต</button>
 
         <!-- ========================================== -->
         <!-- TAB 1: หน้าหลัก & จับคู่ตัวเลข -->
@@ -752,6 +753,13 @@
         </div>
 
         <!-- ========================================== -->
+        <!-- สูตรล่างไทย (ไฟล์ lottery-sheet.html โหลดเมื่อกดเปิดครั้งแรก) -->
+        <!-- ========================================== -->
+        <div id="pageSheet" class="hidden">
+            <iframe id="sheetFrame" title="สูตรล่างไทย" style="width:100%;height:88vh;border:0;border-radius:16px;background:#fff;display:block"></iframe>
+        </div>
+
+        <!-- ========================================== -->
         <!-- TAB 3: กำลังวัน -->
         <!-- ========================================== -->
         <div id="pageDailyPower" class="space-y-4 hidden">
@@ -1103,6 +1111,7 @@
             ['bg-orange-600', 'text-white'].forEach(c => claudeBtn.classList.toggle(c, tab === 'claude'));
             ['bg-orange-100', 'text-orange-900'].forEach(c => claudeBtn.classList.toggle(c, tab !== 'claude'));
             if (tab === 'claude') renderClaudePage();
+            showSheetPage(tab === 'sheet');
 
             document.getElementById('tabMainBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
             document.getElementById('tabCustomEngineBtn').className = "flex-1 min-w-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 text-slate-600 hover:text-slate-900 transition";
@@ -1120,6 +1129,36 @@
                 if (dpBtn) dpBtn.className = "shrink-0 py-3 px-2 sm:px-4 rounded-xl font-bold text-[10px] sm:text-base flex items-center justify-center gap-1.5 sm:gap-2 bg-white text-orange-600 shadow-sm transition whitespace-nowrap";
             }
         }
+
+        // ---- หน้าสูตรล่างไทย ----
+        const SHEET_EDITS_KEY = 'cherry_sheet_edits_v1';
+        function getSheetEdits() { try { return JSON.parse(localStorage.getItem(SHEET_EDITS_KEY) || '{}') || {}; } catch (e) { return {}; } }
+        function setSheetFull(on) {
+            const frame = document.getElementById('sheetFrame');
+            Object.assign(frame.style, on ? { position: 'fixed', inset: '0', height: '100%', zIndex: '60', borderRadius: '0' } : { position: '', inset: '', height: '88vh', zIndex: '', borderRadius: '16px' });
+            document.body.style.overflow = on ? 'hidden' : '';
+        }
+        function showSheetPage(open) {
+            const frame = document.getElementById('sheetFrame'), btn = document.getElementById('tabSheetBtn');
+            document.getElementById('pageSheet').classList.toggle('hidden', !open);
+            ['bg-emerald-600', 'text-white'].forEach(c => btn.classList.toggle(c, open));
+            ['bg-emerald-100', 'text-emerald-900'].forEach(c => btn.classList.toggle(c, !open));
+            if (!open) { setSheetFull(false); if (frame.contentWindow) frame.contentWindow.postMessage('full-off', '*'); return; }
+            btn.scrollIntoView({ block: 'start' });
+            if (!frame.getAttribute('src')) frame.src = './lottery-sheet.html';
+            else frame.contentWindow.postMessage('sheet-shown', '*');
+        }
+        window.addEventListener('message', event => {
+            if (event.source !== document.getElementById('sheetFrame').contentWindow || !event.data) return;
+            if (event.data.sheet === 'full') setSheetFull(true);
+            if (event.data.sheet === 'normal') setSheetFull(false);
+            if (event.data.sheet === 'add') {
+                switchPageTab('claude');
+                const first = document.getElementById('drawFirst');
+                first.scrollIntoView({ block: 'center' });
+                first.focus({ preventScroll: true });
+            }
+        });
 
         // ผลประกาศเป็นข้อมูลกลาง ใช้ร่วมกันทุกตาราง/ทุกโหมด ไม่แยกตามชีต
         function getSharedAnnouncementHistory() {
@@ -2470,6 +2509,7 @@
                 claudeFormulas: getClaudeFormulas(),
                 claudeInputs: getClaudeInputs(),
                 claudeLog: getClaudeLog(),
+                sheetEdits: getSheetEdits(),
                 exportedAt: new Date().toLocaleString('th-TH')
             };
         }
@@ -2506,6 +2546,7 @@
             }
             if (Array.isArray(bundle.customFormulas)) put(CUSTOM_USER_FORMULAS_KEY, bundle.customFormulas);
             if (Array.isArray(bundle.claudeLog)) put(CLAUDE_LOG_KEY, bundle.claudeLog);
+            if (bundle.sheetEdits && typeof bundle.sheetEdits === 'object') put(SHEET_EDITS_KEY, bundle.sheetEdits);
             if (bundle.claudeInputs) put(CLAUDE_INPUTS_KEY, bundle.claudeInputs);
             if (Array.isArray(bundle.claudeFormulas)) put(CLAUDE_FORMULAS_KEY, bundle.claudeFormulas);
             if (Array.isArray(bundle.stepFormulas)) put(STEP_USER_FORMULAS_KEY, bundle.stepFormulas);
