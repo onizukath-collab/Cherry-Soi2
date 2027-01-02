@@ -672,6 +672,7 @@
                 <div class="p-3 rounded-xl bg-orange-50 border border-orange-200 space-y-3">
                     <div class="flex items-center justify-between gap-2">
                         <h3 class="text-sm font-bold text-orange-900">กรอกเลขของคุณ</h3>
+                        <button type="button" onclick="toggleMainTargetVoiceRecognition()" class="ml-auto px-3 py-1 bg-indigo-600 text-white rounded-lg text-xs font-bold">🎙️ พูด</button>
                         <button type="button" onclick="clearClaudeInputs()" class="px-3 py-1 bg-white border border-slate-300 text-slate-700 rounded-lg text-xs font-bold">ล้างช่อง</button>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -687,6 +688,7 @@
                             <input type="text" id="claudeWin" inputmode="numeric" autocomplete="off" oninput="claudeInputChanged()" placeholder="เช่น 67890" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
                         </label>
                     </div>
+                    <p class="text-[11px] text-slate-600">พูดเช่น "หลักสิบ 1 2 3 หลักหน่วย 5 6 7" · "ชุดวิน 6 7 8" · "ลบหลักสิบ" · "ล้างช่อง"</p>
                     <p id="claudeInputNote" class="text-xs text-slate-700"></p>
                 </div>
                 <label class="flex items-center gap-2 text-sm font-semibold text-slate-700">
@@ -703,7 +705,12 @@
                 <div id="claudeLogList" class="space-y-2"></div>
             </div>
             <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
-                <h3 class="text-sm font-bold text-slate-800">➕ เพิ่มผลงวดใหม่</h3>
+                <div class="flex items-center justify-between gap-2">
+                    <h3 class="text-sm font-bold text-slate-800">➕ เพิ่มผลงวดใหม่</h3>
+                    <button type="button" onclick="startClaudeVoiceDraw()" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-bold">🎙️ กรอกด้วยเสียง</button>
+                </div>
+                <p class="text-[11px] text-slate-600">พูด "งวดใหม่" แล้วบอกเลขทีละรางวัล แอปจะทวนและถามช่องถัดไป · แก้ด้วย "ย้อนกลับ" · จบด้วย "บันทึก" หรือ "ยกเลิก"</p>
+                <p id="claudeVoiceDrawStatus" class="hidden p-2 rounded-lg bg-indigo-50 border border-indigo-200 text-xs font-bold text-indigo-900"></p>
                 <div class="grid grid-cols-2 gap-2">
                     <label class="text-xs font-bold text-slate-700">รางวัลที่ 1
                         <input type="text" id="drawFirst" data-len="6" maxlength="6" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="6 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
@@ -3074,7 +3081,7 @@ function toggleMainTargetVoiceRecognition() {
             micButton.classList.add('bg-rose-600', 'animate-pulse');
         }
         if (typeof showToast === 'function') {
-            showToast('🎙️ กำลังฟังคำสั่ง... เช่น สร้างแฟ้ม งวด 1/12/69, ชื่อสูตร 1/12/69 : แสนหมื่น, ชุด ชุดทดลอง, เลขดับ 13, แต้ม 0258');
+            showToast(isClaudePageOpen() ? claudeVoiceHint() : '🎙️ กำลังฟังคำสั่ง... เช่น สร้างแฟ้ม งวด 1/12/69, ชื่อสูตร 1/12/69 : แสนหมื่น, ชุด ชุดทดลอง, เลขดับ 13, แต้ม 0258');
         }
     };
 
@@ -5199,7 +5206,7 @@ async function copyPairRankingReport() {
 
   // แบ่งเป็นประโยคสั้น ให้มีจังหวะหายใจ
   function splitSpeech(text) {
-    return toNaturalSpeech(text)
+    return String(text).split('·').map(toNaturalSpeech).join('\n')
       .replace(/(ค่ะ|คะ|ครับ)\s+/g, '$1\n')
       .split(/[\n!?]+|:\s/)
       .map(x => x.trim())
@@ -6160,7 +6167,7 @@ function drawFieldInput(input) {
     }
 }
 
-function addDrawResult() {
+function addDrawResult(confirmedByVoice = false) {
     const note = document.getElementById('drawFormNote');
     const values = [];
     for (const [id, label] of DRAW_FIELDS) {
@@ -6173,9 +6180,9 @@ function addDrawResult() {
         values.push(input.value);
     }
     const draws = historyDraws();
-    if (draws.includes(values.join(''))) { note.textContent = 'ผลงวดนี้มีในสถิติแล้ว'; return; }
+    if (draws.includes(values.join(''))) { note.textContent = 'ผลงวดนี้มีในสถิติแล้ว'; if (confirmedByVoice) claudeVoiceSay('ผลงวดนี้มีในสถิติแล้ว'); return; }
     const waiting = getClaudeLog().some(e => !e.result && e.basis === (draws[draws.length - 1] || '').slice(0, 20));
-    if (!confirm(`ตรวจผลก่อนบันทึก\n\nรางวัลที่ 1: ${values[0]}\n2 ตัวล่าง: ${values[1]}\nเลขหน้า: ${values[2]} ${values[3]}\nเลขท้าย: ${values[4]} ${values[5]}${waiting ? '' : '\n\nยังไม่ได้ล็อกเลขของงวดนี้ จึงจะไม่มีผลทายให้ตรวจ'}`)) return;
+    if (!confirmedByVoice && !confirm(`ตรวจผลก่อนบันทึก\n\nรางวัลที่ 1: ${values[0]}\n2 ตัวล่าง: ${values[1]}\nเลขหน้า: ${values[2]} ${values[3]}\nเลขท้าย: ${values[4]} ${values[5]}${waiting ? '' : '\n\nยังไม่ได้ล็อกเลขของงวดนี้ จึงจะไม่มีผลทายให้ตรวจ'}`)) return;
 
     const history = document.getElementById('customHistoryInput');
     const before = history.value;
@@ -6183,6 +6190,7 @@ function addDrawResult() {
     if (!saveSharedAnnouncementHistory(history.value)) { history.value = before; return; }
     processCustomFormulasEngine();
     DRAW_FIELDS.forEach(([id]) => { document.getElementById(id).value = ''; });
+    endClaudeVoiceDraw();
     renderClaudePage();
     const entry = waiting ? getClaudeLog().filter(e => e.result).pop() : null;
     const level = entry ? entry.levels.findIndex(list => list.includes(entry.result)) : -1;
@@ -6284,6 +6292,198 @@ async function claudeForwardTest() {
         box.textContent = 'ทดสอบไม่สำเร็จ กรุณาลองใหม่';
     } finally { btn.disabled = false; }
 }
+</script>
+<script>
+// ---- สั่งงานด้วยเสียงในหน้าของ Claude (ใช้ไมค์ตัวเดิม) ----
+let claudeVoiceDraw = false;
+let claudeVoiceTimer = null;
+
+function isClaudePageOpen() { return !document.getElementById('pageClaude').classList.contains('hidden'); }
+function claudeVoiceHint() {
+    return claudeVoiceDraw ? '🎙️ กำลังฟังคำสั่ง... บอกเลขได้เลย' : '🎙️ กำลังฟังคำสั่ง... เช่น หลักสิบ 123, หลักหน่วย 567, ชุดวิน 678, งวดใหม่';
+}
+
+// แปลงคำพูดเป็นตัวเลข: "ศูนย์หนึ่ง" = 01, "เจ็ดสิบเอ็ด" = 71, "สิบสอง" = 12
+function thaiSpeechDigits(text) {
+    const words = { 'ศูนย์': 0, 'หนึ่ง': 1, 'สอง': 2, 'สาม': 3, 'สี่': 4, 'ห้า': 5, 'หก': 6, 'เจ็ด': 7, 'แปด': 8, 'เก้า': 9 };
+    return String(text)
+        .replace(/[๐-๙]/g, c => '๐๑๒๓๔๕๖๗๘๙'.indexOf(c))
+        .replace(/ศูนย์|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า/g, w => words[w])
+        .replace(/(ยี่|[1-9])?\s*สิบ\s*(เอ็ด|[1-9])?/g, (_, t, u) => (t === 'ยี่' ? '2' : t || '1') + (u === 'เอ็ด' ? '1' : u || '0'))
+        .replace(/[^0-9]/g, '');
+}
+
+// รอให้ระบบเปิดเสียงพูดกลับก่อน แล้วจึงแสดงและอ่านข้อความ
+function claudeVoiceSay(message, listenAgain = false) {
+    clearTimeout(claudeVoiceTimer);
+    claudeVoiceTimer = setTimeout(() => {
+        showToast(message);
+        if (!listenAgain) return;
+        const started = Date.now();
+        const wait = () => {
+            if (!claudeVoiceDraw || !isClaudePageOpen()) return;
+            const synth = window.speechSynthesis;
+            const busy = isMainTargetListening || (synth && (synth.speaking || synth.pending));
+            if (busy && Date.now() - started < 15000) { claudeVoiceTimer = setTimeout(wait, 200); return; }
+            if (!isMainTargetListening) toggleMainTargetVoiceRecognition();
+        };
+        claudeVoiceTimer = setTimeout(wait, 500);
+    }, 300);
+}
+
+function setClaudeVoiceStatus(text) {
+    const el = document.getElementById('claudeVoiceDrawStatus');
+    el.textContent = text;
+    el.classList.toggle('hidden', !text);
+}
+function endClaudeVoiceDraw() {
+    claudeVoiceDraw = false;
+    clearTimeout(claudeVoiceTimer);
+    setClaudeVoiceStatus('');
+}
+function nextEmptyDrawField() { return DRAW_FIELDS.find(([id]) => !document.getElementById(id).value); }
+
+function askNextDrawField(prefix = '') {
+    const next = nextEmptyDrawField();
+    let message;
+    if (next) {
+        message = `${next[1]} ${document.getElementById(next[0]).dataset.len} หลัก`;
+        setClaudeVoiceStatus(`กำลังรอ: ${message} · ถ้าไมค์ปิด ให้แตะไมค์แล้วพูดต่อ`);
+        message = 'บอก' + message;
+    } else {
+        const basis = (historyDraws().pop() || '').slice(0, 20);
+        const locked = getClaudeLog().some(e => !e.result && e.basis === basis);
+        message = (locked ? '' : 'ยังไม่ได้ล็อกเลขงวดนี้ · ') + 'ครบแล้ว พูดว่า บันทึก หรือ ย้อนกลับ';
+        setClaudeVoiceStatus('ครบทุกช่องแล้ว ตรวจเลขด้านล่าง แล้วพูดว่า "บันทึก" · "ย้อนกลับ" · "ยกเลิก"');
+    }
+    claudeVoiceSay((prefix ? prefix + ' · ' : '') + message, true);
+}
+
+function startClaudeVoiceDraw(spoken = '') {
+    DRAW_FIELDS.forEach(([id]) => { document.getElementById(id).value = ''; });
+    document.getElementById('drawFormNote').textContent = '';
+    claudeVoiceDraw = true;
+    document.getElementById('drawFirst').scrollIntoView({ block: 'center' });
+    if (spoken && fillDrawByVoice(spoken)) return;
+    askNextDrawField();
+}
+
+// เติมเลขลงช่องที่ระบุ หรือช่องว่างถัดไป ถ้าจำนวนหลักไม่ลงตัวจะไม่เติม
+function fillDrawByVoice(text) {
+    const groups = [
+        [/(?:เลข)?\s*(?:ท้าย\s*)?(?:สอง|2)\s*ตัว\s*(?:ล่าง|ท้าย)?|เลข\s*ท้าย\s*(?:สอง|2)\s*ตัว/, ['drawBottom']],
+        [/เลข\s*หน้า(?:\s*(?:สาม|3)\s*ตัว)?/, ['drawFront1', 'drawFront2']],
+        [/เลข\s*ท้าย(?:\s*(?:สาม|3)\s*ตัว)?/, ['drawBack1', 'drawBack2']],
+        [/รางวัล\s*ที่\s*(?:หนึ่ง|1)/, ['drawFirst']]
+    ];
+    const el = id => document.getElementById(id);
+    let rest = text, targets = null;
+    for (const [pattern, ids] of groups) {
+        if (!pattern.test(rest)) continue;
+        rest = rest.replace(pattern, ' ');
+        const empty = ids.filter(id => !el(id).value);
+        targets = empty.length && thaiSpeechDigits(rest).length === 3 ? empty : ids;
+        break;
+    }
+    if (!targets) targets = DRAW_FIELDS.map(([id]) => id).filter(id => !el(id).value);
+    let digits = thaiSpeechDigits(rest);
+    if (!digits) return false;
+    const heard = digits;
+    const plan = [];
+    for (const id of targets) {
+        if (!digits) break;
+        const len = Number(el(id).dataset.len);
+        if (digits.length < len) break;
+        plan.push([id, digits.slice(0, len)]);
+        digits = digits.slice(len);
+    }
+    if (digits || !plan.length) {
+        const first = targets[0];
+        askNextDrawField(first ? `ได้ยิน ${heard} จำนวนหลักไม่ตรง ลองใหม่` : 'กรอกครบแล้ว');
+        return true;
+    }
+    plan.forEach(([id, value]) => { el(id).value = value; });
+    document.getElementById('drawFormNote').textContent = '';
+    const label = id => DRAW_FIELDS.find(f => f[0] === id)[1];
+    askNextDrawField(plan.map(([id, value]) => `${label(id)}: ${value}`).join(' · '));
+    return true;
+}
+
+function handleClaudeVoice(rawText) {
+    const text = String(rawText || '').replace(/(?:เชอร์รี่|เชอรี่|เชอรี|เชอรรี่|cherry)\s*(?:ค่ะ|คะ)?/gi, ' ').trim();
+    const compact = text.replace(/\s+/g, '');
+    if (!compact) return false;
+
+    // งวดใหม่
+    const newDraw = text.match(/งวด\s*ใหม่/);
+    if (newDraw) { startClaudeVoiceDraw(text.slice(newDraw.index + newDraw[0].length)); return true; }
+    if (claudeVoiceDraw && /ยกเลิก/.test(compact)) {
+        DRAW_FIELDS.forEach(([id]) => { document.getElementById(id).value = ''; });
+        endClaudeVoiceDraw();
+        claudeVoiceSay('ยกเลิกการเพิ่มงวดใหม่แล้ว');
+        return true;
+    }
+    if (claudeVoiceDraw && /ย้อนกลับ|แก้ไข|ผิด/.test(compact)) {
+        const filled = DRAW_FIELDS.filter(([id]) => document.getElementById(id).value).pop();
+        if (filled) document.getElementById(filled[0]).value = '';
+        askNextDrawField();
+        return true;
+    }
+    if (/^บันทึก(?:ผล|งวด|เลย|ค่ะ|ครับ)*$/.test(compact) && (claudeVoiceDraw || !nextEmptyDrawField())) {
+        if (nextEmptyDrawField()) askNextDrawField('ยังกรอกไม่ครบ');
+        else setTimeout(() => addDrawResult(true), 300);
+        return true;
+    }
+
+    // หลักสิบ / หลักหน่วย / ชุดวิน พูดรวมกันในครั้งเดียวได้
+    const names = { claudeTens: 'หลักสิบ', claudeUnits: 'หลักหน่วย', claudeWin: 'ชุดวิน' };
+    const clearing = /ลบ|ล้าง/.test(compact);
+    if (clearing && /ช่อง|ทั้งหมด|ทุกอย่าง/.test(compact)) {
+        clearClaudeInputs();
+        claudeVoiceSay('ล้างเลขที่กรอกแล้ว');
+        return true;
+    }
+    const marks = [...text.matchAll(/(หลัก\s*(?:สิบ|10))|((?:หลัก\s*)?หน่วย)|((?:ชุด\s*)?(?:วิน|win))/gi)];
+    if (marks.length) {
+        const done = [], missing = [];
+        marks.forEach((m, i) => {
+            const id = m[1] ? 'claudeTens' : m[2] ? 'claudeUnits' : 'claudeWin';
+            const end = i + 1 < marks.length ? marks[i + 1].index : text.length;
+            const digits = clearing ? '' : thaiSpeechDigits(text.slice(m.index + m[0].length, end));
+            if (!digits && !clearing) { missing.push(names[id]); return; }
+            document.getElementById(id).value = digits;
+            done.push(clearing ? names[id] : `${names[id]}: ${digits}`);
+        });
+        if (done.length) claudeInputChanged();
+        claudeVoiceSay([done.length ? (clearing ? 'ลบ' : '') + done.join(clearing ? ' ' : ' · ') + (clearing ? ' แล้ว' : '') : '', missing.length ? `ไม่ได้ยินเลขของ ${missing.join(' และ ')}` : ''].filter(Boolean).join(' · '));
+        return true;
+    }
+
+    if (claudeVoiceDraw || /รางวัล\s*ที่|ตัว\s*ล่าง|เลข\s*หน้า|เลข\s*ท้าย/.test(text)) {
+        claudeVoiceDraw = true;
+        if (!fillDrawByVoice(text)) askNextDrawField('ไม่ได้ยินตัวเลข');
+        return true;
+    }
+    // ตัวเลขล้วน ๆ ไม่ส่งไปเพิ่มในหน้าหลักโดยไม่ตั้งใจ
+    if (/^(?:\d|ศูนย์|หนึ่ง|สอง|สาม|สี่|ห้า|หก|เจ็ด|แปด|เก้า|สิบ|[,.\-])+$/.test(compact)) {
+        claudeVoiceSay('บอกชื่อช่องก่อนตัวเลข เช่น หลักสิบ หลักหน่วย หรือ ชุดวิน');
+        return true;
+    }
+    return false;
+}
+
+(function () {
+    const previous = window.parseAndApplyMainTargetVoice;
+    window.parseAndApplyMainTargetVoice = function (text) {
+        if (isClaudePageOpen() && handleClaudeVoice(text)) return;
+        return previous.apply(this, arguments);
+    };
+    const switchTab = window.switchPageTab;
+    window.switchPageTab = function (tab) {
+        if (tab !== 'claude') endClaudeVoiceDraw();
+        return switchTab.apply(this, arguments);
+    };
+})();
 </script>
 </body>
 </html>
