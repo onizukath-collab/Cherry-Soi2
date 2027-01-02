@@ -248,7 +248,7 @@ const say=t=>{$('#note').textContent=t;clearTimeout(say.t);if(t)say.t=setTimeout
 function keep(){ls(KEY,edits);ops=[];status()}
 function status(){const n=Object.keys(edits).length;$('#n').textContent=n?'แก้แล้ว '+n+' ช่อง':'';$('#un').disabled=!undo.length;
  $('#st').textContent=changedRows?'⚠ ผลในแอป '+changedRows+' งวดไม่ตรงกับตาราง':''}
-function refresh(jump){if(parent!==window)parent.postMessage({sheet:'changed'},'*');rebuild();keep();render();if(sel&&document.activeElement!==$('#f'))pick(sel);if(jump)latest()}
+function refresh(jump){rebuild();keep();render();if(sel&&document.activeElement!==$('#f'))pick(sel);if(jump)latest()}
 // perform ops made by the user; inverse goes to the undo list
 function act(list,label,jump){const before={draws:structuredClone(draws),edits:{...edits}},st={draws,edits};const inv=[];
  for(const o of list){if(o.t==='add')inv.unshift({t:'del',g:o.d.digits});else if(o.t==='del'){const d=before.draws.find(x=>x.digits===o.g);if(d)inv.unshift({t:'add',d})}
@@ -260,16 +260,6 @@ const tell=m=>parent!==window&&parent.postMessage({sheet:m},'*');
 window.addEventListener('storage',e=>{if(e.key===HKEY||e.key===null){readApp();undo=[];refresh(true)}else if(e.key===KEY&&!editing){edits=cleanState({draws:[],edits:ls(KEY)||{}}).edits;undo=[];refresh(false)}});
 window.addEventListener('message',e=>{if(e.source===parent&&e.data==='sheet-shown'){const before=JSON.stringify(draws);readApp();if(JSON.stringify(draws)!==before)refresh(true);else latest()}
  if(e.source===parent&&e.data==='full-off'){full=false;$('#fs').textContent='⛶ เต็มจอ'}});
-// data for the voice assistant: digits of every column in the waiting row, and how many formula groups each pair hits
-function jarvisData(){const score=[...Array(10)].map(()=>Array(10).fill(0)),list=DATA.sheets.map(s=>{book.reset();const L=layout(s),t=target(s),cols=[];
- const add=(col,set,at,order)=>{let n=0,hit=0,exp=0;for(let r=2;r<t;r++){const D=at(r),i=book.get(s,L.i+r),j=book.get(s,L.j+r);if(!D.size||typeof i!=='number'||typeof j!=='number')continue;n++;if(D.has(i)||D.has(j))hit++;exp+=1-((10-D.size)/10)**2}
-  const N=at(t);cols.push({col,set,order,digits:[...N].sort().join(''),n,hit,exp:Math.round(exp)});return N};
- for(const g of groups(s)){const N=add(colS(g.a)+'–'+colS(g.b),false,r=>{const D=new Set();for(let c=g.a;c<=g.b;c++){const x=s.cells[colS(c)+r],v=x?book.get(s,colS(c)+r):null;if(typeof v==='number'&&v>=0&&v<=9)D.add(v)}return D},g.a);
-  if(N.size)for(let a=0;a<10;a++)for(let b=0;b<10;b++)if(N.has(a)||N.has(b))score[a][b]++}
- for(const n of NOTE[s.name]||[])add(n[0],true,r=>{const D=new Set(),w=n[1]==='split'?10:1;for(let c=0;c<w;c++){const x=s.cells[colS(colN(n[0])+c)+r];if(x&&x.f!==undefined)break;for(const d of String(x?.v??'').replace(/[^0-9]/g,''))D.add(+d)}return D},colN(n[0]));
- cols.sort((a,b)=>a.order-b.order);return{name:s.name,cols}});book.reset();return{date:DATA.sheets[0].cells['A'+target(DATA.sheets[0])]?.v||'',score,list}}
-window.addEventListener('message',e=>{if(e.source!==parent)return;if(e.data==='jarvis-data')parent.postMessage({sheet:'data',data:jarvisData()},'*');
- const i=e.data&&e.data.jarvisGo;if(Number.isInteger(i)&&DATA.sheets[i]){go(i);document.querySelector('#tabs [aria-pressed=true]')?.scrollIntoView({inline:'center',block:'nearest'})}});
 let full=false;$('#fs').onclick=()=>{full=!full;$('#fs').textContent=full?'✕ ออกจากเต็มจอ':'⛶ เต็มจอ';tell(full?'full':'normal')};
 $('#nd').onclick=()=>tell('add');
 
@@ -309,5 +299,4 @@ $('#rf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  pick(null);act([{t:'set',m:set}],'กู้คืนจากไฟล์');
  say('กู้คืนช่องที่แก้แล้ว '+Object.keys(edits).length+' ช่อง'+(lack.length?' · ในไฟล์มีงวดที่แอปยังไม่มี: '+lack.map(d=>d.date||d.digits.slice(0,6)).join(', ')+' ให้กด ➕ ใส่ผลงวดใหม่':' · ผลทุกงวดในไฟล์มีในแอปแล้ว'))};
 rebuild();keep();go(0);lockF();
-if(parent!==window)parent.postMessage({sheet:'ready'},'*');
 </script></body></html>

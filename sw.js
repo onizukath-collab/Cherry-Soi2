@@ -1,5 +1,5 @@
 // ทำให้แอปเปิดแบบออฟไลน์ได้ (เพิ่มเลขเวอร์ชันเมื่อต้องการล้างแคช)
-const APP_CACHE = 'cherry-app-v3';
+const APP_CACHE = 'cherry-app-v2';
 const ICON_CACHE = 'cherry-user-icons';
 const APP_FILES = ['./', './index.html', './lottery-sheet.html', './manifest.json', './data.json', './icon-192.png', './icon-512.png'];
 const CDN_HOSTS = ['cdn.tailwindcss.com', 'cdnjs.cloudflare.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
