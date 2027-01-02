@@ -2,7 +2,7 @@
   "mainData": {
     "tens": "23456",
     "units": "78901",
-    "stairInput": "67890",
+    "stairInput": "",
     "excludeInput": "",
     "sumPointsInput": "",
     "sumPointTop": "",
@@ -13,7 +13,9 @@
       ""
     ],
     "filterInputs": [
-      "84672"
+      "84672",
+      "4590",
+      "236780"
     ],
     "filterLogic": "AND"
   },
@@ -21,7 +23,7 @@
     "แสนหมื่น: 23456": {
       "tens": "23456",
       "units": "78901",
-      "stairInput": "67890",
+      "stairInput": "",
       "excludeInput": "",
       "sumPointsInput": "",
       "sumPointTop": "",
@@ -32,7 +34,9 @@
         ""
       ],
       "filterInputs": [
-        "84672"
+        "84672",
+        "4590",
+        "236780"
       ],
       "filterLogic": "AND"
     }
@@ -40,7 +44,9 @@
   "filterPresets": {
     "คัด1": {
       "filterInputs": [
-        "84672"
+        "84672",
+        "4590",
+        "236780"
       ],
       "filterLogic": "AND"
     }
@@ -949,7 +955,7 @@
       "แสนหมื่น: 23456": {
         "tens": "23456",
         "units": "78901",
-        "stairInput": "67890",
+        "stairInput": "",
         "excludeInput": "",
         "sumPointsInput": "",
         "sumPointTop": "",
@@ -960,7 +966,9 @@
           ""
         ],
         "filterInputs": [
-          "84672"
+          "84672",
+          "4590",
+          "236780"
         ],
         "filterLogic": "AND"
       }
@@ -1978,7 +1986,7 @@
       "mainData": {
         "tens": "23456",
         "units": "78901",
-        "stairInput": "67890",
+        "stairInput": "",
         "excludeInput": "",
         "sumPointsInput": "",
         "sumPointTop": "",
@@ -1989,14 +1997,18 @@
           ""
         ],
         "filterInputs": [
-          "84672"
+          "84672",
+          "4590",
+          "236780"
         ],
         "filterLogic": "AND"
       },
       "filterPresets": {
         "คัด1": {
           "filterInputs": [
-            "84672"
+            "84672",
+            "4590",
+            "236780"
           ],
           "filterLogic": "AND"
         }
@@ -2138,9 +2150,9 @@
     }
   ],
   "claudeInputs": {
-    "tens": "123470",
-    "units": "5689",
-    "win": "123470"
+    "tens": "23456",
+    "units": "78901",
+    "win": "23456"
   },
   "claudeLog": [
     {
@@ -2201,7 +2213,56 @@
       "note": "ใช้เลขที่กรอก",
       "lockedAt": 1798877611770,
       "result": "52"
+    },
+    {
+      "basis": "66990652585540190270",
+      "levels": [
+        [
+          "40",
+          "50",
+          "27",
+          "59"
+        ],
+        [
+          "30",
+          "61",
+          "28",
+          "37",
+          "49"
+        ],
+        [
+          "20",
+          "31",
+          "41",
+          "29",
+          "36",
+          "63",
+          "38",
+          "39",
+          "58",
+          "69"
+        ]
+      ],
+      "formulas": [
+        "P7+P12+P17+7",
+        "P8+P8+P15+4",
+        "P9+P12+P12+7",
+        "P1+P2",
+        "P1+P16+P20+1",
+        "P2+P5+P14+1",
+        "P3+P10+P19+7",
+        "P6+P11+P18+3",
+        "P6+P14+P19+9",
+        "P8+P11+P20+4",
+        "P3+P3+5",
+        "P1+P4+P18+2",
+        "P3+P5+P5+5"
+      ],
+      "note": "ใช้เลขที่กรอก",
+      "lockedAt": 1798881782746,
+      "result": ""
     }
   ],
-  "exportedAt": "2/1/2570 16:11:44"
+  "sheetEdits": {},
+  "exportedAt": "2/1/2570 19:57:11"
 }
