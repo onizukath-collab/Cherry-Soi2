@@ -227,6 +227,23 @@
                     </label>
                     <button type="button" onclick="resetAppIcon()" class="px-3 py-1.5 bg-slate-200 text-slate-700 font-bold rounded-lg">ไอคอนเดิม</button>
                     <button type="button" onclick="clearGitHubToken()" class="px-3 py-1.5 bg-rose-100 text-rose-700 font-bold rounded-lg">ลบ Token</button>
+                    <button type="button" onclick="toggleVoiceSettings()" class="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-lg"><i class="fa-solid fa-volume-high"></i> ตั้งค่าเสียง</button>
+                </div>
+                <div id="voiceSettingsPanel" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-3 text-xs text-slate-800">
+                    <label class="block font-bold">เสียงพูด
+                        <select id="voiceSelect" onchange="changeVoiceSettings()" class="mt-1 w-full bg-white border border-slate-300 rounded-lg px-2 py-2 text-sm"></select>
+                    </label>
+                    <label class="block font-bold">ความเร็ว <span id="voiceRateText"></span>
+                        <input type="range" id="voiceRate" min="0.7" max="1.3" step="0.05" oninput="changeVoiceSettings()" class="mt-1 w-full">
+                    </label>
+                    <label class="block font-bold">ระดับเสียงสูงต่ำ <span id="voicePitchText"></span>
+                        <input type="range" id="voicePitch" min="0.8" max="1.3" step="0.05" oninput="changeVoiceSettings()" class="mt-1 w-full">
+                    </label>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="testVoice()" class="px-3 py-2 bg-emerald-600 text-white font-bold rounded-lg">ลองฟัง</button>
+                        <button type="button" onclick="resetVoiceSettings()" class="px-3 py-2 bg-white border border-slate-300 font-bold rounded-lg">ค่าเริ่มต้น</button>
+                    </div>
+                    <p id="voiceStatus" class="text-[11px] text-slate-700"></p>
                 </div>
 
                 <!-- แถบเครื่องมือดาวน์โหลด/โหลดไฟล์สำรองข้อมูล (Offline Backup File) -->
@@ -677,6 +694,39 @@
                 </label>
                 <div id="claudeLevels" class="space-y-3"></div>
                 <p class="text-[11px] text-slate-600">อันดับมาจากจำนวนสูตรที่ชน ไม่ใช่โอกาสถูกจริง ผลสลากสุ่มอิสระ ทุกเลขมีโอกาส 1 ใน 100 เท่ากัน</p>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-800">📒 สมุดบันทึกผลทาย</h3>
+                <p class="text-xs text-slate-600">ล็อกเลข 3 ระดับที่แสดงอยู่ก่อนผลออก พอเพิ่มผลงวดใหม่ แอปจะตรวจให้เอง</p>
+                <button type="button" onclick="lockClaudePrediction()" class="w-full py-2.5 bg-orange-600 text-white rounded-lg text-sm font-bold">🔒 ล็อกเลขงวดถัดไป</button>
+                <div id="claudeLogSummary" class="text-xs text-slate-800"></div>
+                <div id="claudeLogList" class="space-y-2"></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
+                <h3 class="text-sm font-bold text-slate-800">➕ เพิ่มผลงวดใหม่</h3>
+                <div class="grid grid-cols-2 gap-2">
+                    <label class="text-xs font-bold text-slate-700">รางวัลที่ 1
+                        <input type="text" id="drawFirst" data-len="6" maxlength="6" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="6 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-700">2 ตัวล่าง
+                        <input type="text" id="drawBottom" data-len="2" maxlength="2" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="2 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-700">เลขหน้า 3 ตัว (1)
+                        <input type="text" id="drawFront1" data-len="3" maxlength="3" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="3 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-700">เลขหน้า 3 ตัว (2)
+                        <input type="text" id="drawFront2" data-len="3" maxlength="3" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="3 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-700">เลขท้าย 3 ตัว (1)
+                        <input type="text" id="drawBack1" data-len="3" maxlength="3" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="3 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                    <label class="text-xs font-bold text-slate-700">เลขท้าย 3 ตัว (2)
+                        <input type="text" id="drawBack2" data-len="3" maxlength="3" inputmode="numeric" autocomplete="off" oninput="drawFieldInput(this)" placeholder="3 หลัก" class="draw-field mt-1 w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-lg font-mono font-bold tracking-widest text-slate-900 outline-none focus:ring-2 focus:ring-orange-400">
+                    </label>
+                </div>
+                <p id="drawFormNote" class="text-xs text-rose-600"></p>
+                <button type="button" onclick="addDrawResult()" class="w-full py-2.5 bg-emerald-600 text-white rounded-lg text-sm font-bold">บันทึกผลและตรวจ</button>
+                <p class="text-[11px] text-slate-600">ใส่เลข 3 ตัวตามลำดับที่ประกาศ เพราะลำดับมีผลกับสูตร ถ้าบันทึกผิด แก้ได้ที่ช่องสถิติในแท็บ "สถิติ & สูตร Excel"</p>
             </div>
             <div class="bg-white rounded-2xl p-4 shadow-sm space-y-3">
                 <h3 class="text-sm font-bold text-slate-800">สูตรที่ใช้ (แตะเพื่อเปิด/ปิด)</h3>
@@ -2412,6 +2462,7 @@
                 stepFormulas: myStepFormulas,
                 claudeFormulas: getClaudeFormulas(),
                 claudeInputs: getClaudeInputs(),
+                claudeLog: getClaudeLog(),
                 exportedAt: new Date().toLocaleString('th-TH')
             };
         }
@@ -2447,6 +2498,7 @@
                 if (first && typeof first.history === 'string') localStorage.setItem(SHARED_HISTORY_KEY, first.history);
             }
             if (Array.isArray(bundle.customFormulas)) put(CUSTOM_USER_FORMULAS_KEY, bundle.customFormulas);
+            if (Array.isArray(bundle.claudeLog)) put(CLAUDE_LOG_KEY, bundle.claudeLog);
             if (bundle.claudeInputs) put(CLAUDE_INPUTS_KEY, bundle.claudeInputs);
             if (Array.isArray(bundle.claudeFormulas)) put(CLAUDE_FORMULAS_KEY, bundle.claudeFormulas);
             if (Array.isArray(bundle.stepFormulas)) put(STEP_USER_FORMULAS_KEY, bundle.stepFormulas);
@@ -4988,21 +5040,73 @@ async function copyPairRankingReport() {
     '5': 'ห้า', '6': 'หก', '7': 'เจ็ด', '8': 'แปด', '9': 'เก้า'
   };
 
+  const VOICE_SETTINGS_KEY = 'cherry_voice_settings_v1';
+  const VOICE_DEFAULTS = { voice: '', rate: 0.95, pitch: 1 };
+  let voiceSettings = { ...VOICE_DEFAULTS };
+  try { voiceSettings = { ...VOICE_DEFAULTS, ...JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY) || '{}') }; } catch (e) {}
+
+  function getThaiVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    return (window.speechSynthesis.getVoices() || []).filter(v => /^th/i.test(v.lang));
+  }
+
+  // เสียงที่เลือกไว้ก่อน จากนั้นเลือกเสียงในเครื่อง เพื่อให้พูดได้ตอนออฟไลน์
   function loadThaiVoice() {
-    if (!('speechSynthesis' in window)) return null;
-    const voices = window.speechSynthesis.getVoices() || [];
-    const thaiVoices = voices.filter(v => /^th/i.test(v.lang));
-    cachedThaiVoice =
-      thaiVoices.find(v => /natural|google|premwadee|niwat/i.test(v.name)) ||
-      thaiVoices.find(v => /th[-_]?TH/i.test(v.lang)) ||
-      thaiVoices[0] ||
-      null;
+    const voices = getThaiVoices().filter(v => v.localService || navigator.onLine !== false);
+    const local = voices.filter(v => v.localService);
+    const good = v => /natural|neural|enhanced|premium|google/i.test(v.name);
+    cachedThaiVoice = voices.find(v => v.voiceURI === voiceSettings.voice) ||
+      local.find(good) || local[0] || voices.find(good) || voices[0] || null;
     return cachedThaiVoice;
   }
 
+  function renderVoiceSettings() {
+    const select = document.getElementById('voiceSelect');
+    const voices = getThaiVoices();
+    select.replaceChildren(new Option('เลือกให้อัตโนมัติ (ใช้เสียงในเครื่องก่อน)', ''),
+      ...voices.map(v => new Option(v.name + (v.localService ? ' · ออฟไลน์' : ' · ต้องใช้เน็ต'), v.voiceURI)));
+    select.value = voices.some(v => v.voiceURI === voiceSettings.voice) ? voiceSettings.voice : '';
+    document.getElementById('voiceRate').value = voiceSettings.rate;
+    document.getElementById('voicePitch').value = voiceSettings.pitch;
+    document.getElementById('voiceRateText').textContent = Number(voiceSettings.rate).toFixed(2);
+    document.getElementById('voicePitchText').textContent = Number(voiceSettings.pitch).toFixed(2);
+    const local = voices.filter(v => v.localService).length;
+    document.getElementById('voiceStatus').textContent = local
+      ? `พบเสียงไทยที่ใช้ออฟไลน์ได้ ${local} เสียง`
+      : 'ไม่พบเสียงไทยในเครื่อง ให้ติดตั้งข้อมูลเสียงภาษาไทยในการตั้งค่ามือถือ หัวข้อ "การอ่านออกเสียงข้อความ" แล้วเปิดแอปใหม่';
+  }
+
+  function saveVoiceSettings() {
+    try { localStorage.setItem(VOICE_SETTINGS_KEY, JSON.stringify(voiceSettings)); } catch (e) {}
+    loadThaiVoice();
+    renderVoiceSettings();
+  }
+  window.toggleVoiceSettings = function () {
+    document.getElementById('voiceSettingsPanel').classList.toggle('hidden');
+    renderVoiceSettings();
+  };
+  window.changeVoiceSettings = function () {
+    voiceSettings = {
+      voice: document.getElementById('voiceSelect').value,
+      rate: Number(document.getElementById('voiceRate').value),
+      pitch: Number(document.getElementById('voicePitch').value)
+    };
+    saveVoiceSettings();
+  };
+  window.resetVoiceSettings = function () {
+    voiceSettings = { ...VOICE_DEFAULTS };
+    saveVoiceSettings();
+  };
+  window.testVoice = function () {
+    window.speakThaiReply('สวัสดีค่ะ นี่คือเสียงของเชอร์รี่ ชุดประกบผ่าน 24 ชุด เลขเด่นคือ 07 70', true);
+  };
+
   if ('speechSynthesis' in window) {
     loadThaiVoice();
-    window.speechSynthesis.onvoiceschanged = loadThaiVoice;
+    window.speechSynthesis.onvoiceschanged = function () {
+      loadThaiVoice();
+      if (!document.getElementById('voiceSettingsPanel').classList.contains('hidden')) renderVoiceSettings();
+    };
   }
 
   function toPerDigitSpeech(input) {
@@ -5064,20 +5168,52 @@ async function copyPairRankingReport() {
     );
   }
 
-  function isDigitHeavySpeech(text) {
-    const raw = String(text || '').trim();
-    if (!raw) return false;
-    if (/^(?:บันทึก\s*)?(?:หลักสิบ|หลักหน่วย|วิน|เลขดับ|แต้มผลรวมหลัก|เอกเซล|เพิ่มชุดตัวเลข)\s*:?\s*[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า,\s]+$/i.test(raw)) {
-      return true;
-    }
-    const digitTokens = (raw.match(/[0-9ศูนย์หนึ่งสองสามสี่ห้าหกเจ็ดแปดเก้า]/g) || []).length;
-    const cleanLen = raw.replace(/[^0-9ก-๙a-zA-Z]/g, '').length;
-    return cleanLen > 0 && digitTokens / cleanLen >= 0.45;
+  // จำนวนนับ เช่น 24 -> ยี่สิบสี่
+  function toThaiCount(value) {
+    const n = Number(value);
+    if (n === 0) return 'ศูนย์';
+    const units = ['', 'สิบ', 'ร้อย', 'พัน'];
+    const digits = String(n).split('');
+    return digits.map((d, i) => {
+      const place = digits.length - 1 - i;
+      if (d === '0') return '';
+      if (place === 1) return (d === '1' ? '' : d === '2' ? 'ยี่' : THAI_DIGITS[d]) + 'สิบ';
+      if (place === 0 && d === '1' && digits.length > 1) return 'เอ็ด';
+      return THAI_DIGITS[d] + units[place];
+    }).join('');
   }
 
-  function forcePerDigitInText(text) {
-    const withDates = formatSlashDateForSpeech(text);
-    return withDates.replace(/[0-9]+/g, m => toPerDigitSpeech(m));
+  // แปลงข้อความให้อ่านเป็นธรรมชาติ: จำนวนนับอ่านเป็นจำนวน ชุดเลขอ่านทีละตัวและเว้นจังหวะ
+  function toNaturalSpeech(text) {
+    return formatSlashDateForSpeech(text)
+      .replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu, ' ')
+      .replace(/\bP(\d{1,2})\b/gi, (_, n) => ' พี' + toThaiCount(n) + ' ')
+      .replace(/([ีก-๙\d]\s*)\+(?=\s*[\dพ])/g, '$1 บวก ')
+      .replace(/(?<![\d,\-]\s*)\s*\b(0|[1-9]\d{0,3})\s*(?=(?:ชุด|เลข|สูตร|งวด|ครั้ง|คู่|รายการ|ตัว|หลัก|ช่อง|ระดับ))/g, (_, n) => toThaiCount(n))
+      .replace(/\d+(?:[\s,\-]+\d+)+/g, list => list.split(/[\s,\-]+/).map(x => x.split('').map(d => THAI_DIGITS[d]).join('')).join(', '))
+      .replace(/\d+/g, m => m.split('').map(d => THAI_DIGITS[d]).join(' '))
+      .replace(/[\[\]()"'“”|•·*_#=<>\/\\]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // แบ่งเป็นประโยคสั้น ให้มีจังหวะหายใจ
+  function splitSpeech(text) {
+    return toNaturalSpeech(text)
+      .replace(/(ค่ะ|คะ|ครับ)\s+/g, '$1\n')
+      .split(/[\n!?]+|:\s/)
+      .map(x => x.trim())
+      .filter(x => /[ก-๙a-zA-Z]/.test(x));
+  }
+
+  function makeUtterance(text) {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'th-TH';
+    utter.rate = voiceSettings.rate;
+    utter.pitch = voiceSettings.pitch;
+    const voice = loadThaiVoice();
+    if (voice) utter.voice = voice;
+    return utter;
   }
 
   window.formatThaiNumberSpeech = toPerDigitSpeech;
@@ -5100,20 +5236,14 @@ async function copyPairRankingReport() {
 
   window.speakThaiReply = function (text, force = false) {
     const rawStr = String(text || '').trim();
-    const cleanText = forcePerDigitInText(rawStr);
-    if (!cleanText) return;
+    const parts = splitSpeech(rawStr);
+    if (!parts.length) return;
     if (!force && !window.isVoiceReplyEnabled) return;
     if (!('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.resume();
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(cleanText);
-      utter.lang = 'th-TH';
-      utter.rate = isDigitHeavySpeech(rawStr) ? 1.15 : 1.05;
-      utter.pitch = 1.0;
-      const voice = cachedThaiVoice || loadThaiVoice();
-      if (voice) utter.voice = voice;
-      window.speechSynthesis.speak(utter);
+      parts.forEach(part => window.speechSynthesis.speak(makeUtterance(part)));
     } catch (e) {
       console.warn('speakThaiReply error:', e);
     }
@@ -5452,9 +5582,7 @@ async function copyPairRankingReport() {
         if (!hasGreeted && 'speechSynthesis' in window) {
           try {
             window.speechSynthesis.resume();
-            const testUtter = new SpeechSynthesisUtterance(greetingText);
-            testUtter.lang = 'th-TH';
-            testUtter.rate = 0.96;
+            const testUtter = makeUtterance(greetingText);
             testUtter.onstart = function () {
               hasGreeted = true;
               window.removeEventListener('pointerdown', playWelcomeGreeting, true);
@@ -5910,6 +6038,7 @@ function renderClaudePage() {
         }).join('') : (active.length ? '<p class="text-sm text-slate-600">เลขที่กรอกไม่ชนสูตรใดเลย</p>' : '<p class="text-sm text-slate-600">เปิดอย่างน้อย 1 สูตร</p>');
     }
 
+    renderClaudeLog();
     document.getElementById('claudeFormulas').innerHTML = CLAUDE_MODES.map(mode => {
         const cfg = FINDER_MODES[mode];
         const rows = formulas.map((f, i) => {
@@ -5924,6 +6053,140 @@ function renderClaudePage() {
         }).join('');
         return `<div class="space-y-1.5"><div class="text-xs font-bold text-orange-900">${CLAUDE_MODE_NAMES[mode]} · ${formulas.filter(f => f.mode === mode).length} สูตร (เดาสุ่มเข้า ${Math.round(cfg.chance * 100)}%)</div>${rows}</div>`;
     }).join('');
+}
+
+// ---- สมุดบันทึกผลทาย ----
+const CLAUDE_LOG_KEY = 'cherry_claude_log_v1';
+
+function getClaudeLog() {
+    try {
+        const log = JSON.parse(localStorage.getItem(CLAUDE_LOG_KEY) || '[]');
+        return Array.isArray(log) ? log.filter(e => e && /^\d{20}$/.test(e.basis) && Array.isArray(e.levels)) : [];
+    } catch (e) { return []; }
+}
+function saveClaudeLog(log) {
+    try { localStorage.setItem(CLAUDE_LOG_KEY, JSON.stringify(log)); return true; }
+    catch (e) { alert('บันทึกไม่สำเร็จ พื้นที่จัดเก็บอาจเต็ม'); return false; }
+}
+function historyDraws() {
+    return document.getElementById('customHistoryInput').value.split('\n').map(l => l.replace(/[^0-9]/g, '')).filter(Boolean);
+}
+
+function lockClaudePrediction() {
+    renderClaudePage();
+    const last = (historyDraws().pop() || '').slice(0, 20);
+    const levels = claudeLevelNumbers.map(list => [...list]);
+    if (last.length < 20 || !levels.some(list => list.length)) { showToast('ยังไม่มีเลขให้ล็อก'); return; }
+    const log = getClaudeLog();
+    const old = log.findIndex(e => e.basis === last && !e.result);
+    if (old >= 0) {
+        if (!confirm('งวดนี้ล็อกเลขไว้แล้ว ต้องการเปลี่ยนเป็นเลขที่แสดงอยู่ตอนนี้หรือไม่?')) return;
+        log.splice(old, 1);
+    }
+    const notes = [];
+    if (claudeCandidates().allowed) notes.push('ใช้เลขที่กรอก');
+    if (document.getElementById('claudeMainOnly').checked) notes.push('ผ่านหน้าหลัก');
+    log.push({ basis: last, levels, formulas: getClaudeFormulas().filter(f => f.on).map(f => f.formula), note: notes.join(' · '), lockedAt: Date.now(), result: '' });
+    if (!saveClaudeLog(log)) return;
+    renderClaudeLog();
+    showToast('ล็อกเลขงวดถัดไปแล้ว');
+}
+
+function deleteClaudeLog(index) {
+    const log = getClaudeLog();
+    if (!log[index] || !confirm('ลบบันทึกผลทายรายการนี้หรือไม่?')) return;
+    log.splice(index, 1);
+    saveClaudeLog(log);
+    renderClaudeLog();
+}
+
+function renderClaudeLog() {
+    const log = getClaudeLog();
+    const draws = historyDraws();
+    let changed = false;
+    log.forEach(entry => {
+        // ผลของงวดที่ทาย คือบรรทัดถัดจากงวดที่ใช้คำนวณ (แก้สถิติแล้วตรวจใหม่ให้)
+        const at = draws.findIndex(d => d.slice(0, 20) === entry.basis);
+        const next = at >= 0 ? draws[at + 1] : '';
+        const result = next && next.length >= 8 ? next.slice(6, 8) : at >= 0 ? '' : entry.result || '';
+        if (result !== entry.result) { entry.result = result; changed = true; }
+    });
+    if (changed) saveClaudeLog(log);
+
+    const digits = value => String(value).replace(/[^0-9]/g, '');
+    const levelOf = e => e.levels.findIndex(list => list.includes(e.result));
+    const done = log.filter(e => e.result);
+    const n = done.length;
+    const row = (name, won, size) => `<tr class="border-t border-slate-200"><td class="py-1.5 font-semibold">${name}</td><td class="text-center">${(size / n).toFixed(0)}</td><td class="text-center font-bold">${won}/${n}</td><td class="text-center">${(size / 100).toFixed(1)}/${n}</td></tr>`;
+    if (n) {
+        const won = [0, 1, 2].map(k => done.filter(e => levelOf(e) === k).length);
+        const size = [0, 1, 2].map(k => done.reduce((sum, e) => sum + (e.levels[k] || []).length, 0));
+        const sum = list => list.reduce((a, b) => a + b, 0);
+        document.getElementById('claudeLogSummary').innerHTML = `<table class="w-full"><thead><tr class="text-slate-500"><th class="text-left py-1">ระดับ</th><th>เลขเฉลี่ย</th><th>ถูกจริง</th><th>หยิบสุ่ม</th></tr></thead><tbody>
+            ${[0, 1, 2].map(k => row('ระดับ ' + (k + 1), won[k], size[k])).join('')}${row('รวม 3 ระดับ', sum(won), sum(size))}</tbody></table>
+            ${n < 30 ? `<p class="mt-1 text-[11px] text-slate-600">มีผลแล้ว ${n} งวด ยังน้อยเกินกว่าจะสรุปว่าสูตรได้เปรียบ</p>` : ''}`;
+    } else {
+        document.getElementById('claudeLogSummary').innerHTML = log.length ? '' : '<p class="text-slate-600">ยังไม่มีบันทึก</p>';
+    }
+
+    document.getElementById('claudeLogList').innerHTML = log.map((e, i) => {
+        const level = levelOf(e);
+        const status = !e.result ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold">รอผล</span>'
+            : level >= 0 ? `<span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">ออก ${digits(e.result)} · ระดับ ${level + 1}</span>`
+            : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-bold">ออก ${digits(e.result)} · ไม่อยู่ใน 3 ระดับ</span>`;
+        const when = new Date(e.lockedAt).toLocaleString('th-TH', { dateStyle: 'short', timeStyle: 'short' });
+        return `<details class="p-2 rounded-lg border border-slate-200 bg-slate-50 text-xs text-slate-800">
+            <summary class="cursor-pointer"><span class="inline-flex flex-wrap items-center gap-2">${status}<span>ล็อก ${when}</span></span></summary>
+            <div class="mt-2 space-y-1.5">
+                <div class="text-slate-600">คิดจากงวด ${e.basis.slice(0, 6)} / ${e.basis.slice(6, 8)}${e.note ? ' · ' + escapeHtml(e.note) : ''}</div>
+                ${e.levels.map((list, k) => `<div><b>ระดับ ${k + 1}:</b> <span class="font-mono">${list.map(digits).join(' ') || '-'}</span></div>`).join('')}
+                <button type="button" onclick="deleteClaudeLog(${i})" class="px-3 py-1.5 bg-white border border-rose-300 text-rose-700 rounded-lg font-bold">ลบรายการนี้</button>
+            </div>
+        </details>`;
+    }).reverse().join('');
+}
+
+// ---- เพิ่มผลงวดใหม่: รางวัลที่ 1, 2 ตัวล่าง, เลขหน้า 2 ชุด, เลขท้าย 2 ชุด ----
+const DRAW_FIELDS = [['drawFirst', 'รางวัลที่ 1'], ['drawBottom', '2 ตัวล่าง'], ['drawFront1', 'เลขหน้า (1)'], ['drawFront2', 'เลขหน้า (2)'], ['drawBack1', 'เลขท้าย (1)'], ['drawBack2', 'เลขท้าย (2)']];
+
+function drawFieldInput(input) {
+    const value = input.value.replace(/[^0-9]/g, '');
+    if (input.value !== value) input.value = value;
+    document.getElementById('drawFormNote').textContent = '';
+    if (value.length === Number(input.dataset.len)) {
+        const fields = [...document.querySelectorAll('.draw-field')];
+        const next = fields[fields.indexOf(input) + 1];
+        if (next && !next.value) next.focus();
+    }
+}
+
+function addDrawResult() {
+    const note = document.getElementById('drawFormNote');
+    const values = [];
+    for (const [id, label] of DRAW_FIELDS) {
+        const input = document.getElementById(id);
+        if (input.value.length !== Number(input.dataset.len)) {
+            note.textContent = `${label} ต้องมี ${input.dataset.len} หลัก`;
+            input.focus();
+            return;
+        }
+        values.push(input.value);
+    }
+    const draws = historyDraws();
+    if (draws.includes(values.join(''))) { note.textContent = 'ผลงวดนี้มีในสถิติแล้ว'; return; }
+    const waiting = getClaudeLog().some(e => !e.result && e.basis === (draws[draws.length - 1] || '').slice(0, 20));
+    if (!confirm(`ตรวจผลก่อนบันทึก\n\nรางวัลที่ 1: ${values[0]}\n2 ตัวล่าง: ${values[1]}\nเลขหน้า: ${values[2]} ${values[3]}\nเลขท้าย: ${values[4]} ${values[5]}${waiting ? '' : '\n\nยังไม่ได้ล็อกเลขของงวดนี้ จึงจะไม่มีผลทายให้ตรวจ'}`)) return;
+
+    const history = document.getElementById('customHistoryInput');
+    const before = history.value;
+    history.value = (before.trimEnd() + '\n' + values.join(' ')).trimStart();
+    if (!saveSharedAnnouncementHistory(history.value)) { history.value = before; return; }
+    processCustomFormulasEngine();
+    DRAW_FIELDS.forEach(([id]) => { document.getElementById(id).value = ''; });
+    renderClaudePage();
+    const entry = waiting ? getClaudeLog().filter(e => e.result).pop() : null;
+    const level = entry ? entry.levels.findIndex(list => list.includes(entry.result)) : -1;
+    showToast(!entry ? 'บันทึกผลงวดใหม่แล้ว' : level >= 0 ? `บันทึกแล้ว ผลออกอยู่ในระดับที่ ${level + 1}` : 'บันทึกแล้ว ผลออกไม่อยู่ใน 3 ระดับ');
 }
 
 function toggleClaudeFormula(index) {
